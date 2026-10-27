@@ -32,7 +32,7 @@ EPOCH = 1_787_351_583
 README = b"# OpenBB artifact fixture\n"
 VALID_PYPROJECT = b"""[project]
 name = "openbb-seiche"
-version = "0.1.1"
+version = "0.1.2"
 description = "Seiche funding-liquidity and world-markets evidence provider for OpenBB"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
@@ -61,6 +61,8 @@ classifiers = [
 requires-python = ">=3.10,<4"
 dependencies = [
     "httpx>=0.27,<1",
+    "certifi>=2026.10.23",
+    "aiohttp>=3.14.5,<4",
     "openbb-core>=1.6.10,<2.0.0",
     "PyJWT>=2.14,<3",
 ]
@@ -84,6 +86,12 @@ packages = [{ include = "openbb_seiche" }]
 requires = ["poetry-core==2.4.1"]
 build-backend = "poetry.core.masonry.api"
 """
+
+
+def test_real_source_pyproject_matches_publication_contract() -> None:
+    verifier._validate_source_pyproject(
+        VERIFIER_PATH.with_name("pyproject.toml").read_bytes()
+    )
 
 
 @dataclass(frozen=True)
@@ -352,7 +360,7 @@ def test_valid_artifacts_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture[s
         == 0
     )
     output = capsys.readouterr()
-    assert "verified openbb_seiche-0.1.1-py3-none-any.whl sha256:" in output.out
+    assert "verified openbb_seiche-0.1.2-py3-none-any.whl sha256:" in output.out
     assert output.err == ""
 
 

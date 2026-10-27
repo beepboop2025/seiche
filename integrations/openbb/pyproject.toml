@@ -1,6 +1,6 @@
 [project]
 name = "openbb-seiche"
-version = "0.1.1"
+version = "0.1.2"
 description = "Seiche funding-liquidity and world-markets evidence provider for OpenBB"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
@@ -29,6 +29,8 @@ classifiers = [
 requires-python = ">=3.10,<4"
 dependencies = [
     "httpx>=0.27,<1",
+    "certifi>=2026.10.23",
+    "aiohttp>=3.14.5,<4",
     "openbb-core>=1.6.10,<2.0.0",
     "PyJWT>=2.14,<3",
 ]
