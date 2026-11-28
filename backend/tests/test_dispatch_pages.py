@@ -442,11 +442,16 @@ def test_llms_preamble_states_the_served_scope_not_the_withheld_board():
     preamble = dispatch_pages._LLMS_PREAMBLE
     opening = _folded(preamble[: preamble.index("Liquidity intelligence sits on two shelves")])
     assert ("Its website and REST API serve a live funding regime, forward event odds and "
-            "historical analogs as a source-rights projection") in opening
+            "historical analogs only from sources Seiche may republish") in opening
     assert "withheld, never reconstructed" in opening
-    assert ("construction-PIT diagnostic reads sources that are not qualified, so its values "
+    assert ("reads sources Seiche may not republish, so its values "
             f"are withheld and only its evidence status, {evidence_boundary.DEFAULT_STATUS}, "
             "is served") in opening
+    # Each term a reader meets first is said in plain words where it first appears.
+    assert "source-rights projection" not in opening
+    assert ("a construction-PIT diagnostic (past dates replayed on today's revised data, not on "
+            "what was published at the time)") in opening
+    assert opening.index("construction-PIT") == opening.index("a construction-PIT diagnostic (past dates") + 2
     assert "The hosted MCP server's legacy forecast, backtest and derived-narrative tools" in opening
     assert "except Funding Pop, served research only with its skill" in opening
     assert "with the misses kept" not in opening and "Seiche publishes a live funding regime" not in opening
@@ -468,8 +473,9 @@ def test_llms_preamble_states_the_served_scope_not_the_withheld_board():
     assert "The PROOF scoreboard publishes" not in preamble
     assert "The misses are published beside the hits" not in preamble
     folded = _folded(preamble)
-    assert ("The PROOF scoreboard of construction-PIT hits and misses is withheld pending "
-            "source-rights qualification") in folded
+    assert ("The PROOF scoreboard, which counts the replay's hits and misses against past stress "
+            "episodes, is withheld until its sources may be republished") in folded
+    assert folded.index("The PROOF scoreboard,") == folded.index("PROOF scoreboard") - 4
     # Funding Pop's misses are public, research only, with its skill.
     assert "Funding Pop publishes its misses beside its hits: deep.funding_pop" in folded
     assert "the ones that did not stick included. Read those first." in folded

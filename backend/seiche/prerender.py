@@ -401,7 +401,9 @@ def calls_md(week_md: str) -> tuple[str, bool]:
 # assembly
 # ---------------------------------------------------------------------------
 # The crumb names its pages as the family menu does (frontend/public/research-ui/header.html,
-# Research row); the full menu is the header above this block.
+# Research row); the full menu is the header above this block. The page's one headline is the
+# hero of the shell above (frontend/index.html, the same words as the app), so the board's state
+# below is a section heading, not a second page headline.
 _MASTHEAD = (
     '<div class="top"><a class="wordmark" href="/">SEI<span>CHE</span></a>'
     '<span class="crumb"><a href="/articles/">Published research</a> &middot; '
@@ -426,7 +428,7 @@ def withheld_block(restriction: dict) -> tuple[str, dict]:
         _MASTHEAD
         + f'<div class="date">funding research &middot; free public data only &middot; '
         f'policy {_esc(policy)}</div>'
-        f'<h1>{_esc(headline)}</h1>'
+        f'<h2>{_esc(headline)}</h2>'
         f'<p class="lede">{_esc(public_rights.WITHHELD_NOTE)} This page is written for readers '
         'and machines that do not run JavaScript; the interactive terminal is the same URL '
         'with scripting on.</p>'
@@ -490,7 +492,7 @@ def projected_block(snap: dict) -> tuple[str, dict]:
         _MASTHEAD
         + f'<div class="date">funding research &middot; free public data only &middot; '
         f'policy {_esc(policy)}</div>'
-        f'<h1>{_esc(headline)}</h1>'
+        f'<h2>{_esc(headline)}</h2>'
         f'<p class="lede">{_esc(public_rights.WITHHELD_NOTE)} This page is written for readers '
         'and machines that do not run JavaScript; the interactive terminal is the same URL '
         'with scripting on.</p>'
@@ -556,7 +558,7 @@ def build_block(snap: dict, entries: list[dict], letters: dict[str, str]) -> tup
         _MASTHEAD
         + f'<div class="date">funding-state estimation &amp; hypothesis tracking '
         f'&middot; free public data only &middot; board built {_esc(_stamp(facts["generated_at"]))}</div>'
-        f'<h1>{_esc(facts["headline"])}</h1>'
+        f'<h2>{_esc(facts["headline"])}</h2>'
         f'<p class="lede">{_esc(facts["gloss"])} This page is the board written out for readers '
         'and machines that do not run JavaScript. The interactive terminal, with the full '
         'engine set, the charts and the Time Machine, is the same URL with scripting on.</p>'
