@@ -939,8 +939,38 @@ def test_get_opens_sse_channel(client):
     r = client.get("/mcp")
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("text/event-stream")
-    # SSE comment line only: the stateless transport never sends messages.
+    # SSE comment line first: the stateless transport never sends messages.
     assert r.text.startswith(":")
+
+
+def _sse_fields(text):
+    """Field lines of an SSE body, parsed as the SSE standard does: comment
+    lines start with a colon, and one space after the field colon is dropped."""
+    fields = []
+    for line in text.split("\n"):
+        if not line or line.startswith(":"):
+            continue
+        name, _, value = line.partition(":")
+        fields.append((name, value[1:] if value.startswith(" ") else value))
+    return fields
+
+
+def test_get_sse_channel_asks_clients_to_wait_before_reconnecting(client):
+    r = client.get("/mcp")
+    assert r.status_code == 200
+    fields = _sse_fields(r.text)
+    retry = [value for name, value in fields if name == "retry"]
+    assert retry == [str(api.MCP_GET_RETRY_MS)]
+    # SSE ignores a retry value that is not made of ASCII digits only.
+    assert retry[0].isascii() and retry[0].isdigit()
+    # Long enough to end the once-a-second reconnect loop of stock clients.
+    assert api.MCP_GET_RETRY_MS >= 60_000
+    # A blank line ends the block, so parsers apply the field.
+    assert r.text.endswith("\n\n")
+    # Still no message on this stream, and still the identity the external
+    # route smoke check (ops/deploy/external-smoke-routes.txt) looks for.
+    assert "data" not in [name for name, _ in fields]
+    assert "stateless" in r.text
 
 
 def test_get_mcp_route_is_unique():

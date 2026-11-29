@@ -4481,15 +4481,28 @@ def _log_mcp_activation(message: Any, response: Any, surface: str, origin: str) 
     )
 
 
+# Reconnection delay for the GET channel, in milliseconds. MCP 2025-11-25
+# (Transports, "Listening for Messages from the Server"): a server that closes
+# the stream without terminating it SHOULD send an SSE `retry` field, and the
+# client MUST wait that long before reconnecting. The official TypeScript and
+# Python clients both use it as their reconnection delay; without it they
+# reopen the stream about once a second for the life of a session. Nothing is
+# ever sent on this stream, so a long delay costs clients nothing.
+MCP_GET_RETRY_MS = 300_000
+
+
 @app.get("/mcp")
 def mcp_http_get() -> Response:
     """Streamable-HTTP GET channel (SSE). The transport is stateless
     single-response mode and never emits server-initiated messages, so the
     stream closes right after opening; clients and registry indexers probe
     it only to judge transport compliance, and a 405 here reads as the SSE
-    channel being absent."""
+    channel being absent. The `retry` field asks clients to wait
+    MCP_GET_RETRY_MS before reopening the stream instead of reconnecting in
+    a tight loop."""
     return Response(
-        ": stateless transport; no server-initiated messages\n\n",
+        ": stateless transport; no server-initiated messages\n"
+        f"retry: {MCP_GET_RETRY_MS}\n\n",
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache, no-transform"},
     )
