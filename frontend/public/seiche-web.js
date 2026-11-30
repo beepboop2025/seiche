@@ -15,16 +15,33 @@
  * alone would not stop it; this check does. A PostHog toolbar link (#__posthog=) starts nothing
  * either: the toolbar keeps its state in browser storage, and the page policies block it anyway.
  *
- * Before an event leaves the page, every URL in it loses its query string and fragment, except
- * utm_* parameters, and a referrer keeps only its origin. On the desk's account view (#account),
- * where a signed-in reader's access token is shown, clicks are not sent at all.
+ * The desk's account view, where a signed-in reader's access token appears, sends nothing at all.
+ * The view is read with the desk's own rule (frontend/src/productRoutes.ts and App.tsx), so an
+ * encoded, differently cased or unknown fragment cannot hide it. Copied text is never captured or
+ * sent. Before any other event leaves the page, every URL in it loses its query string and
+ * fragment, except utm_* parameters, a referrer keeps only its origin, and anything shaped like a
+ * key or access token is replaced, in error reports as in every other text.
  */
 (function () {
   "use strict";
 
   var TOKEN = "phc_wk8NjBv9sbEGzYXwmqY8RX3qmEdLeFyz4PFUpjPMZpwM";
   var API_HOST = "/e";
-  var CLICK_EVENTS = ["$autocapture", "$rageclick", "$dead_click", "$copy_autocapture"];
+  // frontend/src/productRoutes.ts TERMINAL_TABS and App.tsx DEFAULT_TAB; a test holds them equal.
+  var DESK_VIEWS = ["TODAY", "DISPATCHES", "BOARD", "MONEY MARKETS", "WORKBENCH", "CORPUS", "RESEARCH", "GLOBAL", "FX×MATERIALS", "OIL×FUNDING", "SCARCITY", "SUPPLY", "FORECAST", "PHYSICS", "HELM", "MARKET", "CALENDAR", "POSITIONING", "RESONANCE", "TIME MACHINE", "PROOF", "REFEREE", "SYSTEM", "ACCOUNT", "GIFT CITY", "GEOGRAPHY"];
+  var DEFAULT_VIEW = "MONEY MARKETS";
+  var QUIET_VIEWS = ["ACCOUNT"];
+  // PostHog's own identity and transport fields; the token field is the public project token.
+  var OWN_FIELDS = ["token", "distinct_id", "$device_id", "$session_id", "$window_id", "$insert_id",
+    "$pageview_id", "$prev_pageview_id", "$lib", "$lib_version"];
+  var SECRETS = [
+    /\b(?:bearer|basic)\s+[A-Za-z0-9._~+\/=|-]{8,}/gi,
+    /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}(?:\.[A-Za-z0-9_-]+)?/g,
+    /[^\s|"'<>]{1,64}\|[a-z]+\|\d{9,11}\|[0-9a-f]{64}/g,
+    /\b(?:ph[a-z]|sk|pk|rk|gh[pousr]|github_pat|xox[a-z]|glpat)[_-][A-Za-z0-9_-]{12,}/g,
+    /\bA[KS]IA[0-9A-Z]{16}\b/g,
+    /\b[0-9a-fA-F]{32,}\b/g
+  ];
 
   var here = window.location;
   var browser = window.navigator || {};
@@ -38,9 +55,24 @@
     window.doNotTrack === "1" || flagged("privacy_opt_out");
   if (verification || privacyOptOut || window.posthog || /__posthog=/.test(here.hash)) return;
 
-  // The desk keeps its views in the fragment; #account holds the sign-in form and the token.
+  // The desk's rule: decode the fragment, take the part before "/", upper-case it. A fragment
+  // that names no view leaves the view already shown in place.
+  function viewFrom(hash) {
+    try {
+      var view = decodeURIComponent(String(hash).replace(/^#/, "")).split("/")[0].toUpperCase();
+      return DESK_VIEWS.indexOf(view) !== -1 ? view : null;
+    } catch (_error) {
+      return null;
+    }
+  }
+  var shown = viewFrom(here.hash) || DEFAULT_VIEW;
+  window.addEventListener("hashchange", function () {
+    var next = viewFrom(here.hash);
+    if (next || !here.hash) shown = next || DEFAULT_VIEW;
+  });
   function quietView() {
-    return here.pathname === "/" && /^#account(?:\/|$)/i.test(here.hash);
+    // The fragment is read again at send time, ahead of any hashchange still queued.
+    return QUIET_VIEWS.indexOf(shown) !== -1 || QUIET_VIEWS.indexOf(viewFrom(here.hash)) !== -1;
   }
 
   // A URL keeps its path; its query string and fragment go, apart from utm_* parameters.
@@ -60,13 +92,32 @@
     return value.slice(0, cut) + (kept.length ? "?" + kept.join("&") : "");
   }
 
+  // Bearer and basic credentials, JWTs, Seiche's own access token, vendor keys, long hex, and any
+  // long run that mixes upper case, lower case and digits.
+  function redactSecrets(value) {
+    if (typeof value !== "string") return value;
+    SECRETS.forEach(function (pattern) {
+      value = value.replace(pattern, "[redacted]");
+    });
+    return value.replace(/[A-Za-z0-9_+=-]{32,}/g, function (run) {
+      return /[a-z]/.test(run) && /[A-Z]/.test(run) && /[0-9]/.test(run) ? "[redacted]" : run;
+    });
+  }
+
+  function clean(value) {
+    if (typeof value !== "string") return value;
+    if (/^(?:[a-z][a-z0-9+.-]*:\/\/|mailto:|tel:|\/)/i.test(value)) return redactSecrets(cleanUrl(value));
+    // A URL inside free text, such as an error message, loses its query string and fragment.
+    return redactSecrets(value.replace(/\b((?:https?|wss?):\/\/[^\s?#"'<>]*)[?#][^\s"'<>]*/gi, "$1"));
+  }
+
   // Every string, array item and object key in an event, including the heatmap data keyed by URL.
-  function scrub(value) {
-    if (value === null || typeof value !== "object") return cleanUrl(value);
-    if (Array.isArray(value)) return value.map(scrub);
+  function scrub(value, own) {
+    if (value === null || typeof value !== "object") return own ? value : clean(value);
+    if (Array.isArray(value)) return value.map(function (item) { return scrub(item, false); });
     var out = {};
     Object.keys(value).forEach(function (key) {
-      out[cleanUrl(key)] = scrub(value[key]);
+      out[clean(key)] = scrub(value[key], OWN_FIELDS.indexOf(key) !== -1);
     });
     return out;
   }
@@ -90,14 +141,18 @@
 
   function beforeSend(event) {
     try {
-      if (!event) return null;
-      if (quietView() && CLICK_EVENTS.indexOf(event.event) !== -1) return null;
-      event.properties = keepReferrerOrigins(scrub(event.properties || {}));
-      if (typeof event.properties.$elements_chain === "string") {
-        event.properties.$elements_chain = cleanChain(event.properties.$elements_chain);
+      // The account view sends nothing, not even an error report or a page view.
+      if (!event || quietView()) return null;
+      // Copied text never leaves the page, on any view.
+      if (event.event === "$copy_autocapture") return null;
+      var properties = event.properties || {};
+      delete properties.$selected_content;
+      if (typeof properties.$elements_chain === "string") {
+        properties.$elements_chain = cleanChain(properties.$elements_chain);
       }
-      if (event.$set) event.$set = keepReferrerOrigins(scrub(event.$set));
-      if (event.$set_once) event.$set_once = keepReferrerOrigins(scrub(event.$set_once));
+      event.properties = keepReferrerOrigins(scrub(properties, false));
+      if (event.$set) event.$set = keepReferrerOrigins(scrub(event.$set, false));
+      if (event.$set_once) event.$set_once = keepReferrerOrigins(scrub(event.$set_once, false));
       return event;
     } catch (_error) {
       // An event that cannot be cleaned is not sent.
@@ -117,7 +172,7 @@
     persistence: "memory",
     person_profiles: "never",
     disable_session_recording: true,
-    autocapture: true,
+    autocapture: {capture_copied_text: false},
     capture_pageview: true,
     capture_pageleave: true,
     capture_exceptions: true,

@@ -46,7 +46,7 @@ test("the loader is cookieless, profile free, unrecorded and same-origin", () =>
     'persistence: "memory"',
     'person_profiles: "never"',
     "disable_session_recording: true",
-    "autocapture: true",
+    "autocapture: {capture_copied_text: false}",
     "capture_pageview: true",
     "capture_pageleave: true",
     "capture_exceptions: true",
@@ -102,11 +102,13 @@ test("every policy a tagged page answers to allows a same-origin script and same
 
 function run(c) {
   const inserted = [];
+  const listeners = [];
   const first = { parentNode: { insertBefore(element) { inserted.push(element.src); } } };
   const document = { createElement: () => ({}), getElementsByTagName: () => [first] };
   const location = { hostname: c.hostname ?? "seiche.info", search: c.search ?? "", hash: c.hash ?? "",
                      pathname: c.pathname ?? "/" };
-  const window = { location, navigator: c.navigator ?? {}, ...(c.window ?? {}) };
+  const window = { location, navigator: c.navigator ?? {}, ...(c.window ?? {}),
+                   addEventListener(type, listener) { if (type === "hashchange") listeners.push(listener); } };
   vm.runInNewContext(LOADER, { window, document, URLSearchParams });
   const row = { started: Boolean(window.posthog && window.posthog._i), scripts: inserted };
   if (!row.started) return row;
@@ -115,11 +117,17 @@ function run(c) {
   config.loaded({ register(properties) { registered = properties; } });
   // Values made inside the vm carry its realm's prototypes; JSON brings them to this one.
   const plain = (value) => (value === null || value === undefined ? null : JSON.parse(JSON.stringify(value)));
-  Object.assign(row, { token, config, instance: instance ?? null, registered: plain(registered) });
+  Object.assign(row, { token, config: plain({ ...config, before_send: undefined, loaded: undefined }),
+                       instance: instance ?? null, registered: plain(registered) });
+  // A fragment change the desk sees: the hash moves, then hashchange fires.
+  row.navigate = (hash) => { location.hash = hash; listeners.forEach((listener) => listener()); return row; };
+  // A fragment change that hashchange has not reported yet.
+  row.jump = (hash) => { location.hash = hash; return row; };
   row.send = (event) => {
-    if (c.hashAtSend !== undefined) location.hash = c.hashAtSend;
+    if (c.hashAtSend !== undefined) row.navigate(c.hashAtSend);
     return plain(config.before_send(plain(event)));
   };
+  row.sendRaw = (event) => config.before_send(event);
   return row;
 }
 
@@ -196,17 +204,105 @@ test("before an event leaves, every URL loses its query and fragment except utm_
   assert.equal(reader.send(null), null);
   const cyclic = { event: "$pageview", properties: { $current_url: "https://seiche.info/?q=1" } };
   cyclic.properties.self = cyclic.properties;
-  assert.equal(reader.config.before_send(cyclic), null, "an event that cannot be cleaned is not sent");
+  assert.equal(reader.sendRaw(cyclic), null, "an event that cannot be cleaned is not sent");
 });
 
-test("clicks on the account view, where the access token is shown, are not sent", () => {
-  for (const hash of ["#account", "#ACCOUNT", "#account/keys"]) {
-    const reader = run({ hash: "", hashAtSend: hash });
-    assert.equal(reader.send(CLICK), null, `${hash} click`);
-    assert.equal(reader.send({ ...CLICK, event: "$rageclick" }), null, `${hash} rage click`);
-    assert.ok(reader.send(PAGEVIEW), `${hash} page view still counts`);
+const EXCEPTION = {
+  event: "$exception",
+  properties: {
+    token: "phc_" + "ProjectTokenIsPublicByDesign0000",
+    $session_id: "0193a8f2-0000-7000-8000-00000000c0de",
+    $exception_list: [{
+      type: "TypeError",
+      value: "fetch https://api.seiche.info/api/me?token=abc#x failed with Bearer abc.def.ghi1234 for "
+        + "desk_pro|pro|1767225600|" + "ab12".repeat(16) + " and eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.sig "
+        + "key phc_" + "LeakedKeyShape000000000000000 hex " + "f".repeat(40) + " run " + "Ab1".repeat(12),
+      stacktrace: { frames: [{ filename: "https://seiche.info/assets/index-BdF3k2Lm.js?v=2", function: "load" }] },
+    }],
+    $exception_message: "Bearer abc.def.ghi1234",
+    $pathname: "/articles/2026-08-15-reserve-drain-puts-the-calendar-in-charge-of-dollar-funding-risk/",
+    $current_url: "https://seiche.info/money-markets/?utm_source=telegram&key=ab12ab12",
+  },
+};
+const OTHER_EVENTS = [
+  PAGEVIEW, CLICK, EXCEPTION,
+  { event: "$pageleave", properties: { $current_url: "https://seiche.info/" } },
+  { event: "$web_vitals", properties: { $web_vitals_LCP_value: 1200 } },
+  { event: "$dead_click", properties: { $el_text: "token" } },
+];
+
+test("the account view sends nothing at all, whatever form its fragment takes", () => {
+  const forms = ["#account", "#ACCOUNT", "#Account", "#account/keys", "#aCcOuNt/", "#%61ccount", "#%41CCOUNT%2Fkeys",
+                 "#account%2F", "#%61%63%63%6f%75%6e%74"];
+  for (const pathname of ["/", "/index.html", "/money-markets/"]) {
+    for (const hash of forms) {
+      const loaded = run({ pathname, hash });
+      const moved = run({ pathname }).navigate(hash);
+      for (const [how, reader] of [["loaded on", loaded], ["moved to", moved]]) {
+        for (const event of OTHER_EVENTS) {
+          assert.equal(reader.send(event), null, `${how} ${pathname}${hash}: ${event.event}`);
+        }
+      }
+    }
   }
-  for (const hash of ["#today", "#accounts-guide", ""]) {
-    assert.ok(run({ hashAtSend: hash }).send(CLICK), `${hash || "no fragment"} click is sent`);
+});
+
+test("the account view stays quiet until the desk shows another view, as the desk itself decides", () => {
+  const reader = run({ hash: "#account" });
+  assert.equal(reader.send(CLICK), null);
+  // The desk keeps the view it shows when the fragment names no view or cannot be decoded.
+  for (const hash of ["#no-such-view", "#%ZZ", "#account-settings"]) {
+    assert.equal(reader.navigate(hash).send(PAGEVIEW), null, `${hash} keeps the account view`);
   }
+  assert.ok(reader.navigate("#today").send(CLICK), "a named view is counted again");
+  assert.equal(reader.navigate("#Account").send(EXCEPTION), null);
+  assert.ok(reader.navigate("").send(PAGEVIEW), "an empty fragment shows the default view");
+  // A move to the account view is honored at send time even before hashchange reports it.
+  assert.equal(run({ hash: "#today" }).jump("#%41ccount").send(CLICK), null);
+  // Fragments the desk reads as no view, on a fresh load, show the default view.
+  for (const hash of ["#no-such-view", "#%E0%A4%A", "#accounts"]) {
+    assert.ok(run({ hash }).send(CLICK), `${hash} is not the account view`);
+  }
+});
+
+test("the desk views the loader knows are the desk's own", () => {
+  const routes = readFileSync(join(FRONTEND, "src", "productRoutes.ts"), "utf8");
+  const app = readFileSync(join(FRONTEND, "src", "App.tsx"), "utf8");
+  const desk = [.../TERMINAL_TABS = \[([\s\S]*?)\] as const/.exec(routes)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  const known = [.../var DESK_VIEWS = \[([\s\S]*?)\];/.exec(LOADER)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(known, desk);
+  assert.ok(desk.includes("ACCOUNT"));
+  assert.equal(/var DEFAULT_VIEW = "([^"]+)";/.exec(LOADER)[1], /const DEFAULT_TAB: Tab = "([^"]+)";/.exec(app)[1]);
+  assert.ok(routes.includes('decodeURIComponent(hash.replace(/^#/, "")).split("/")[0].toUpperCase()'),
+    "the desk still reads its fragment the way the loader does");
+});
+
+test("copied text is never captured or sent, on any view", () => {
+  assert.deepEqual(run({}).config.autocapture, { capture_copied_text: false });
+  const copy = { event: "$copy_autocapture", properties: { $selected_content: "desk_pro|pro|1767225600|abc", $copy_type: "copy" } };
+  for (const c of [{}, { hash: "#today" }, { pathname: "/developers" }, { pathname: "/money-markets/", hash: "#x" }]) {
+    assert.equal(run(c).send(copy), null, JSON.stringify(c));
+  }
+  const click = { event: "$autocapture", properties: { $selected_content: "copied words", $el_text: "Copy" } };
+  const sent = run({ hash: "#today" }).send(click);
+  assert.ok(sent && !("$selected_content" in sent.properties), "selected text is removed from any event");
+  assert.equal(sent.properties.$el_text, "Copy");
+});
+
+test("on every other view, anything shaped like a key or token is removed before an error report leaves", () => {
+  const sent = run({ hash: "#today" }).send(EXCEPTION);
+  const properties = sent.properties;
+  const [exception] = properties.$exception_list;
+  assert.equal(exception.value,
+    "fetch https://api.seiche.info/api/me failed with [redacted] for [redacted] and [redacted] "
+    + "key [redacted] hex [redacted] run [redacted]");
+  assert.equal(properties.$exception_message, "[redacted]");
+  assert.equal(exception.stacktrace.frames[0].filename, "https://seiche.info/assets/index-BdF3k2Lm.js");
+  assert.equal(exception.type, "TypeError");
+  // PostHog's own transport fields pass untouched, so the event is still accepted.
+  assert.equal(properties.token, EXCEPTION.properties.token);
+  assert.equal(properties.$session_id, EXCEPTION.properties.$session_id);
+  // Ordinary page text and addresses keep their words.
+  assert.equal(properties.$pathname, EXCEPTION.properties.$pathname);
+  assert.equal(properties.$current_url, "https://seiche.info/money-markets/?utm_source=telegram");
 });
