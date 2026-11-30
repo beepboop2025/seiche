@@ -8,8 +8,8 @@ import pytest
 spec=importlib.util.spec_from_file_location("protected_release_fixture",Path(__file__).resolve().parents[3] / "backend/tests/test_hetzner_release.py")
 legacy=importlib.util.module_from_spec(spec);spec.loader.exec_module(legacy)
 r=legacy.release
-SOURCE="1b90156cde63747219bc42581aa743fec65fb699"
-TREE="b57435db4286c9cdccc776807a83a5e3a6a6c2de"
+SOURCE="0467e96ee3056990ea131c96793dbe99eba529d7"
+TREE="dddcd2dcb13588cb7743df68c1ea0fef7f6ec2ab"
 NOW=legacy.NOW
 at=legacy.at
 
