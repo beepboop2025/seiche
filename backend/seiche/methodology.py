@@ -388,7 +388,7 @@ def render_methodology_html(board_version: str | None = None) -> str:
 <meta name="description" content="How Seiche computes its funding stress reading: composite weights, point-in-time rules, the PROOF scoreboard, the reserve-demand kink, and one subsection per engine. Versioned, with citations and a changelog.">
 <link rel="canonical" href="{METHODOLOGY_URL}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-{family_shell.STYLE}<style>{_CSS}</style>
+{family_shell.STYLE}{family_shell.WEB}<style>{_CSS}</style>
 </head>
 <body>{family_shell.HEADER}
 <div class="top">

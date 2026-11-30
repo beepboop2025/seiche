@@ -66,3 +66,9 @@ ROOT_TOKENS = (
 def heading(text: str) -> str:
     """The page's first heading, carrying the skip link's target."""
     return f'<h1 id="{SKIP_TARGET}">{text}</h1>'
+
+
+# The site's one page-count loader (frontend/public/seiche-web.js): cookieless, no
+# person profiles, and its events go only to this site's own /e/ path. Every
+# committed static page and every page rendered at publish time carries this tag.
+WEB = '<script src="/seiche-web.js" defer></script>'

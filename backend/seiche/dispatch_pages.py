@@ -440,6 +440,10 @@ _BEACON = (
     "<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' "
     'data-cf-beacon=\'{"token": "534f08f7270a4f4f9a9a10f90d723ca7"}\'></script>'
     "<!-- End Cloudflare Web Analytics -->"
+    # The site's own cookieless page-count loader: the same tag as family_shell.WEB
+    # (backend/tests/test_page_count_loader.py holds the two equal). It is
+    # same-origin, so the site CSP needs nothing new for it.
+    '<script src="/seiche-web.js" defer></script>'
 )
 
 _FOOTER = (
