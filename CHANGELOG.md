@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.19: one simple menu, MCP GET retry, cookieless usage counts (2026-11-30)
+
+- One simple menu, shared with LiquiLens and Undertow: the mast (Seiche, the product switcher, API & MCP), at most six tabs (Overview, Money markets, Markets, India, Research, Company) and one sub-tab row for the current group, from one source (`frontend/public/research-ui/header.html`) on the static pages, the pages rendered at publish time and the desk. Each label opens one destination: the evidence map and the desk view that both said "Money markets" are now "Evidence map" and "Money-market desk", and "GIFT City" is now "GIFT City guide" and "GIFT City desk". The desk's All tools menu lists only the 17 views that no sub-tab opens. The article and letter archives take the family shell and drop the web fonts the family no longer loads (#480).
+- The homepage shows one hero before and after the app loads, its links stay on seiche.info, and the llms preamble, which the no-JS page lifts word for word, says each term plainly where it first appears (#480).
+- The use-cases page says LiquiLens handles institution-level research screens, not early warning, in the visible answer and in its FAQPage data (#479).
+- The MCP GET channel sends an SSE `retry` field of five minutes, so stock clients stop reopening it every second. Status, content type and the comment line are unchanged (#481).
+- Cookieless, personless usage counts on seiche.info (first-party `/seiche-web.js` through the same-origin `/e/` relay) and on the hosted MCP route (off without a project token and the `posthog` package; the MCP surface is the same either way), with the privacy page updated (#486).
+- The catalog declares the corpus receipt `market-corpus-receipt-corpus-7cb1695c6affa707-r58` for this release; r57 stays on the 0.16.18 release commit. The Market Atlas corpus entry stays at 1.0.1 under its signed tag `market-corpus-v1.0.1`, and corpus observations, counts, hashes and rights are unchanged.
+
 ## 0.16.18: sitemap and homepage indexing fixes, the Seiche weekly note (2026-11-27)
 
 - The sitemap takes each page's date from the page itself: the homepage and the ampleness page from the sealed snapshot they render, each archive from its newest entry, and every other page from the `dateModified` (else `datePublished`) in its own JSON-LD. A page that states no date gets none, and the hand-typed date table is gone (#477).

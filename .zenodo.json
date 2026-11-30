@@ -6,8 +6,8 @@
       "name": "Mrinal"
     }
   ],
-  "publication_date": "2026-11-27",
-  "version": "0.16.18",
+  "publication_date": "2026-11-30",
+  "version": "0.16.19",
   "upload_type": "software",
   "language": "eng",
   "access_right": "open",
@@ -31,7 +31,7 @@
       "scheme": "url"
     },
     {
-      "identifier": "https://pypi.org/project/seiche/0.16.18/",
+      "identifier": "https://pypi.org/project/seiche/0.16.19/",
       "relation": "isSupplementTo",
       "scheme": "url"
     }

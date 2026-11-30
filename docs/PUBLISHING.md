@@ -1,5 +1,59 @@
 # Publishing Seiche release surfaces
 
+## 0.16.19 one simple menu, MCP GET retry and usage counts successor
+
+The 30 November candidate carries the one simple menu shared with LiquiLens
+and Undertow (#480) and the use-cases wording on LiquiLens research screens
+(#479), by the owner's decision of 28 November; the SSE `retry` field on the
+MCP GET channel (#481), by her decision of 29 November; and cookieless,
+personless usage counts on seiche.info and the hosted MCP route (#486),
+approved for Seiche on 30 November. The package version is `0.16.19`.
+Version metadata is preparation only: require the exact signed runtime
+release (a new owner-signed Hetzner grant for this code), the normal
+full-suite and recovery gates, the immutable PyPI receipt and the registry
+receipt.
+
+The Market Atlas corpus catalog entry stays at version `1.0.1`, and no new
+corpus version tag is needed: the gate binds the entry, less its publication
+receipt, to the signed tag named by its version, `market-corpus-v1.0.1` on
+`4aecda69` is an ancestor of this release, and that part of the entry is
+unchanged. Preserve `market-corpus-v1.0.0` on `43fcb34a` and
+`market-corpus-v1.0.1` on `4aecda69`.
+
+The catalog declares a fresh publication binding,
+`market-corpus-receipt-corpus-7cb1695c6affa707-r58`, for this successor.
+Preserve r57 on `7c0eb9a2`. Corpus observations, counts, hashes and rights are
+unchanged. Sign r58 only after the exact new runtime and corpus evidence pass
+their ordinary checks; declaration is not publication. Sign r58 on the same
+commit as `v0.16.19`: the publication gate admits a receipt tag only on the
+workflow commit, the signed release commit or its reviewed descendant, so r57
+on `7c0eb9a2` cannot serve this release. The runtime source and the
+publication source are the same commit, so no source bridge is used. Run a
+FULL publication from this source before any static-only publication.
+
+The site loader `/seiche-web.js` (#486) sends page counts only through the
+same-origin `/e/` relay, a Worker route on `seiche.info/e/*` that is deployed
+outside this repository; `https://seiche.info/e/static/array.js` must answer
+200 before the first FULL publication with the loader, and until it does the
+loader's requests fail quietly. `ops/Caddyfile` needs no change, because no
+route is added on api.seiche.info. MCP usage capture starts only where the
+runtime has the `posthog` package and a `phc_` project token
+(`POSTHOG_PROJECT_TOKEN` or `POSTHOG_PROJECT_TOKEN_FILE`); without either it
+stays off, and the advertised MCP surface is the same either way. The Hetzner
+release image is built on a fixed dependency image and the runtime controller
+sets a fixed environment, so on the hosted route capture stays off until a
+reviewed runtime kit provides both. #480 puts the menu on the static pages
+that `scripts/research_shell.py` manages and on the pages rendered at publish
+time; the three use-case guides under `/use-cases/` keep their own navigation,
+their bytes held to their Google-Extended review, and #486 leaves the loader
+off them and off `money-markets/` on purpose. #481 keeps the `stateless`
+identity that `ops/deploy/external-smoke-routes.txt` checks. Not in this
+release: #485, #475, #473, #464, #462 and #453.
+
+`ops/release/tests/test_native_migration_publication.py` pins the release
+metadata commit, the last `backend/seiche` change on this branch. Any later
+`backend/seiche` change, and any rewrite of the pinned commit, moves it again.
+
 ## 0.16.18 indexing fixes and weekly note successor
 
 The 27 November candidate carries the sitemap and homepage indexing fixes
