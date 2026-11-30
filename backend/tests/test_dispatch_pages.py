@@ -192,6 +192,36 @@ def test_corrupt_snapshot_fails_loud(tmp_path):
         render_sitemap([], [], public_dir=public)
 
 
+def test_archive_and_letter_pages_carry_the_family_shell(repo):
+    """The family header replaces the old masthead (SEICHE, articles, dispatches, live board):
+    Research is current with the page's own sub-tab, the family stylesheets come first, the skip
+    link lands on the page's one heading, and no web font is loaded."""
+    import re
+
+    from seiche import family_shell
+    from seiche.dispatch_pages import render_article_archive
+
+    root, d = repo
+    build_all(repo_root=root)
+    public = root / "frontend" / "public"
+    pages = (
+        ("letter", (public / "dispatches" / f"{d['slug']}.html").read_text(), "Dispatches"),
+        ("letter archive", (public / "dispatches" / "index.html").read_text(), "Dispatches"),
+        ("article archive", render_article_archive([]), "Published research"),
+    )
+    for name, page, label in pages:
+        assert family_shell.HTML_OPEN in page, name
+        assert page.count('<header class="research-header">') == 1, name
+        header = re.search(r'<header class="research-header">.*?</header>', page, re.S).group(0)
+        assert re.findall(r'aria-current="page"[^>]*>([^<]*)<', header) == ["Seiche", "Research", label], name
+        assert not re.search(r"data-(?:owns|for)=", header), name
+        assert page.index(family_shell.STYLE) < page.index("<style>"), name
+        assert page.count(f'<h1 id="{family_shell.SKIP_TARGET}">') == 1, name
+        assert family_shell.CONTEXT in page, name
+        assert not re.search(r"fonts\.googleapis\.com|fonts\.gstatic\.com", page), name
+        assert 'class="crumb"' not in page and "live board</a>" not in page, name
+
+
 def test_committed_pages_and_rendered_sitemap_state_the_same_dates():
     """Property over every committed base page: the rendered sitemap repeats
     the newest dateModified (else datePublished) the page declares, or states
@@ -412,11 +442,16 @@ def test_llms_preamble_states_the_served_scope_not_the_withheld_board():
     preamble = dispatch_pages._LLMS_PREAMBLE
     opening = _folded(preamble[: preamble.index("Liquidity intelligence sits on two shelves")])
     assert ("Its website and REST API serve a live funding regime, forward event odds and "
-            "historical analogs as a source-rights projection") in opening
+            "historical analogs only from sources Seiche may republish") in opening
     assert "withheld, never reconstructed" in opening
-    assert ("construction-PIT diagnostic reads sources that are not qualified, so its values "
+    assert ("reads sources Seiche may not republish, so its values "
             f"are withheld and only its evidence status, {evidence_boundary.DEFAULT_STATUS}, "
             "is served") in opening
+    # Each term a reader meets first is said in plain words where it first appears.
+    assert "source-rights projection" not in opening
+    assert ("a construction-PIT diagnostic (past dates replayed on today's revised data, not on "
+            "what was published at the time)") in opening
+    assert opening.index("construction-PIT") == opening.index("a construction-PIT diagnostic (past dates") + 2
     assert "The hosted MCP server's legacy forecast, backtest and derived-narrative tools" in opening
     assert "except Funding Pop, served research only with its skill" in opening
     assert "with the misses kept" not in opening and "Seiche publishes a live funding regime" not in opening
@@ -438,8 +473,9 @@ def test_llms_preamble_states_the_served_scope_not_the_withheld_board():
     assert "The PROOF scoreboard publishes" not in preamble
     assert "The misses are published beside the hits" not in preamble
     folded = _folded(preamble)
-    assert ("The PROOF scoreboard of construction-PIT hits and misses is withheld pending "
-            "source-rights qualification") in folded
+    assert ("The PROOF scoreboard, which counts the replay's hits and misses against past stress "
+            "episodes, is withheld until its sources may be republished") in folded
+    assert folded.index("The PROOF scoreboard,") == folded.index("PROOF scoreboard") - 4
     # Funding Pop's misses are public, research only, with its skill.
     assert "Funding Pop publishes its misses beside its hits: deep.funding_pop" in folded
     assert "the ones that did not stick included. Read those first." in folded

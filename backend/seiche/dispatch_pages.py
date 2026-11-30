@@ -33,6 +33,8 @@ import re
 import sys
 from pathlib import Path
 
+from seiche import family_shell
+
 SITE = "https://seiche.info"
 
 
@@ -420,18 +422,9 @@ h1 { font-size:clamp(26px,4.5vw,38px); font-weight:500; letter-spacing:-.02em; l
         font-family:var(--mono); font-size:12px; color:var(--faint); line-height:2; }
 """
 
-_FONTS = (
-    '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2'
-    '?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">'
-)
-
-_HEADER = (
-    '<div class="top"><a class="wordmark" href="/">SEI<span>CHE</span></a>'
-    '<span class="crumb"><a href="/articles/">articles</a> &middot; '
-    '<a href="/dispatches/">dispatches</a> &middot; <a href="/">live board</a></span></div>'
-)
+# The family header replaces the page's own masthead (SEICHE, articles, dispatches,
+# live board), and the family faces replace the web fonts: the archive and letter pages
+# carry the same shell as every other Seiche page (backend/seiche/family_shell.py).
 
 # Cookieless aggregate page counts (Cloudflare Web Analytics); the site CSP in
 # frontend/public/_headers whitelists exactly these two insights hosts.
@@ -462,8 +455,9 @@ def _page(
 ) -> str:
     t, d = _esc(title), _esc(description)
     url = SITE + canonical_path
+    body = body.replace("<h1>", f'<h1 id="{family_shell.SKIP_TARGET}">', 1)
     return f"""<!doctype html>
-<html lang="en">
+{family_shell.HTML_OPEN}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -472,7 +466,6 @@ def _page(
 <link rel="canonical" href="{url}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="theme-color" content="#000000">
-{_FONTS}
 <meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="Seiche">
 <meta property="og:url" content="{url}">
@@ -486,14 +479,14 @@ def _page(
 {extra_head}<script type="application/ld+json">
 {json.dumps(jsonld, indent=1)}
 </script>
-<style>{_CSS}</style>
+{family_shell.STYLE}<style>{_CSS}</style>
 {_BEACON}
 </head>
 <body>
-{_HEADER}
+{family_shell.header(canonical_path)}
 {body}
 {_FOOTER}
-</body>
+{family_shell.CONTEXT}</body>
 </html>
 """
 
@@ -845,13 +838,15 @@ _LLMS_PREAMBLE = f"""# Seiche
 > transmission through Treasury, credit, volatility, dealer, positioning and
 > commodity evidence. Where a public observation is exposed, its source-native
 > publication lag and rights state remain explicit. Its website and REST API serve a live
-> funding regime, forward event odds and historical analogs as a source-rights projection:
-> a reading appears only while every input it reads is a qualified source, and anything
-> else is withheld, never reconstructed and never a calm or zero reading. The final-vintage
-> construction-PIT diagnostic reads sources that are not qualified, so its values are
+> funding regime, forward event odds and historical analogs only from sources Seiche may
+> republish (direct captures from the original publisher, or named open sources): a reading
+> appears only while every input it reads is such a source, and anything else is withheld,
+> never reconstructed and never a calm or zero reading. The historical replay, a
+> construction-PIT diagnostic (past dates replayed on today's revised data, not on what was
+> published at the time), reads sources Seiche may not republish, so its values are
 > withheld and only its evidence status, FINAL_VINTAGE_CONSTRUCTION_PIT, is served. The
 > hosted MCP server's legacy forecast, backtest and derived-narrative tools are unavailable
-> for every caller pending source-rights qualification,
+> for every caller until their sources may be republished,
 > except Funding Pop, served research only with its skill. The dated letters in the
 > dispatch archive each froze one reading of the board. Cite it as "Seiche" and link {SITE}. Everything
 > on this site may be read, quoted, indexed and used as AI input for retrieval.
@@ -870,9 +865,9 @@ standing on it, Undertow prices the exits. All of it runs on free public
 data. Funding Pop publishes its misses beside its hits: deep.funding_pop at
 https://api.seiche.info/api/overview carries its walk-forward skill whatever its
 sign, the share of resolved pops that stuck and receipts for the latest pops,
-the ones that did not stick included. Read those first. The PROOF scoreboard of
-construction-PIT hits and misses is withheld pending source-rights
-qualification. The sibling boards: LiquiLens at https://liquilens.in and Undertow at
+the ones that did not stick included. Read those first. The PROOF scoreboard,
+which counts the replay's hits and misses against past stress episodes, is withheld
+until its sources may be republished. The sibling boards: LiquiLens at https://liquilens.in and Undertow at
 https://liquilens-undertow.com.
 
 Key facts: the live board is at {SITE} (no sign-in). The plain English guide is
