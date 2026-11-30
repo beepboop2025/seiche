@@ -41,6 +41,7 @@ from seiche import (
     assemble,
     context_views,
     hetzner_runtime,
+    mcp_analytics,
     mcp_server,
     methodology,
     public_view,
@@ -201,9 +202,13 @@ async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
         # state until the activation receipt transfers writer authority.
         if not preactivation:
             refresh_task = asyncio.create_task(_keep_warm(), name="seiche-keep-warm")
+    # Hosted MCP usage analytics: off without a PostHog project token and in every
+    # restore-verification generation (seiche.mcp_analytics).
+    mcp_analytics.start()
     try:
         yield
     finally:
+        await asyncio.to_thread(mcp_analytics.stop)
         if refresh_task is not None:
             refresh_task.cancel()
             with suppress(asyncio.CancelledError):
@@ -4590,6 +4595,7 @@ def mcp_http(
             if not meter["allowed"]:
                 responses.append(_mcp_quota_result(m.get("id"), meter))
                 continue
+        started = monotonic()
         try:
             resp = mcp_server.dispatch(m, public=public, identity=ident)
         except Exception:
@@ -4597,6 +4603,10 @@ def mcp_http(
             mid = m.get("id") if isinstance(m, dict) else None
             resp = mcp_server._error(mid, mcp_server.INTERNAL_ERROR, "internal error")
         _log_mcp_activation(m, resp, "public" if public else "subscriber", origin)
+        # Reads the finished exchange and never changes it; a no-op when off.
+        mcp_analytics.observe(
+            m, resp, started, request.headers.get("user-agent"), _mcp_response_class
+        )
         if resp is not None:
             responses.append(resp)
 

@@ -692,7 +692,7 @@ def render_skeptic_html(snap: dict) -> str:
 <meta name="description" content="The two questions a skeptical economist asks first, answered with the board's own numbers: the leak audit that prices what look-ahead would have bought, the orthogonal test that reruns event capture with the target's own variables removed, the final-vintage construction-PIT replay, the hash-chained notary, and what would falsify the whole board.">
 <link rel="canonical" href="{SKEPTIC_URL}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-{family_shell.STYLE}<style>{_CSS}{_EXTRA_CSS}</style>
+{family_shell.STYLE}{family_shell.WEB}<style>{_CSS}{_EXTRA_CSS}</style>
 </head>
 <body>{family_shell.header("/skeptic")}
 <div class="top">

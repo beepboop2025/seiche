@@ -20,6 +20,9 @@ import xml.etree.ElementTree as ET
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "frontend/public" if (ROOT / "backend/seiche").is_dir() else ROOT
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+# The same tag as WEB in backend/seiche/family_shell.py (backend/tests/test_page_count_loader.py
+# holds the two equal): Seiche's one cookieless page-count loader.
+SEICHE_WEB = '<script src="/seiche-web.js" defer></script>'
 
 
 def esc(value):
@@ -79,6 +82,8 @@ def render(catalog, page):
     letter = page["letter"]
     schema = {"@context": "https://schema.org", "@type": "Article", "headline": page["title"], "description": page["description"], "url": canonical, "mainEntityOfPage": canonical, "datePublished": catalog["published_on"], "dateModified": catalog["reviewed_on"], "author": {"@type": "Organization", "name": brand, "url": origin + "/"}, "publisher": {"@type": "Organization", "name": "LIQUILENS PRIVATE LIMITED", "url": "https://liquilens.in/about/"}, "image": image_url}
     live_script = '<script src="/questions/exit-research.js" defer></script>' if brand == "Undertow" else ""
+    # Seiche's one page-count loader (frontend/public/seiche-web.js), on its own line.
+    site_script = SEICHE_WEB + "\n" if brand == "Seiche" else ""
     return f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -91,7 +96,7 @@ def render(catalog, page):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(page["title"])}"><meta name="twitter:description" content="{esc(page["description"])}"><meta name="twitter:image" content="{image_url}"><meta name="twitter:image:alt" content="{esc(page["card_title"])}; dated research, not a live quote">
 <link rel="stylesheet" href="/questions/questions.css">
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False).replace('<', chr(92) + 'u003c')}</script>
-{live_script}<script src="/questions/questions.js" defer></script>
+{site_script}{live_script}<script src="/questions/questions.js" defer></script>
 </head><body data-product="{esc(page.get("current_product", brand.lower()))}" data-size="{page.get("size_usd", "")}">
 <a class="skip" href="#main">Skip to answer</a>
 <header><a class="brand" href="/">{esc(brand)}<small>{esc(catalog["category"])}</small></a><nav aria-label="Research"><a href="/questions/">Questions</a><a href="{esc(catalog["board"])}">Current board</a><a href="/articles/">Dated letters</a><a href="/developers{('/' if brand != 'Seiche' else '')}">API &amp; MCP</a></nav></header>
@@ -123,7 +128,7 @@ def index(catalog):
     metadata = "".join(f'<meta {("name" if k.startswith("twitter:") else "property")}="{k}" content="{esc(v)}">' for k,v in pairs.items())
     schema = json.dumps({"@context":"https://schema.org", "@type":"CollectionPage", "name":title, "url":origin+"/questions/", "datePublished":catalog["published_on"], "dateModified":catalog["reviewed_on"], "image":image_url})
 
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(catalog["category"])} questions | {brand}</title><meta name="description" content="{esc(catalog["definition"])}"><link rel="canonical" href="{origin}/questions/">{metadata}<script type="application/ld+json">{schema}</script><link rel="stylesheet" href="/questions/questions.css"></head><body><a class="skip" href="#main">Skip to questions</a><header><a class="brand" href="/">{brand}<small>{esc(catalog["category"])}</small></a><nav><a href="{esc(catalog["board"])}">Current board</a><a href="/articles/">Dated letters</a></nav></header><main id="main"><div class="eyebrow">Questions with dated answers</div><h1>{esc(catalog["category"])} explained</h1><p class="answer">{esc(catalog["definition"])}</p><p>Stable explanations, retained numbers, primary sources and explicit limits. Reviewed {catalog["reviewed_on"]}.</p><ul class="question-list">{items}</ul></main><footer>LIQUILENS PRIVATE LIMITED · Public research</footer></body></html>\n'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(catalog["category"])} questions | {brand}</title><meta name="description" content="{esc(catalog["definition"])}"><link rel="canonical" href="{origin}/questions/">{metadata}<script type="application/ld+json">{schema}</script><link rel="stylesheet" href="/questions/questions.css">{SEICHE_WEB if brand == "Seiche" else ""}</head><body><a class="skip" href="#main">Skip to questions</a><header><a class="brand" href="/">{brand}<small>{esc(catalog["category"])}</small></a><nav><a href="{esc(catalog["board"])}">Current board</a><a href="/articles/">Dated letters</a></nav></header><main id="main"><div class="eyebrow">Questions with dated answers</div><h1>{esc(catalog["category"])} explained</h1><p class="answer">{esc(catalog["definition"])}</p><p>Stable explanations, retained numbers, primary sources and explicit limits. Reviewed {catalog["reviewed_on"]}.</p><ul class="question-list">{items}</ul></main><footer>LIQUILENS PRIVATE LIMITED · Public research</footer></body></html>\n'''
 
 
 def outputs(catalog):

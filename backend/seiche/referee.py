@@ -237,7 +237,7 @@ intervals, walk forward tests and both causal directions published.">
 <meta property="og:title" content="{e(title)} | Seiche">
 <meta property="og:url" content="{REFEREE_URL}">
 <meta property="og:image" content="{SITE}/og.png">
-{family_shell.STYLE}<style>{_CSS}{_EXTRA_CSS}</style>
+{family_shell.STYLE}{family_shell.WEB}<style>{_CSS}{_EXTRA_CSS}</style>
 </head>
 <body>{family_shell.header("/referee")}
 {body}

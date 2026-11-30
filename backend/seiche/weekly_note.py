@@ -491,7 +491,7 @@ def _shell(title: str, canonical: str, description: str, jsonld: dict, body: str
 <meta property="og:title" content="{_e(title)}">
 <meta property="og:url" content="{_e(canonical)}">
 <script type="application/ld+json">{data}</script>
-{family_shell.STYLE}<style>{_PAGE_CSS}</style>
+{family_shell.STYLE}{family_shell.WEB}<style>{_PAGE_CSS}</style>
 </head>
 <body>{family_shell.header(canonical.removeprefix(SITE))}
 <main class="weekly">

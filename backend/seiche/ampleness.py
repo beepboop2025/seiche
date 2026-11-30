@@ -1319,7 +1319,7 @@ def render_ampleness_html(snap: dict) -> str:
 <meta name="description" content="Are reserves still ample? The indicator set the Fed's own framing rests on, assembled from the live board: reserves and their share of GDP, the fitted reserve demand kink and the NY Fed's RDE print, SOFR and EFFR against IORB, the share of repo printing above the ceiling, SRF and discount window take-up, the ON RRP buffer, and the projected kink crossing dates. Each with a threshold, a verdict, and what 2018-19 says that level meant.">
 <link rel="canonical" href="{AMPLENESS_URL}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-{family_shell.STYLE}<style>{_CSS}{_EXTRA_CSS}</style>
+{family_shell.STYLE}{family_shell.WEB}<style>{_CSS}{_EXTRA_CSS}</style>
 </head>
 <body>{family_shell.header("/ampleness")}
 <div class="top">
