@@ -56,7 +56,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "pyyaml==6.0.3",  # release tests import the publisher's workflow parser
+    "pyyaml==6.0.4",  # release tests import the publisher's workflow parser
     "pytest>=8",
     "pytest-asyncio>=0.23",
     "httpx2>=2.0.0",  # supported transport for Starlette's TestClient
@@ -94,10 +94,10 @@ Changelog = "https://github.com/beepboop2025/seiche/blob/main/CHANGELOG.md"
 [build-system]
 requires = [
     "hatchling==1.33.0",
-    "packaging==26.3",
+    "packaging==26.4",
     "pathspec==1.1.1",
     "pluggy==1.7.0",
-    "tomlkit==0.15.2",
+    "tomlkit==0.15.3",
     "trove-classifiers==2026.9.21.13",
 ]
 build-backend = "hatchling.build"
