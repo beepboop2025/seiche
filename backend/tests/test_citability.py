@@ -178,8 +178,11 @@ def test_methodology_page_contents(tmp_path):
     assert f"methodology {methodology.METHODOLOGY_VERSION}" in text
     # repo convention: no em or en dashes in generated prose
     assert "—" not in text and "–" not in text
-    # self-contained: no externally loaded assets (links are fine)
-    assert "@import" not in text and "<script src" not in text
+    # self-contained: no externally loaded assets (links are fine); the one script loaded by
+    # src is Seiche's same-origin page-count loader (/seiche-web.js, deferred, #486)
+    assert "@import" not in text and 'src="http' not in text
+    assert text.count("<script src") == 1
+    assert '<script src="/seiche-web.js" defer></script>' in text
 
 
 def test_plain_number_formatting():
