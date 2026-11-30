@@ -273,6 +273,13 @@ _ASOF_SNAP = {
 }
 
 
+@pytest.fixture(autouse=True)
+def _no_hosted_mcp_analytics(monkeypatch):
+    """A shell that exports a PostHog project token never makes a test send events."""
+    monkeypatch.delenv("POSTHOG_PROJECT_TOKEN", raising=False)
+    monkeypatch.delenv("POSTHOG_PROJECT_TOKEN_FILE", raising=False)
+
+
 @pytest.fixture()
 def fake_snap():
     return _FAKE_SNAP
