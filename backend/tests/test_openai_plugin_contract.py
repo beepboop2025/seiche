@@ -309,6 +309,56 @@ def test_world_markets_unavailable_result_and_invalid_parameter_envelope(
     validator.validate(unavailable["structuredContent"])
 
 
+@pytest.mark.parametrize("detail", mcp.DATA_HEALTH_DETAILS)
+def test_data_health_selections_match_the_advertised_schema(plugin_runtime, monkeypatch, detail):
+    """Both selections, with rows in every state, against the one descriptor."""
+    rows = [
+        {"mnemonic": "SYN_FRESH", "source": "synthetic", "label": "Synthetic fresh",
+         "asof": "2026-08-20", "fetched_at": "2026-08-21T05:00:00+00:00", "staleness": "fresh",
+         "age_days": 1, "freshness_grace_days": 4, "freshness_basis": "native cadence",
+         "history_export_allowed": True, "availability": "available"},
+        {"mnemonic": "SYN_STALE", "source": "fred", "label": "Synthetic stale",
+         "asof": "2026-05-01", "fetched_at": "2026-08-21T05:00:00+00:00", "staleness": "stale",
+         "age_days": 112, "freshness_grace_days": 45, "freshness_basis": "native cadence",
+         "history_export_allowed": False,
+         "history_export_restriction": "Synthetic: redistribution is not established.",
+         "availability": "available"},
+        {"mnemonic": "syn_table", "source": "syn", "label": "Synthetic table", "asof": None,
+         "fetched_at": "2026-08-21T05:00:00+00:00", "staleness": "unknown", "age_days": None,
+         "freshness_grace_days": None, "freshness_basis": "fetch clock only",
+         "availability": "available"},
+        {"mnemonic": "SYN_GONE", "source": "synthetic", "label": "Synthetic missing",
+         "asof": None, "fetched_at": None, "staleness": "unknown", "age_days": None,
+         "freshness_grace_days": None, "freshness_basis": "no admitted observation",
+         "availability": "unavailable", "unavailable_reason": "not_in_completed_source_snapshot",
+         "history_export_allowed": True},
+    ]
+    board = {"generated_at": "2026-08-21T06:00:00+00:00", "version": "0.0.0-test",
+             "faults": [{"source": "synthetic", "detail": "Synthetic collection failure."}],
+             "provenance": rows}
+    monkeypatch.setattr(mcp, "_get_snapshot", lambda force=False: board)
+    descriptor = next(
+        tool
+        for tool in mcp.dispatch(_rpc("tools/list"), public=True)["result"]["tools"]
+        if tool["name"] == "data_health"
+    )
+    result = _tool_call("data_health", {"detail": detail}, public=True)["result"]
+
+    assert result.get("isError") is not True
+    payload = result["structuredContent"]
+    assert payload["selection"] == detail
+    assert ("provenance" in payload) is (detail == "full")
+    assert [row["mnemonic"] for row in payload["not_fresh"]] == ["SYN_GONE", "SYN_STALE", "syn_table"]
+    _assert_schema(payload, descriptor["outputSchema"])
+
+    try:
+        import jsonschema
+    except ModuleNotFoundError:
+        return
+    jsonschema.Draft202012Validator.check_schema(descriptor["outputSchema"])
+    jsonschema.Draft202012Validator(descriptor["outputSchema"]).validate(payload)
+
+
 def test_structured_failure_matches_the_advertised_failure_arm(monkeypatch):
     original = mcp.TOOLS["data_health"]
 

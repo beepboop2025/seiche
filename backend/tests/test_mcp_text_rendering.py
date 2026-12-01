@@ -63,6 +63,21 @@ SYNTHETIC_HEALTH = {
     ],
     "reading": "Synthetic reading text \u2014 with a dash.",
 }
+# The default summary of the same board: counts for every row, rows only for
+# the sources that are not fresh, most severe first.
+SYNTHETIC_HEALTH_SUMMARY = {
+    "selection": "summary", "generated_at": "2026-11-12T00:30:00+00:00", "version": "synthetic",
+    "faults": SYNTHETIC_HEALTH["faults"], "fault_count": 1, "source_count": 5,
+    "staleness_counts": {"aging": 1, "dead": 1, "fresh": 1, "stale": 1, "unknown": 1},
+    "availability_counts": {"available": 4, "unavailable": 1},
+    "fetch_clocks": {"oldest_fetch_at": "2026-11-11T21:00:00+00:00",
+                     "last_fetch_at": "2026-11-11T21:00:00+00:00"},
+    "not_fresh_count": 4, "not_fresh_truncated": False,
+    "not_fresh": [{"source": None, **SYNTHETIC_HEALTH["provenance"][index]}
+                  for index in (4, 3, 2, 1)],
+    "history_export_withheld": [],
+    "reading": "Synthetic summary reading: collection faults are not freshness.",
+}
 SYNTHETIC_DESK = {
     "ok": True, "schema": mcp_server.MONEY_MARKET_SCHEMA, "asof": "2026-11-09",
     "snapshot_generated_at": "2026-11-12T00:24:38+00:00", "context_only": True, "selection": "summary",
@@ -214,6 +229,7 @@ CALLS = [
     ("source_rights_status", {}, None),
     ("gold_inventory_carry", GOLD_ARGS, None),
     ("data_health", {}, SYNTHETIC_HEALTH),
+    ("data_health", {}, SYNTHETIC_HEALTH_SUMMARY),
     ("money_market_context", {}, SYNTHETIC_DESK),
     ("money_market_context", {"section": "repo_segments"}, SYNTHETIC_SECTION),
     ("money_market_context", {"section": "india", "view": "summary"}, SYNTHETIC_INDIA),
@@ -486,6 +502,24 @@ def test_seiche_stale_rules_and_atlas_words_are_gaps_with_their_clocks():
     assert "Not mapped to a display state: availability AVAILABLE." in gift
     assert "5.59" not in gift
     assert "SYNTHETIC GOLD: ○ Stale" in gift
+
+
+def test_the_health_summary_draws_the_same_gaps_as_every_row():
+    """Fresh and aging rows never draw, so listing only the rows that are not
+    fresh keeps every reading and every word with no row."""
+    every_row = _view(SYNTHETIC_HEALTH, "data_health")
+    summary = _view(SYNTHETIC_HEALTH_SUMMARY, "data_health")
+
+    def drawn(view):
+        return sorted((reading.label, reading.subject, reading.state, reading.period)
+                      for reading in view.readings)
+
+    assert drawn(summary) == drawn(every_row) and summary.readings
+    assert sorted(summary.open_words) == sorted(every_row.open_words)
+    text = render.compose(summary)
+    assert "Synthetic stale series, SYN_STALE: ○ Stale" in text
+    assert "Synthetic missing series, SYN_GONE: ▨ Unavailable" in text
+    assert "Synthetic fresh series" not in text and "Synthetic aging series" not in text
 
 
 def test_india_desk_gaps_and_open_words():
