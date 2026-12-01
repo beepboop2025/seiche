@@ -105,7 +105,7 @@ producer's definition:
 | Tool | Rendered | Drawn readings | Left to the JSON block |
 | --- | --- | --- | --- |
 | `source_rights_status` | yes | each `withheld_sources` entry: Restricted, its reason verbatim (`public_rights.WITHHELD_SOURCES`, the contract's "withheld by rights or policy"); limits `rule`; boundary `boundary` | tools, decisions, source notes |
-| `data_health` | yes | provenance rows that are `stale` (Stale) or `availability: unavailable` (Unavailable), with period `asof`, known `knowledge_time` (capture), attribution, `freshness_basis` as limits, checked `generated_at`; fault and staleness words with no row go on the open line | current rows (no value is served) |
+| `data_health` | yes | rows that are `stale` (Stale) or `availability: unavailable` (Unavailable), read from `provenance` (`detail: "full"`) or, in the default summary, from `not_fresh`, which lists every row that is not fresh, so both selections draw the same readings; period `asof`, known `knowledge_time`, else `fetched_at` (capture), attribution, `freshness_basis` as limits, checked `generated_at`; fault and staleness words with no row go on the open line | current rows (no value is served); the summary's counts and clocks |
 | `money_market_context` | yes | `ok: false` or a gap status (Unavailable, reason verbatim); regime indicators and section cards that are stale or unavailable; `coverage.stale_metrics` and `unavailable_metrics`; diagnostics when unavailable; India: `missing_series`, spreads, policy comparison, liquidity summary, fixed-tenor curve and every atlas card through the rules above; the India `metric` lookup miss as a notice; country desks' atlas cards | levels and percentiles without a claim word; regime word (open) |
 | `world_markets_context` | yes | domain gaps from `coverage.domains` (each domain once); inside a selected domain, every item whose `status` or `evidence_status` is one of the five words (world.py's own `STATUS_DEFINITIONS`), with its value, unit, period and known-at; boundary `disclaimer` plus `clocks.boundary` | domain summaries without a value, context blocks |
 | `market_workbench` | yes | every forex row (and `china.fx` once) from `evidence_status` and `status`, with value, unit, period, publisher and attribution; `china.status` and `china.gaps` gaps with reasons | changes, history, accepted China series |
@@ -157,7 +157,7 @@ L limits. "None" means no such path, so the slot prints Not stated.
 | Tool | Reading paths |
 | --- | --- |
 | `source_rights_status` | The release boundary. Each `withheld_sources.<id>` is a withheld source with its reason; L `rule`; boundary `boundary` |
-| `data_health` | Clocks and provenance per series, no value. P `asof`; K `knowledge_time` (capture); S `attribution`; R `redistribution_status`, `rights_basis`; L `freshness_basis` |
+| `data_health` | Clocks and provenance per series, no value. P `asof`; K `knowledge_time` (capture), else `fetched_at`; S `attribution` (full rows only); R `redistribution_status`, `rights_basis` (full rows), `history_export_allowed`, `history_export_restriction`; L `freshness_basis` |
 | `money_market_context` | V `regime.indicators[].value`; U `.unit`; P `.asof`; K none per indicator; L `caveats`. India: V `spreads[].value_bp` (not drawn while its status is open); P `asof`; L India `caveats` |
 | `world_markets_context` | Domain states are Seiche's five words. Selected items: V `value`, U `unit`, P `as_of` or `asof`, K `knowledge_time`; boundary `disclaimer`, `clocks.boundary` |
 | `market_workbench` | V the rate; U `unit`; P `as_of`; S `sources[].publisher`; attribution `sources[].attribution`; China gaps with `reason` |
@@ -180,13 +180,13 @@ Each prints on the unmapped-word line and draws nothing calm:
 | `insufficient_evidence`, `consistent_with`, `not_confirmed` | India `mechanism` | a hypothesis assessment, closer to a check than a reading |
 | `NORMAL`, `WATCH`, `STRAIN`, `STRESS`, `CANNOT_ASSESS` | money-market `regime.state` | a severity; the contract gives Seiche no severity channel |
 | `scenario` | `gold_inventory_carry` | arithmetic over caller assumptions (S8, U6) |
-| `FAILED` (and other sanitized fault statuses) | `data_health.faults[].status` | the producer describes faults as "stale or unreachable": two states |
+| `FAILED` (and other sanitized fault statuses) | `data_health.faults[].status` | a collection failure; the source may still serve its last good capture, whose freshness its own row states, so the fault alone decides no state |
 | indicator rows with a value and a freshness word but no claim word | money-market `regime.indicators[]`, section cards | S6: Observed for the level is plausible but not served |
 
 ## 4. Producer fixes requested
 
 - Strings that carry an en or em dash (D7), printed with a hyphen-minus until
-  cleaned at source: `data_health.reading`; `market_workbench`
+  cleaned at source: `market_workbench`
   `china.gaps[].label`; the India `headline`, `plain_language` and
   `curve.fixed_tenor_reason`.
 - A claim word beside atlas values (`observed` or `derived`) would let GIFT
