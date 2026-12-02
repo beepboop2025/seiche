@@ -379,6 +379,8 @@ class ContainerContracts(unittest.TestCase):
         for package, old, fixed in (
             ("libexpat1", "2.8.5-r0", "2.10.0-r0"),
             ("py3-pip-wheel", "26.2.1-r2", "26.2.2-r2"),
+            ("openssl-4.0-libcrypto", "4.0.3-r2", "4.0.4-r0"),
+            ("openssl-4.0-libssl", "4.0.3-r2", "4.0.4-r0"),
         ):
             self.assertIn(f'"{package}={fixed}"', self.dockerfile)
             self.assertIn(f'"{package}": ("{old}", "{fixed}")', self.dockerfile)
