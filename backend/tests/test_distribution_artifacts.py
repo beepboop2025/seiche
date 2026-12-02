@@ -1272,6 +1272,46 @@ class WorkflowContracts(unittest.TestCase):
             "Verify the transferred manifest without executing candidate code",
         ):
             self.assertIn(required, workflow)
+        # The registry's PyPI check selects its verifier exactly as publish-pypi does: the
+        # release's own on a release publication, or an owner-signed <release>-workflow.N
+        # recovery that descends from the release and changes only reviewed automation.
+        verify_job = workflow.split("  verify-pypi:\n", maxsplit=1)[1].split(
+            "\n  registry:\n", maxsplit=1
+        )[0]
+        for required in (
+            "name: Select the reviewed artifact verifier",
+            'git show "${RELEASE_TAG}^{commit}:ops/release/verify_python_artifacts.py" > "$verifier"',
+            'verify-tag "$DISPATCH_REF_NAME"',
+            'test "$(git rev-parse "${DISPATCH_REF_NAME}^{commit}")" = "$GITHUB_SHA"',
+            'git merge-base --is-ancestor "${RELEASE_TAG}^{commit}" "$GITHUB_SHA"',
+            "Workflow recovery changes an unreviewed path",
+            'git show "${GITHUB_SHA}:ops/release/verify_python_artifacts.py" > "$verifier"',
+            "DISPATCH_REF_NAME: ${{ github.ref_name }}",
+            'python -I -S "$ARTIFACT_VERIFIER" \\',
+        ):
+            self.assertIn(required, verify_job)
+        self.assertNotIn('"$SOURCE_AUTHORITY/ops/release/verify_python_artifacts.py"', workflow)
+
+    def test_release_automation_recovery_paths_match(self) -> None:
+        # Every workflow that selects a reviewed verifier admits the same recovery paths, so
+        # one owner-signed <release>-workflow.N tag serves any of them.
+        def admitted(name: str) -> list[set[str]]:
+            workflow = _read(f".github/workflows/{name}")
+            blocks = workflow.split("while IFS= read -r changed; do")[1:]
+            return [
+                set(re.findall(r"^\s+([\w./-]+)\) ;;$", block.split("esac", 1)[0], re.M))
+                for block in blocks
+            ]
+
+        expected = {
+            ".github/workflows/publish-mcp.yml",
+            ".github/workflows/publish-pypi.yml",
+            "ops/release/verify_python_artifacts.py",
+            "backend/tests/test_python_artifact_verifier.py",
+            "backend/tests/test_distribution_artifacts.py",
+        }
+        self.assertEqual(admitted("publish-pypi.yml"), [expected, expected])
+        self.assertEqual(admitted("publish-mcp.yml"), [expected])
 
     def test_container_smoke_proves_package_bootstraps_are_absent(self) -> None:
         workflow = _read(".github/workflows/distribution-contracts.yml")
