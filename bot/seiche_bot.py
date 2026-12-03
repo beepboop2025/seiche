@@ -2035,12 +2035,41 @@ def _undertow_exit_band(board: dict) -> str | None:
     return None
 
 
+def _undertow_segment_lane(board: dict) -> str | None:
+    """The free board's segment tiers, worst news first.
+
+    The free board now withholds its exit cost buckets (paid point estimates,
+    and buckets whose price inputs lost their rights), so a missing exit band
+    no longer means the board is dark. Every segment's tier stays free.
+    PARTIAL means too little history to score, never calm.
+    """
+    segments = board.get("segments")
+    if not isinstance(segments, dict):
+        return None
+    groups: dict[str, list[str]] = {}
+    for name, row in segments.items():
+        tier = row.get("tier") if isinstance(row, dict) else None
+        if isinstance(tier, str) and tier.strip():
+            groups.setdefault(tier.strip().upper(), []).append(esc(name))
+    if not groups:
+        return None
+    order = sorted(groups, key=lambda tier: (tier == "PARTIAL", tier == "NORMAL"))
+    parts = []
+    for tier in order:
+        names = ", ".join(groups[tier])
+        if tier == "PARTIAL":
+            parts.append(f"{names} PARTIAL (too little history to score, not calm)")
+        else:
+            parts.append(f"{names} {esc(tier)}")
+    return "🌊 Undertow: " + "; ".join(parts)
+
+
 def _undertow_lane(board: dict | None) -> str:
     if not isinstance(board, dict):
         return "🌊 Undertow: board dark"
     band = _undertow_exit_band(board)
     if not band:
-        return "🌊 Undertow: board dark"
+        return _undertow_segment_lane(board) or "🌊 Undertow: board dark"
     segs = board.get("segments") if isinstance(board.get("segments"), dict) else {}
     equity = segs.get("EQUITY") if isinstance(segs.get("EQUITY"), dict) else {}
     tier = equity.get("tier")

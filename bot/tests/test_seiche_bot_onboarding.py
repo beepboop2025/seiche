@@ -602,3 +602,29 @@ def test_share_copy_states_the_honest_promise_not_an_early_warning():
         assert "misses and eligibility flags" not in text
     assert "Right now the gauge reads <b>STRAIN</b> at 46.2/100." in shared[1]
     assert bot.SHARE_URL.endswith("&text=" + urllib.parse.quote(bot.SHARE_TEXT))
+
+
+def test_lab_card_reads_undertow_segment_tiers_when_exit_buckets_are_withheld():
+    """The live free board serves every segment tier but withholds its exit
+    cost buckets. A live board must never read "board dark", and PARTIAL is
+    stated as too little history, never as calm."""
+    live_shape = {
+        "schema": "undertow.board.v1",
+        "asof": "2026-12-03",
+        "segments": {
+            "UST": {"tier": "NORMAL"},
+            "HY": {"tier": "PARTIAL"},
+            "IG": {"tier": "NORMAL"},
+            "FX": {"tier": "PARTIAL"},
+        },
+        "informational": {"exit_cost": {
+            "status": "measure", "buckets": [], "withheld_buckets": {"fx": {}},
+        }},
+    }
+    assert bot._undertow_lane(live_shape) == (
+        "🌊 Undertow: UST, IG NORMAL; HY, FX PARTIAL "
+        "(too little history to score, not calm)"
+    )
+    assert bot._undertow_lane({"segments": {}}) == "🌊 Undertow: board dark"
+    assert bot._undertow_lane(None) == "🌊 Undertow: board dark"
+
