@@ -2041,7 +2041,8 @@ def _undertow_segment_lane(board: dict) -> str | None:
     The free board now withholds its exit cost buckets (paid point estimates,
     and buckets whose price inputs lost their rights), so a missing exit band
     no longer means the board is dark. Every segment's tier stays free.
-    PARTIAL means too little history to score, never calm.
+    PARTIAL means the board withholds the rating (fewer than two qualifying
+    measures, or a failed validation replay), never calm.
     """
     segments = board.get("segments")
     if not isinstance(segments, dict):
@@ -2058,7 +2059,7 @@ def _undertow_segment_lane(board: dict) -> str | None:
     for tier in order:
         names = ", ".join(groups[tier])
         if tier == "PARTIAL":
-            parts.append(f"{names} PARTIAL (too little history to score, not calm)")
+            parts.append(f"{names} PARTIAL (rating withheld, not calm)")
         else:
             parts.append(f"{names} {esc(tier)}")
     return "🌊 Undertow: " + "; ".join(parts)
@@ -2082,17 +2083,151 @@ def _undertow_lane(board: dict | None) -> str:
     return f"🌊 Undertow: large-cap $100M exit {esc(band)}"
 
 
+# The Lab card's News tab lead. Telegram's News tab previews a post's first
+# lines to readers who do not follow the channel, so the card opens with one
+# finding in plain words. Seiche's board is withheld and LiquiLens tiers are
+# paused, so the lead reads only Undertow's free board: a scored market's
+# tier, score and distance to the nearest tier line, and how many markets
+# have their rating withheld. Tier lines from the board's own policy: a score
+# is the mean stress percentile of a market's qualifying measures.
+UNDERTOW_MARKET_NAMES = {
+    "UST": "US Treasuries",
+    "IG": "investment-grade credit",
+    "HY": "high-yield credit",
+    "EQUITY": "equities",
+    "ETF": "ETFs",
+    "FX": "currencies",
+    "CN": "Chinese markets",
+    "CRYPTO": "crypto",
+    "BSTOCK": "tokenized stocks",
+}
+UNDERTOW_TIER_LINES = {"DEFICIENT": 0.90, "STRAINED": 0.75, "SURPLUS": 0.10}
+UNDERTOW_SEVERITY = ("DEFICIENT", "STRAINED", "SURPLUS")
+UNDERTOW_NEAR_LINE = 0.03
+
+
+def _joined(items: list[str]) -> str:
+    if len(items) < 2:
+        return "".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _ordinal(number: int) -> str:
+    suffix = {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
+    return f"{number}{'th' if 10 <= number % 100 <= 20 else suffix}"
+
+
+def _undertow_market(key: str) -> str:
+    return UNDERTOW_MARKET_NAMES.get(key, key)
+
+
+def _undertow_line_tier(boundary: float, score: float) -> str | None:
+    """The tier waiting across a tier line from this score."""
+    probe = boundary + (0.001 if boundary > score else -0.001)
+    if probe >= 0.90:
+        return "DEFICIENT"
+    if probe >= 0.75:
+        return "STRAINED"
+    if probe <= 0.10:
+        return "SURPLUS"
+    return "NORMAL"
+
+
+def _lab_lead(board: dict | None) -> str | None:
+    """One finding from Undertow's free board, or None to keep the card bare.
+
+    Only a market with a published rating is read. A withheld market's
+    candidate score and tier margin are audit-only, and a margin plus its line
+    would give the candidate score back, so neither is ever read here.
+    """
+    segments = board.get("segments") if isinstance(board, dict) else None
+    if not isinstance(segments, dict):
+        return None
+    scored: list[tuple[str, str, float, dict]] = []
+    withheld = 0
+    for key, row in segments.items():
+        if not isinstance(row, dict):
+            continue
+        tier = str(row.get("tier") or "").strip().upper()
+        score = row.get("score")
+        coverage = row.get("coverage") if isinstance(row.get("coverage"), dict) else {}
+        published = str(coverage.get("rating_status") or "PUBLISHED").upper() == "PUBLISHED"
+        if (published and tier in (*UNDERTOW_SEVERITY, "NORMAL")
+                and isinstance(score, (int, float)) and not isinstance(score, bool)):
+            scored.append((str(key), tier, float(score), row))
+        elif tier:
+            withheld += 1
+    if not scored:
+        return None
+    total = len(scored) + withheld
+    gap = ""
+    if withheld:
+        verb = "has its rating" if withheld == 1 else "have their rating"
+        gap = (f"; {withheld} of the {total} markets it tracks {verb} withheld, "
+               "which is not calm")
+
+    off = sorted((item for item in scored if item[1] in UNDERTOW_SEVERITY),
+                 key=lambda item: (UNDERTOW_SEVERITY.index(item[1]), -item[2]))
+    if off:
+        key, tier, score, _row = off[0]
+        return (
+            f"<b>Undertow marks {esc(_undertow_market(key))} {tier}, at a score "
+            f"of {score:.3f} on its liquidity stress scale.</b>\n"
+            f"Why it matters: the score is where a market's qualifying liquidity "
+            f"measures sit, on average, in their own stress history, so "
+            f"{score:.3f} is the {_ordinal(round(score * 100))} percentile"
+            f"{esc(gap)}."
+        )
+
+    near = []
+    for key, tier, score, row in scored:
+        margin = row.get("tier_margin") if isinstance(row.get("tier_margin"), dict) else {}
+        boundary, distance = margin.get("nearest_boundary"), margin.get("margin")
+        if not all(isinstance(value, (int, float)) and not isinstance(value, bool)
+                   for value in (boundary, distance)):
+            continue
+        across = _undertow_line_tier(float(boundary), score)
+        if 0 <= distance <= UNDERTOW_NEAR_LINE and across in UNDERTOW_SEVERITY:
+            near.append((float(distance), key, score, float(boundary), across))
+    if near:
+        distance, key, score, boundary, across = min(near)
+        side = "below" if score < boundary else "above"
+        amount = f"{distance:.3f}" if distance >= 0.001 else "less than 0.001"
+        return (
+            f"<b>Undertow scores {esc(_undertow_market(key))} at {score:.3f}, "
+            f"{amount} {side} the {boundary:g} line where it marks a market "
+            f"{across}.</b>\n"
+            f"Why it matters: the score is where a market's qualifying liquidity "
+            f"measures sit, on average, in their own stress history, so "
+            f"{score:.3f} is the {_ordinal(round(score * 100))} percentile"
+            f"{esc(gap)}."
+        )
+
+    names = _joined([_undertow_market(key) for key, *_rest in scored])
+    return (
+        f"<b>Undertow rates {esc(names)} NORMAL today{esc(gap)}.</b>\n"
+        "Why it matters: NORMAL means a market's qualifying liquidity measures "
+        "sit, on average, between the 10th and 75th percentiles of their own "
+        "stress history; a withheld rating means too few measures qualified or "
+        "a validation replay failed, so it is a gap, not a reading."
+    )
+
+
 def fmt_channel_letter() -> str:
-    """The only daily @LiquidityLabDesk card. Six-line, fail-closed lanes."""
+    """The only daily @LiquidityLabDesk card. Six-line, fail-closed lanes,
+    led by one plain-words finding from Undertow's free board when it has one."""
     today = date.today().strftime("%d %b %Y")
-    return "\n".join([
+    board = ut_get("/board.json")
+    lead = _lab_lead(board)
+    card = "\n".join([
         f"<b>Liquidity Lab</b> {today}",
         "",
         _seiche_lane(api_get("/api/gauge")),
         _liquilens_lane(ll_get("/failure-radar/board")),
-        _undertow_lane(ut_get("/board.json")),
+        _undertow_lane(board),
         "Screens, not a joint score. Three doors below.",
     ])
+    return f"{lead}\n\n{card}" if lead else card
 
 
 # ------------------------------------------------------------------ wiring --

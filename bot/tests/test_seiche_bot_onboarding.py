@@ -607,7 +607,7 @@ def test_share_copy_states_the_honest_promise_not_an_early_warning():
 def test_lab_card_reads_undertow_segment_tiers_when_exit_buckets_are_withheld():
     """The live free board serves every segment tier but withholds its exit
     cost buckets. A live board must never read "board dark", and PARTIAL is
-    stated as too little history, never as calm."""
+    stated as a withheld rating, never as calm."""
     live_shape = {
         "schema": "undertow.board.v1",
         "asof": "2026-12-03",
@@ -623,8 +623,101 @@ def test_lab_card_reads_undertow_segment_tiers_when_exit_buckets_are_withheld():
     }
     assert bot._undertow_lane(live_shape) == (
         "🌊 Undertow: UST, IG NORMAL; HY, FX PARTIAL "
-        "(too little history to score, not calm)"
+        "(rating withheld, not calm)"
     )
     assert bot._undertow_lane({"segments": {}}) == "🌊 Undertow: board dark"
     assert bot._undertow_lane(None) == "🌊 Undertow: board dark"
 
+
+# The live free Undertow board of 3 Dec 2026, trimmed to the fields the Lab
+# lead reads. BSTOCK's rating is withheld with a margin of 0.0233 to the 0.75
+# line: that margin belongs to an audit-only candidate score and is never read.
+LIVE_UNDERTOW = {
+    "schema": "undertow.board.v1",
+    "asof": "2026-12-03",
+    "segments": {
+        "UST": {"tier": "NORMAL", "score": 0.7381,
+                "tier_margin": {"nearest_boundary": 0.75, "margin": 0.0119},
+                "coverage": {"rating_status": "PUBLISHED"}},
+        "IG": {"tier": "NORMAL", "score": 0.7227,
+               "tier_margin": {"nearest_boundary": 0.75, "margin": 0.0273},
+               "coverage": {"rating_status": "PUBLISHED"}},
+        "HY": {"tier": "PARTIAL", "score": None,
+               "coverage": {"rating_status": "WITHHELD"}},
+        "EQUITY": {"tier": "PARTIAL", "score": None,
+                   "tier_margin": {"nearest_boundary": 0.1, "margin": 0.3151},
+                   "candidate_score": 0.4151,
+                   "coverage": {"rating_status": "WITHHELD"}},
+        "FX": {"tier": "PARTIAL", "score": None,
+               "coverage": {"rating_status": "WITHHELD"}},
+        "CRYPTO": {"tier": "NORMAL", "score": 0.6783,
+                   "tier_margin": {"nearest_boundary": 0.75, "margin": 0.0717},
+                   "coverage": {"rating_status": "PUBLISHED"}},
+        "BSTOCK": {"tier": "PARTIAL", "score": None,
+                   "tier_margin": {"nearest_boundary": 0.75, "margin": 0.0233},
+                   "candidate_score": 0.7267,
+                   "coverage": {"rating_status": "WITHHELD"}},
+    },
+    "informational": {"exit_cost": {"status": "measure", "buckets": []}},
+}
+
+
+def test_lab_card_leads_with_the_scored_market_nearest_a_tier_line(monkeypatch):
+    monkeypatch.setattr(bot, "api_get", lambda _path: None)
+    monkeypatch.setattr(bot, "ll_get", lambda _path: None)
+    monkeypatch.setattr(bot, "ut_get", lambda _path: json.loads(json.dumps(LIVE_UNDERTOW)))
+
+    card = bot.fmt_channel_letter()
+    lines = card.splitlines()
+
+    assert lines[0] == (
+        "<b>Undertow scores US Treasuries at 0.738, 0.012 below the 0.75 line "
+        "where it marks a market STRAINED.</b>"
+    )
+    assert lines[1] == (
+        "Why it matters: the score is where a market's qualifying liquidity "
+        "measures sit, on average, in their own stress history, so 0.738 is the "
+        "74th percentile; 4 of the 7 markets it tracks have their rating "
+        "withheld, which is not calm."
+    )
+    assert lines[2] == ""
+    assert lines[3].startswith("<b>Liquidity Lab</b> ")
+    assert ("🌊 Undertow: UST, IG, CRYPTO NORMAL; HY, EQUITY, FX, BSTOCK PARTIAL "
+            "(rating withheld, not calm)") in card
+    # A withheld market is counted, never named, and its candidate never read.
+    assert "tokenized" not in card and "equities" not in card
+    for candidate in ("0.727", "0.7267", "0.415", "0.4151", "0.023"):
+        assert candidate not in card
+
+
+def test_lab_lead_states_a_published_off_normal_tier_first():
+    board = json.loads(json.dumps(LIVE_UNDERTOW))
+    board["segments"]["IG"].update(tier="STRAINED", score=0.8123)
+
+    assert bot._lab_lead(board).splitlines()[0] == (
+        "<b>Undertow marks investment-grade credit STRAINED, at a score of "
+        "0.812 on its liquidity stress scale.</b>"
+    )
+    # A STRAINED tier that the board's coverage marks WITHHELD is not a rating.
+    board["segments"]["IG"]["coverage"]["rating_status"] = "WITHHELD"
+    assert "STRAINED, at a score" not in bot._lab_lead(board)
+
+
+def test_lab_lead_without_a_near_line_names_the_scored_markets():
+    board = json.loads(json.dumps(LIVE_UNDERTOW))
+    for key in ("UST", "IG", "CRYPTO"):
+        board["segments"][key]["tier_margin"]["margin"] = 0.2
+
+    lead = bot._lab_lead(board).splitlines()
+    assert lead[0] == (
+        "<b>Undertow rates US Treasuries, investment-grade credit and crypto "
+        "NORMAL today; 4 of the 7 markets it tracks have their rating withheld, "
+        "which is not calm.</b>"
+    )
+    assert "a gap, not a reading" in lead[1]
+
+
+def test_lab_lead_is_absent_when_no_market_is_scored():
+    assert bot._lab_lead({"segments": {"HY": {"tier": "PARTIAL", "score": None}}}) is None
+    assert bot._lab_lead({"segments": {"EQUITY": {"tier": "DEFICIENT"}}}) is None
+    assert bot._lab_lead(None) is None
