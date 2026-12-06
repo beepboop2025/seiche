@@ -643,15 +643,59 @@ def _chart(
     }
 
 
-def _freshness_status(age_days: int, cadence: str) -> str:
-    fresh, aging = {
-        "daily": (3, 7),
-        "weekly": (10, 21),
-        "monthly": (45, 75),
-    }.get(cadence, (7, 21))
-    if age_days <= fresh:
+# How old a source's latest observation may be before it reads as aging, then stale. A daily source is aged in
+# weekdays, because its publisher prints nothing at a weekend: counted in calendar days, a Thursday print read on
+# a Monday morning is four days old and every daily card showed "aging" each Monday until the publishers
+# opened, and after a Thursday holiday for longer. Three weekdays is the same span the calendar rule gave
+# mid-week (Monday's print is fresh through Thursday), and five weekdays ends where seven calendar days did
+# (Monday's print turns stale the Tuesday after). Weekly and monthly sources are aged in calendar days.
+_FRESHNESS_THRESHOLDS = {
+    "daily": (3, 5),
+    "weekly": (10, 21),
+    "monthly": (45, 75),
+}
+
+# The freshness block's own account of the rule. analyze() writes it and refresh_for_evaluation() rewrites it, so
+# the served basis and thresholds always describe the rule the projection applied, even on a snapshot assembled
+# before the weekday rule existed.
+_FRESHNESS_BASIS = (
+    "age of each source's latest used observation versus the explicit response or replay evaluation date; "
+    "cadence-specific thresholds; a daily source is aged in weekdays (Monday to Friday) because its publisher "
+    "prints nothing at a weekend, weekly and monthly sources in calendar days"
+)
+
+
+def _freshness_thresholds_days() -> dict[str, dict[str, Any]]:
+    return {
+        cadence: {"fresh_through": fresh, "aging_through": aging,
+                  "counted_in": "weekdays" if cadence == "daily" else "calendar_days"}
+        for cadence, (fresh, aging) in _FRESHNESS_THRESHOLDS.items()
+    }
+
+
+def _weekdays_since(observed: pd.Timestamp, evaluated_at: pd.Timestamp) -> int:
+    """Weekdays (Monday to Friday) after the observation date, up to and including the evaluation date."""
+    start = pd.Timestamp(observed).normalize().date()
+    end = pd.Timestamp(evaluated_at).normalize().date()
+    if end <= start:
+        return 0
+    one_day = pd.Timedelta(days=1)
+    return int(np.busday_count((pd.Timestamp(start) + one_day).date(), (pd.Timestamp(end) + one_day).date()))
+
+
+def _freshness_age(observed: pd.Timestamp, evaluated_at: pd.Timestamp, cadence: str) -> int:
+    """The age a source's freshness is judged on: weekdays for a daily source, calendar days otherwise."""
+    if cadence == "daily":
+        return _weekdays_since(observed, evaluated_at)
+    return max(0, int((pd.Timestamp(evaluated_at).normalize() - pd.Timestamp(observed).normalize()).days))
+
+
+def _freshness_status(age: int, cadence: str) -> str:
+    """Fresh, aging or stale for an age from _freshness_age (weekdays when the cadence is daily)."""
+    fresh, aging = _FRESHNESS_THRESHOLDS.get(cadence, (7, 21))
+    if age <= fresh:
         return "fresh"
-    if age_days <= aging:
+    if age <= aging:
         return "aging"
     return "stale"
 
@@ -721,7 +765,7 @@ def _source_row(
         "age_days_vs_desk_asof": desk_age_days,
         "age_days_vs_evaluation_asof": evaluation_age_days,
         "freshness": (
-            _freshness_status(evaluation_age_days, cadence)
+            _freshness_status(_freshness_age(latest, evaluation_asof, cadence), cadence)
             if evaluation_age_days is not None
             else "unavailable"
         ),
@@ -961,7 +1005,7 @@ def _refresh_diagnostic_clocks(diagnostics: dict, evaluated_at: pd.Timestamp) ->
         part["evaluation_asof"] = evaluated_at.date().isoformat()
         part["age_days"] = age if age is not None and age >= 0 else None
         part["freshness"] = (
-            _freshness_status(age, "daily")
+            _freshness_status(_freshness_age(clock, evaluated_at, "daily"), "daily")
             if age is not None and age >= 0
             else "unavailable"
         )
@@ -2285,7 +2329,9 @@ def analyze(
             int((evaluated_at - pd.Timestamp(metric_asof)).days),
         )
         metric["age_days_vs_evaluation_asof"] = metric_age_days
-        metric["freshness"] = _freshness_status(metric_age_days, metric["cadence"])
+        metric["freshness"] = _freshness_status(
+            _freshness_age(pd.Timestamp(metric_asof), evaluated_at, metric["cadence"]), metric["cadence"]
+        )
         _apply_tga_publication_clock(metric, evaluation_asof if evaluation_asof is not None else evaluated_at)
     _refresh_section_clocks(sections)
     historical_available_metrics = sum(
@@ -2331,12 +2377,8 @@ def analyze(
     freshness = {
         "desk_asof": desk_asof.date().isoformat(),
         "evaluation_asof": evaluated_at.date().isoformat(),
-        "basis": "age of each source's latest used observation versus the explicit response or replay evaluation date; cadence-specific thresholds",
-        "thresholds_days": {
-            "daily": {"fresh_through": 3, "aging_through": 7},
-            "weekly": {"fresh_through": 10, "aging_through": 21},
-            "monthly": {"fresh_through": 45, "aging_through": 75},
-        },
+        "basis": _FRESHNESS_BASIS,
+        "thresholds_days": _freshness_thresholds_days(),
         "status_counts": status_counts,
         "by_source": [
             {
@@ -2841,6 +2883,13 @@ def refresh_for_evaluation(
             observed = observed.tz_convert("UTC").tz_localize(None)
         return max(0, int((evaluated_at - observed.normalize()).days))
 
+    def freshness_of(asof: object, cadence: str) -> str:
+        """The freshness of a dated value at this evaluation: the reported age stays in calendar days."""
+        observed = pd.Timestamp(asof)
+        if observed.tzinfo is not None:
+            observed = observed.tz_convert("UTC").tz_localize(None)
+        return _freshness_status(_freshness_age(observed, evaluated_at, cadence), cadence)
+
     metrics: list[dict] = []
     sections = [
         section for section in out.get("sections") or [] if isinstance(section, dict)
@@ -2856,9 +2905,8 @@ def refresh_for_evaluation(
                 metric["freshness"] = "unavailable"
             else:
                 metric["age_days_vs_evaluation_asof"] = age
-                metric["freshness"] = _freshness_status(
-                    age,
-                    str(metric.get("cadence") or "daily"),
+                metric["freshness"] = freshness_of(
+                    metric.get("asof"), str(metric.get("cadence") or "daily")
                 )
                 _apply_tga_publication_clock(metric, evaluation_asof)
     _refresh_section_clocks(sections)
@@ -2869,7 +2917,7 @@ def refresh_for_evaluation(
         age = age_days(row.get("asof"))
         row["age_days_vs_evaluation_asof"] = age
         row["freshness"] = (
-            _freshness_status(age, str(row.get("cadence") or "daily"))
+            freshness_of(row.get("asof"), str(row.get("cadence") or "daily"))
             if age is not None
             else "unavailable"
         )
@@ -2880,10 +2928,8 @@ def refresh_for_evaluation(
     freshness = out.get("freshness")
     freshness = freshness if isinstance(freshness, dict) else {}
     freshness["evaluation_asof"] = evaluated_at.date().isoformat()
-    freshness["basis"] = (
-        "age of each source's latest used observation versus the explicit "
-        "response or replay evaluation date; cadence-specific thresholds"
-    )
+    freshness["basis"] = _FRESHNESS_BASIS
+    freshness["thresholds_days"] = _freshness_thresholds_days()
     freshness["status_counts"] = {
         status: sum(row.get("freshness") == status for row in source_metadata)
         for status in ("fresh", "aging", "stale", "unavailable")
