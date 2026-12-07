@@ -1959,6 +1959,22 @@ def test_editorial_csp_cannot_authorize_other_header_changes(frontend_repo, muta
         front.compatibility_changes(root, release, source)
 
 
+@pytest.mark.parametrize(
+    "path", ["frontend/public/_headers", "frontend/public/tg/index.html"]
+)
+def test_telegram_mini_app_rides_a_signed_release_not_a_frontend_publication(
+    frontend_repo, path
+):
+    root, release, _ = frontend_repo
+    _frontend_change(root)
+    body = "synthetic Mini App page\n"
+    if path.endswith("_headers"):
+        body = (root / path).read_text() + "\n/tg/*\n  ! X-Frame-Options\n"
+    source = _frontend_change(root, {path: body})
+    with pytest.raises(front.Error, match="exact connect origin|forbidden runtime"):
+        front.compatibility_changes(root, release, source)
+
+
 def test_frontend_receipt_binds_only_the_deleted_personal_funding_manifest(
     frontend_repo,
 ):
@@ -3164,8 +3180,216 @@ def test_editorial_csp_privileged_seal_rejects_builder_widening(
         target.unlink()
     with pytest.raises(
         site_proof.ProofError,
-        match="sealed header|exact connect origin|unauthorized file|regular existing headers",
+        match="sealed header|exact connect origin|unauthorized file|regular existing headers"
+        "|framing widened",
     ):
+        site_proof.seal(
+            root,
+            before,
+            source_sha="a" * 40,
+            editorial_origin=site_proof.EDITORIAL_ORIGIN,
+        )
+
+
+# The Telegram Mini App rule in frontend/public/_headers. Telegram's web clients show a
+# Mini App inside an iframe, so this one rule, after the site rule, detaches the site's
+# frame refusal for /tg/* and sets the site policy again with Telegram's three web origins
+# in frame-ancestors and Telegram's Mini App script in script-src. The seal accepts that
+# block byte for byte and every other framing change fails.
+TELEGRAM_SITE_POLICY = (
+    "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; "
+    + site_proof.EDITORIAL_CONNECT_BEFORE
+    + " object-src 'none'; frame-ancestors 'none'"
+)
+TELEGRAM_RULE = (
+    "/tg/*\n"
+    "  ! X-Frame-Options\n"
+    "  ! Content-Security-Policy\n"
+    "  Content-Security-Policy: default-src 'self'; script-src 'self' "
+    "https://static.cloudflareinsights.com https://telegram.org; "
+    + site_proof.EDITORIAL_CONNECT_BEFORE
+    + " object-src 'none'; frame-ancestors https://web.telegram.org"
+    " https://webk.telegram.org https://webz.telegram.org\n"
+)
+
+
+def _telegram_headers(rule=TELEGRAM_RULE, policy=TELEGRAM_SITE_POLICY):
+    return (
+        "/.well-known/ai-catalog.json\n  Access-Control-Allow-Origin: *\n\n"
+        f"/*\n  Content-Security-Policy: {policy}\n  X-Frame-Options: DENY\n"
+        "  X-Content-Type-Options: nosniff\n\n"
+        "# Telegram Mini App\n" + rule
+    )
+
+
+def _synthetic_mirror(tmp_path, headers):
+    root = tmp_path / "synthetic-telegram-site"
+    root.mkdir()
+    _content_git(root, "init", "-q")
+    _content_git(root, "config", "user.name", "synthetic")
+    _content_git(root, "config", "user.email", "fixture@example.invalid")
+    _content_git(root, "config", "commit.gpgsign", "false")
+    _content_commit(
+        root,
+        {
+            "index.html": '<script type="module" src="./assets/old.js"></script>',
+            "assets/old.js": "synthetic old UI",
+            "data/overview.json": '{"as_of":"2000-01-01","status":"restricted"}',
+            ".well-known/ai-catalog.json": '{"synthetic":true}',
+            "tg/index.html": "synthetic Mini App page",
+            "_headers": headers,
+        },
+    )
+    before = site_proof.snapshot(root, tmp_path / "synthetic-telegram-rollback.tar")
+    (root / "assets/new.js").write_text("synthetic new UI")
+    (root / "index.html").write_text(
+        '<script type="module" src="./assets/new.js"></script>'
+    )
+    return root, before
+
+
+@pytest.fixture
+def telegram_site(tmp_path):
+    return _synthetic_mirror(tmp_path, _telegram_headers())
+
+
+def test_telegram_mini_app_rule_is_the_one_framing_exception_the_seal_accepts(
+    telegram_site,
+):
+    from urllib.parse import urlsplit
+
+    root, before = telegram_site
+    assert site_proof.telegram_exception(TELEGRAM_SITE_POLICY) == TELEGRAM_RULE
+    # A mirror that already carries the exact rule seals an ordinary UI publication.
+    manifest = site_proof.seal(root, before, source_sha="a" * 40)
+    assert manifest["changed"] == ["assets/new.js", "index.html"]
+    # The editorial origin moves into the site policy and into the rule's copy of it.
+    policy = site_proof.allow_editorial(root, site_proof.EDITORIAL_ORIGIN)[
+        "contentSecurityPolicy"
+    ]
+    widened = TELEGRAM_SITE_POLICY.replace(
+        site_proof.EDITORIAL_CONNECT_BEFORE, site_proof.EDITORIAL_CONNECT_AFTER
+    )
+    assert policy == widened
+    assert (root / "_headers").read_text() == _telegram_headers(
+        site_proof.telegram_exception(widened), widened
+    )
+    manifest = site_proof.seal(
+        root, before, source_sha="a" * 40, editorial_origin=site_proof.EDITORIAL_ORIGIN
+    )
+    assert manifest["contentSecurityPolicy"] == policy
+
+    def fetch(url, headers=None):
+        relative = urlsplit(url).path.lstrip("/") or "index.html"
+        return (root / relative).read_bytes(), headers or {
+            "Content-Security-Policy": policy
+        }
+
+    assert (
+        site_proof.verify_public(root, manifest, cache_key="synthetic", fetch=fetch)[
+            "status"
+        ]
+        == "verified"
+    )
+    # The root page never answers with the policy Telegram may frame.
+    framed = {"Content-Security-Policy": site_proof.telegram_policy(policy)}
+    with pytest.raises(site_proof.ProofError, match="public CSP differs"):
+        site_proof.verify_public(
+            root, manifest, cache_key="synthetic", fetch=lambda url: fetch(url, framed)
+        )
+
+
+def test_shipped_headers_carry_exactly_the_telegram_mini_app_exception():
+    text = (ROOT / "frontend/public/_headers").read_text(encoding="utf-8")
+    rest = site_proof.without_telegram_exception(text)
+    policies = [
+        line[len(site_proof.CSP_LINE) :]
+        for line in rest.splitlines()
+        if line.startswith(site_proof.CSP_LINE)
+    ]
+    assert len(policies) == 1
+    block = site_proof.telegram_exception(policies[0])
+    assert text.count(block) == 1 and len(text) - len(rest) == len(block)
+    assert not any(line.startswith("/tg/") for line in rest.splitlines())
+    assert "frame-ancestors 'none'" in policies[0]
+    assert "  X-Frame-Options: DENY" in rest.splitlines()
+
+
+TELEGRAM_FRAME = site_proof.TELEGRAM_FRAME_ANCESTORS
+TELEGRAM_WIDENINGS = {
+    "fourth_origin": lambda text: text.replace(
+        TELEGRAM_FRAME, TELEGRAM_FRAME + " https://other.invalid"
+    ),
+    "any_ancestor": lambda text: text.replace(TELEGRAM_FRAME, "frame-ancestors *"),
+    "another_script": lambda text: text.replace(
+        "https://telegram.org;", "https://telegram.org https://other.invalid;"
+    ),
+    "another_directive": lambda text: text.replace(
+        TELEGRAM_FRAME + "\n", TELEGRAM_FRAME + "; worker-src *\n"
+    ),
+    "another_path": lambda text: text.replace("\n/tg/*\n", "\n/guide/*\n"),
+    "second_path": lambda text: (
+        text + "\n" + TELEGRAM_RULE.replace("/tg/*", "/privacy")
+    ),
+    "before_site_rule": lambda text: (
+        TELEGRAM_RULE + "\n" + text.replace(TELEGRAM_RULE, "")
+    ),
+    "detach_only": lambda text: text.replace(
+        TELEGRAM_RULE, TELEGRAM_RULE.split("  Content-Security-Policy")[0]
+    ),
+    "extra_header": lambda text: text + "  Access-Control-Allow-Origin: *\n",
+    "xfo_removed": lambda text: text.replace("  X-Frame-Options: DENY\n", ""),
+    "xfo_detached_elsewhere": lambda text: text + "\n/guide\n  ! X-Frame-Options\n",
+    "xfo_sameorigin": lambda text: text.replace(
+        "X-Frame-Options: DENY", "X-Frame-Options: SAMEORIGIN"
+    ),
+    "site_frame_ancestors": lambda text: text.replace(
+        "frame-ancestors 'none'", "frame-ancestors 'self'"
+    ),
+    "policy_elsewhere": lambda text: (
+        text + "\n/embed/*\n  Content-Security-Policy: frame-ancestors 'self'\n"
+    ),
+}
+
+
+@pytest.mark.parametrize("mutation", sorted(TELEGRAM_WIDENINGS))
+def test_telegram_mini_app_framing_rejects_every_other_widening(
+    telegram_site, mutation
+):
+    root, before = telegram_site
+    target = root / "_headers"
+    text = target.read_text()
+    widened = TELEGRAM_WIDENINGS[mutation](text)
+    assert widened != text
+    target.write_text(widened)
+    for check in (
+        lambda: site_proof.without_telegram_exception(widened),
+        lambda: site_proof.editorial_policy(root),
+        lambda: site_proof.allow_editorial(root, site_proof.EDITORIAL_ORIGIN),
+        lambda: site_proof.seal(
+            root,
+            before,
+            source_sha="a" * 40,
+            editorial_origin=site_proof.EDITORIAL_ORIGIN,
+        ),
+    ):
+        with pytest.raises(
+            site_proof.ProofError, match="Telegram Mini App|framing widened"
+        ):
+            check()
+    assert target.read_text() == widened
+    with pytest.raises(site_proof.ProofError, match="sealed file: _headers"):
+        site_proof.seal(root, before, source_sha="a" * 40)
+
+
+def test_telegram_mini_app_rule_cannot_arrive_in_a_frontend_publication(tmp_path):
+    # Only a signed release adds the rule; the frontend seal holds every header byte.
+    root, before = _synthetic_mirror(tmp_path, _telegram_headers(rule=""))
+    (root / "_headers").write_text(_telegram_headers())
+    with pytest.raises(site_proof.ProofError, match="sealed file: _headers"):
+        site_proof.seal(root, before, source_sha="a" * 40)
+    site_proof.allow_editorial(root, site_proof.EDITORIAL_ORIGIN)
+    with pytest.raises(site_proof.ProofError, match="mutated another sealed header"):
         site_proof.seal(
             root,
             before,

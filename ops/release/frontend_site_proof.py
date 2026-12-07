@@ -27,6 +27,24 @@ EDITORIAL_CONNECT_BEFORE = (
     "connect-src 'self' https://api.seiche.info https://cloudflareinsights.com;"
 )
 EDITORIAL_CONNECT_AFTER = EDITORIAL_CONNECT_BEFORE[:-1] + " " + EDITORIAL_ORIGIN + ";"
+# The Telegram Mini App at /tg/. Telegram's web clients show a Mini App inside an iframe,
+# and every other path refuses all framing. _headers carries exactly one rule for it, after
+# the site rule: it detaches the site's X-Frame-Options and policy, then sets the site policy
+# again with two differences only, Telegram's three web origins in frame-ancestors and
+# Telegram's Mini App script in script-src. That block, byte for byte, is the one framing
+# exception the header checks accept.
+SITE_FRAME_ANCESTORS = "frame-ancestors 'none'"
+SITE_SCRIPT_SRC = "script-src 'self' https://static.cloudflareinsights.com"
+TELEGRAM_FRAME_ANCESTORS = (
+    "frame-ancestors https://web.telegram.org https://webk.telegram.org"
+    " https://webz.telegram.org"
+)
+TELEGRAM_SCRIPT_SRC = SITE_SCRIPT_SRC + " https://telegram.org"
+TELEGRAM_RULE = "/tg/*"
+TELEGRAM_RULE_LINE = re.compile(r"^/tg/", re.MULTILINE)
+SITE_RULE = re.compile(r"^/\*\n((?:[ \t]+[^\n]*\n|#[^\n]*\n)*)", re.MULTILINE)
+CSP_LINE = "  Content-Security-Policy: "
+FRAMING_WIDENED = "framing widened outside the exact Telegram Mini App exception"
 
 
 class ProofError(RuntimeError):
@@ -139,12 +157,97 @@ def declared_editorial_origin(proof: Path | None, source_sha: str) -> str | None
     return origin
 
 
+def telegram_policy(site_policy: str) -> str:
+    """The site policy as the Telegram Mini App rule must set it, and nothing wider."""
+    directives = site_policy.split("; ")
+    names = [directive.split(" ", 1)[0].lower() for directive in directives]
+    if (
+        names.count("frame-ancestors") != 1
+        or names.count("script-src") != 1
+        or SITE_FRAME_ANCESTORS not in directives
+        or SITE_SCRIPT_SRC not in directives
+    ):
+        raise ProofError(
+            "Telegram Mini App framing requires the exact site frame and script policy"
+        )
+    swap = {
+        SITE_FRAME_ANCESTORS: TELEGRAM_FRAME_ANCESTORS,
+        SITE_SCRIPT_SRC: TELEGRAM_SCRIPT_SRC,
+    }
+    return "; ".join(swap.get(directive, directive) for directive in directives)
+
+
+def telegram_exception(site_policy: str) -> str:
+    """The one framing exception, byte for byte, for a given site policy."""
+    return (
+        f"{TELEGRAM_RULE}\n"
+        "  ! X-Frame-Options\n"
+        "  ! Content-Security-Policy\n"
+        f"{CSP_LINE}{telegram_policy(site_policy)}\n"
+    )
+
+
+def without_telegram_exception(text: str) -> str:
+    """The headers text with its one exact Telegram Mini App rule removed.
+
+    A /tg/ rule is accepted only as telegram_exception(<the site policy>): once, as a
+    complete rule, after a site rule that sets that one policy and X-Frame-Options: DENY.
+    Whatever remains may not relax framing at all: no detached X-Frame-Options or policy,
+    no X-Frame-Options other than DENY and no frame-ancestors other than 'none'. So a
+    wider origin list, another source or directive, the exception on another path, and a
+    frame refusal removed or detached elsewhere are all rejected.
+    """
+    if TELEGRAM_RULE_LINE.search(text):
+        site = SITE_RULE.search(text)
+        lines = site.group(1).splitlines() if site else []
+        policies = [
+            line[len(CSP_LINE) :] for line in lines if line.startswith(CSP_LINE)
+        ]
+        if len(policies) != 1 or "  X-Frame-Options: DENY" not in lines:
+            raise ProofError(
+                "Telegram Mini App framing requires the site rule's one policy and DENY"
+            )
+        block = telegram_exception(policies[0])
+        at = text.find(block)
+        rest = text[at + len(block) :]
+        if (
+            at < site.end()
+            or text[at - 1] != "\n"
+            or rest[:1] in (" ", "\t")
+            or text.count(block) != 1
+            or len(TELEGRAM_RULE_LINE.findall(text)) != 1
+        ):
+            raise ProofError(
+                "Telegram Mini App framing differs from its exact exception"
+            )
+        text = text[:at] + rest
+    for line in text.splitlines():
+        entry = line.strip()
+        if not entry or entry.startswith("#"):
+            continue
+        if re.fullmatch(
+            r"!\s*(?:X-Frame-Options|Content-Security-Policy)", entry, re.IGNORECASE
+        ):
+            raise ProofError(FRAMING_WIDENED)
+        name, _, value = entry.partition(":")
+        name = name.strip().lower()
+        if name == "x-frame-options" and value.strip() != "DENY":
+            raise ProofError(FRAMING_WIDENED)
+        if name == "content-security-policy":
+            for directive in value.split(";"):
+                parts = directive.split()
+                if parts[:1] and parts[0].lower() == "frame-ancestors":
+                    if parts[1:] != ["'none'"]:
+                        raise ProofError(FRAMING_WIDENED)
+    return text
+
+
 def editorial_policy(root: Path) -> tuple[bytes, str]:
     target = root / "_headers"
     if target.is_symlink() or not target.is_file():
         raise ProofError("editorial CSP requires a regular existing headers file")
     body = target.read_bytes()
-    text = body.decode("utf-8")
+    text = without_telegram_exception(body.decode("utf-8"))
     policies = re.findall(r"^  Content-Security-Policy: (.+)$", text, re.MULTILINE)
     if (
         len(policies) != 1
@@ -168,7 +271,9 @@ def allow_editorial(root: Path, origin: str | None) -> dict:
         raise ProofError("editorial CSP requires a regular existing headers file")
     text = target.read_text()
     if EDITORIAL_ORIGIN not in text:
-        if text.count(EDITORIAL_CONNECT_BEFORE) != 1:
+        # The Telegram Mini App rule repeats the site policy, so its copy of the connect
+        # directive moves with the site's and the rule stays exact.
+        if without_telegram_exception(text).count(EDITORIAL_CONNECT_BEFORE) != 1:
             raise ProofError(
                 "editorial CSP baseline differs from the expected connect directive"
             )
