@@ -45,6 +45,16 @@
   X-Content-Type-Options: nosniff
   Cross-Origin-Opener-Policy: same-origin
 
+# Telegram Mini App, seiche.info/tg/. Telegram's web clients show a Mini App
+# inside an iframe; every other path refuses all framing. This rule follows /*
+# and replaces only its X-Frame-Options and policy: the same policy, framed only
+# by Telegram's three web origins and loading Telegram's Mini App script.
+# ops/release/frontend_site_proof.py accepts this block byte for byte.
+/tg/*
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://telegram.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://gibs.earthdata.nasa.gov; connect-src 'self' https://gibs.earthdata.nasa.gov https://api.liquilens.in https://api.seiche.info https://cloudflareinsights.com https://myquantdoesntspeakenglish.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors https://web.telegram.org https://webk.telegram.org https://webz.telegram.org; upgrade-insecure-requests
+
 # Alias HTML stays crawlable for its canonical, but leaves the search index.
 # Do not match /robots.txt, /sitemap.xml, /llms.txt or /.well-known/ai-catalog.json.
 https://seiche.pages.dev/

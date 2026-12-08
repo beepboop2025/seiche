@@ -1,0 +1,123 @@
+/* Seiche in Telegram (/tg/). The Mini App's content follows the reader's Telegram theme through
+   the --tg-theme-* variables that Telegram's Mini App script sets, and falls back to the family
+   tokens outside Telegram. The family header above it keeps the family field. Motion is opacity
+   and transform only, and there is none under reduced motion. Colour never carries a state
+   alone: every state is written out in words, and links stay underlined. */
+
+html.research-interface body.tg-app {
+  --mini-page: var(--tg-theme-bg-color, var(--research-bg));
+  --mini-card: var(--tg-theme-secondary-bg-color, var(--research-surface));
+  --mini-ink: var(--tg-theme-text-color, var(--research-text));
+  --mini-hint: var(--tg-theme-hint-color, var(--research-muted));
+  --mini-link: var(--tg-theme-link-color, var(--research-accent));
+  --mini-button: var(--tg-theme-button-color, var(--research-accent));
+  --mini-button-ink: var(--tg-theme-button-text-color, var(--research-inverse));
+  --mini-line: var(--tg-theme-section-separator-color, color-mix(in srgb, var(--mini-hint) 40%, transparent));
+  background: var(--mini-page);
+  color: var(--mini-ink);
+}
+
+/* The family header keeps its own field whatever the Telegram theme. */
+html.research-interface body.tg-app > .research-header { background: var(--research-bg); }
+
+html.research-interface body.tg-app main.tg {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px calc(24px + var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  font-size: var(--research-size-body);
+  line-height: var(--research-leading-body);
+}
+
+html.research-interface body.tg-app main.tg p { margin: 0 0 8px; }
+html.research-interface body.tg-app main.tg a { color: var(--mini-link); text-decoration: underline; text-underline-offset: 3px; }
+
+html.research-interface body.tg-app .tg-head { margin: 4px 0 16px; }
+html.research-interface body.tg-app .tg-kicker { color: var(--mini-hint); font-size: var(--research-size-label); }
+html.research-interface body.tg-app main.tg h1 {
+  margin: 0 0 8px;
+  color: var(--mini-ink);
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+}
+html.research-interface body.tg-app .tg-lede { font-size: var(--research-size-lede); }
+
+html.research-interface body.tg-app .tg-card {
+  margin: 0 0 12px;
+  padding: 14px 16px 6px;
+  border: 1px solid var(--mini-line);
+  border-radius: var(--research-radius-panel);
+  background: var(--mini-card);
+  animation: tg-rise 280ms ease-out both;
+}
+html.research-interface body.tg-app main.tg .tg-card h2 {
+  margin: 0 0 6px;
+  color: var(--mini-ink);
+  font-size: 19px;
+  line-height: var(--research-leading-tight);
+  font-weight: var(--research-weight-semibold);
+}
+
+html.research-interface body.tg-app :is(.tg-sub, .tg-meta, .tg-note, .tg-state, .tg-foot) { color: var(--mini-hint); }
+html.research-interface body.tg-app :is(.tg-meta, .tg-note) { font-size: var(--research-size-small); }
+html.research-interface body.tg-app .tg-state { font-style: italic; }
+
+/* The research-only label is boxed so it reads as a label, not as a reading. */
+html.research-interface body.tg-app main.tg .tg-label {
+  display: inline-block;
+  margin: 4px 0 10px;
+  padding: 3px 8px;
+  border: 1px solid var(--mini-hint);
+  border-radius: var(--research-radius-chip);
+  font-size: var(--research-size-small);
+}
+html.research-interface body.tg-app main.tg .tg-figure { margin: 0 0 2px; }
+html.research-interface body.tg-app .tg-figure strong { font-size: 32px; font-weight: var(--research-weight-semibold); }
+html.research-interface body.tg-app .tg-figure span { color: var(--mini-hint); }
+html.research-interface body.tg-app .tg-reading { font-weight: var(--research-weight-medium); }
+
+html.research-interface body.tg-app :is(.tg-facts, .tg-list, .tg-links) { margin: 0 0 10px; padding: 0 0 0 18px; }
+html.research-interface body.tg-app .tg-links { padding: 0; list-style: none; display: grid; gap: 8px; }
+
+html.research-interface body.tg-app .tg-details { margin: 0 0 10px; }
+html.research-interface body.tg-app .tg-details summary { cursor: pointer; color: var(--mini-link); text-decoration: underline; text-underline-offset: 3px; }
+html.research-interface body.tg-app .tg-table { margin: 6px 0 10px; overflow-x: auto; }
+html.research-interface body.tg-app .tg-table table { border-collapse: collapse; font-size: var(--research-size-small); }
+html.research-interface body.tg-app .tg-table caption { padding: 0 0 4px; color: var(--mini-hint); text-align: left; }
+html.research-interface body.tg-app .tg-table :is(th, td) {
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid var(--mini-line);
+  text-align: left;
+  white-space: nowrap;
+}
+html.research-interface body.tg-app .tg-table th { color: var(--mini-hint); font-weight: var(--research-weight-medium); }
+
+html.research-interface body.tg-app main.tg a.tg-button,
+html.research-interface body.tg-app .tg-retry {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 1px solid var(--mini-button);
+  border-radius: var(--research-radius-control);
+  font: inherit;
+  font-weight: var(--research-weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+}
+html.research-interface body.tg-app main.tg a.tg-button { background: var(--mini-button); color: var(--mini-button-ink); }
+html.research-interface body.tg-app .tg-retry { background: transparent; color: var(--mini-ink); }
+html.research-interface body.tg-app .tg-retry[hidden] { display: none; }
+html.research-interface body.tg-app :is(a.tg-button, .tg-retry):active { transform: scale(0.98); }
+
+html.research-interface body.tg-app .tg-foot { margin: 16px 0 0; font-size: var(--research-size-small); }
+html.research-interface body.tg-app .company-footer { color: var(--mini-hint); border-top-color: var(--mini-line); }
+
+@keyframes tg-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.research-interface body.tg-app .tg-card { animation: none; }
+  html.research-interface body.tg-app :is(a.tg-button, .tg-retry):active { transform: none; }
+}
