@@ -1,5 +1,69 @@
 # Publishing Seiche release surfaces
 
+## 0.16.20 release fixes, Telegram Mini App page and compact data_health successor
+
+The 8 December candidate carries the 0.16.20 release fixes (#489: the
+artifact verifier's `Requires-Dist` order and publish-mcp's recovery
+verifier, both already owner-signed as `v0.16.19-workflow.1` and
+`v0.16.19-workflow.2`, and OpenSSL 4.0.4 in both container image roots),
+the Telegram Mini App page at `/tg/` (#491) and the compact `data_health`
+default (#488), all three by the owner's decision of 8 December. The package
+version is `0.16.20`. Version metadata is preparation only: require the exact
+signed runtime release (a new owner-signed Hetzner grant for this code), the
+normal full-suite and recovery gates, the immutable PyPI receipt and the
+registry receipt.
+
+The Market Atlas corpus catalog entry stays at version `1.0.1`, and no new
+corpus version tag is needed: the gate binds the entry, less its publication
+receipt, to the signed tag named by its version, `market-corpus-v1.0.1` on
+`4aecda69` is an ancestor of this release, and that part of the entry is
+unchanged. Preserve `market-corpus-v1.0.0` on `43fcb34a` and
+`market-corpus-v1.0.1` on `4aecda69`.
+
+The catalog declares a fresh publication binding,
+`market-corpus-receipt-corpus-7cb1695c6affa707-r59`, for this successor.
+Preserve r58 on `4573facb`. Corpus observations, counts, hashes and rights are
+unchanged. Sign r59 only after the exact new runtime and corpus evidence pass
+their ordinary checks; declaration is not publication. Sign r59 on the same
+commit as `v0.16.20`: the publication gate admits a receipt tag only on the
+workflow commit, the signed release commit or its reviewed descendant, so r58
+on `4573facb` cannot serve this release. The runtime source and the
+publication source are the same commit, so no source bridge is used. Run a
+FULL publication from this source before any static-only publication.
+
+#491 adds one `/tg/*` rule to `frontend/public/_headers` and teaches the
+release seal, `ops/release/frontend_site_proof.py`, to accept exactly that
+rule. The seal is one of the gates the full publication controller pins by
+hash, so this release needs the matching pinned controller rebuild
+([frontend publication](FRONTEND-PUBLICATION.md)): the FULL publication
+prepares a controller from this exact source and recomputes its gate hashes,
+and a controller built for 0.16.19 stops with "Publication verifier changed;
+update the reviewed controller". The frontend-only route cannot carry the
+rule or the page, because its verifier refuses `_headers` and
+`frontend/public/tg/` changes. After the first FULL publication,
+`https://seiche.info/tg/` answers 200 with the Mini App policy and no
+`X-Frame-Options`, and every other path keeps `X-Frame-Options: DENY` and
+`frame-ancestors 'none'`.
+
+#488 changes the advertised MCP surface for `data_health` only: an optional,
+bounded `detail` argument, a longer description and one `outputSchema` success
+arm per selection. The metadata hygiene gate passes on it. The agent-network
+freshness probe asks for `detail: "full"` only when the server advertises the
+selector, so it keeps every row with either server; until the agent network is
+redeployed with #488, its native call against this release gets the summary
+and reports `seiche_provenance_missing_or_out_of_bounds` (unknown, never
+fresh). REST `/api/health` is unchanged.
+
+#489's OpenSSL re-pin changes the root `Dockerfile`, which builds the container
+published to GHCR; the Hetzner release image is built from its fixed
+dependency image and does not read that file. GHCR serves 0.16.18 until this
+release's container publishes. Not in this release: #485, #490, #475, #473 and
+#464.
+
+`ops/release/tests/test_native_migration_publication.py` pins the release
+metadata commit, the last `backend/seiche` change on this branch. Any later
+`backend/seiche` change, and any rewrite of the pinned commit, moves it again.
+
 ## 0.16.19 one simple menu, MCP GET retry and usage counts successor
 
 The 30 November candidate carries the one simple menu shared with LiquiLens
