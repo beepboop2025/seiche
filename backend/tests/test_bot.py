@@ -305,6 +305,9 @@ def test_fmt_institutions_defensive_rows():
     txt = bot.fmt_institutions(broken)
     assert "ESAF" in txt and "n/a" in txt
     assert "did not answer" in bot.fmt_institutions(None)
+    # The private demo answers 401; the outage line sends readers to the public site.
+    assert "https://liquilens.in/" in bot.fmt_institutions(None)
+    assert "demo.liquilens.in" not in bot.fmt_institutions(None)
 
 
 def test_fmt_ask_variants():
@@ -354,6 +357,8 @@ def test_fmt_tandem_partial_desks():
     assert "quadrant" not in both.lower()
     assert "did not answer" in bot.fmt_tandem(None, _ll_board())
     assert "Neither desk answered" in bot.fmt_tandem(None, None)
+    assert "check seiche.info and https://liquilens.in/ directly" in bot.fmt_tandem(None, None)
+    assert "demo.liquilens.in" not in bot.fmt_tandem(None, None)
 
 
 def test_run_tandem_alerts_on_either_labeled_read(monkeypatch):
