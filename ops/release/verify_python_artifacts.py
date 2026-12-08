@@ -89,6 +89,30 @@ def _optional_requirement(requirement: str, extra: str) -> str:
     return f"{dependency.strip()}; ({marker.strip()}) and extra == '{extra}'"
 
 
+_SPECIFIED_REQUIREMENT = re.compile(
+    r"(?P<head>[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?(?:\[[^\]\s]*\])?)"
+    r"(?P<specifiers>(?:~=|===|==|!=|<=|>=|<|>)[^;@\s]*)"
+)
+
+
+def _with_sorted_specifiers(requirement: str) -> str:
+    """Order a requirement's version specifiers as the build backend writes them.
+
+    Hatchling records each dependency through packaging's SpecifierSet, which
+    sorts the comma-separated specifiers: "posthog>=8,<9" in pyproject.toml is
+    written as "posthog<9,>=8" in Requires-Dist. A specifier set is an unordered
+    conjunction, so both sides are compared with their specifiers sorted. Only
+    the order changes: the name, extras, every specifier, the marker and all
+    spacing must still match character for character.
+    """
+    dependency, separator, marker = requirement.partition(";")
+    match = _SPECIFIED_REQUIREMENT.fullmatch(dependency)
+    if match is None:
+        return requirement
+    specifiers = ",".join(sorted(match["specifiers"].split(",")))
+    return f"{match['head']}{specifiers}{separator}{marker}"
+
+
 def _contact_header(contacts: list[dict]) -> str:
     rendered = []
     for contact in contacts:
@@ -558,12 +582,18 @@ def _verify_metadata(
         len(actual_extras) == len(optional) and set(actual_extras) == set(optional),
         f"{artifact} extras differ from pyproject.toml",
     )
-    expected_requirements = set(project["dependencies"])
+    expected_requirements = {
+        _with_sorted_specifiers(requirement) for requirement in project["dependencies"]
+    }
     for extra, requirements in optional.items():
         expected_requirements.update(
-            _optional_requirement(requirement, extra) for requirement in requirements
+            _with_sorted_specifiers(_optional_requirement(requirement, extra))
+            for requirement in requirements
         )
-    actual_requirements = metadata.get_all("Requires-Dist", [])
+    actual_requirements = [
+        _with_sorted_specifiers(str(requirement))
+        for requirement in metadata.get_all("Requires-Dist", [])
+    ]
     _require(
         len(actual_requirements) == len(expected_requirements)
         and set(actual_requirements) == expected_requirements,
