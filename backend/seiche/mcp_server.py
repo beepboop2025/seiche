@@ -26,6 +26,8 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from collections import Counter
+from collections.abc import Mapping
 from datetime import UTC, date as calendar_date, datetime
 from pathlib import Path
 from typing import Any
@@ -95,6 +97,9 @@ MONEY_MARKET_SELECTORS = (
     "methodology",
     "all",
 )
+# data_health projections: the default summary counts every source and lists
+# only the ones that are not fresh; "full" also returns every provenance row.
+DATA_HEALTH_DETAILS = ("summary", "full")
 
 # Default surface for the stdio transport. HTTP overrides this per request.
 PUBLIC_ONLY = os.getenv("SEICHE_MCP_PUBLIC", "0") == "1"
@@ -981,19 +986,163 @@ def tool_brief(_args: dict, public: bool) -> Any:
     return brief.render_markdown(snap)
 
 
-def tool_health(_args: dict, _public: bool) -> Any:
+# Order of the not-fresh list: no usable observation first, then dead, stale,
+# unknown and any unrecognised word, and aging (still inside the freshness
+# limit) last. Series.staleness: aging is within twice the grace, stale within
+# six times it, dead beyond.
+_HEALTH_ORDER = {"unavailable": 0, "dead": 1, "stale": 2, "unknown": 3, "aging": 5}
+# What a not-fresh row keeps in the summary: identity, state, clocks, the
+# producer's reason and the source's own rights restriction. Source URLs,
+# integrity hashes, publisher dimensions and terms stay in detail="full".
+_HEALTH_ROW_FIELDS = (
+    "label", "availability", "asof", "fetched_at", "age_days",
+    "freshness_grace_days", "freshness_basis", "stale_reason",
+    "unavailable_reason", "access_refusal", "history_export_allowed",
+    "history_export_restriction",
+)
+# The not-fresh list stops at this many bytes of compact JSON, most severe rows
+# first, so a wide outage cannot rebuild the oversized default response. An
+# ordinary day uses about half of it; the counts always cover every source and
+# detail="full" always carries every row.
+_HEALTH_LIST_BUDGET_BYTES = 32_000
+HEALTH_READING = (
+    "Snapshot health: generated_at is when this snapshot was built and version the "
+    "release that built it. faults lists collection failures only (a source, table "
+    "or engine that could not be fetched, parsed or computed); a faulted source may "
+    "still serve its last good capture. An empty faults list means collection "
+    "completed, not that the data are fresh. Freshness is judged per source against "
+    "its own publication cadence (each row's freshness_basis states the rule): aging "
+    "is inside the limit but past its grace, stale and dead are past it, unknown is "
+    "not established. staleness_counts covers every source; not_fresh lists each "
+    "source that is not fresh, most severe first, unless not_fresh_truncated says the "
+    "list reached its size budget. A reviewed access refusal is stale, not a fault. "
+    "history_export_withheld names sources whose history export is withheld by "
+    "source rights. detail full adds every provenance row."
+)
+# Every data_health result carries these; the full selection adds provenance.
+_HEALTH_SUMMARY_KEYS = (
+    "selection", "generated_at", "version", "faults", "fault_count", "source_count",
+    "staleness_counts", "availability_counts", "fetch_clocks", "not_fresh_count",
+    "not_fresh_truncated", "not_fresh", "history_export_withheld", "reading",
+)
+
+
+def _health_word(value: Any) -> str:
+    """A served state word; a missing one is unknown, never fresh."""
+    return value if isinstance(value, str) and value else "unknown"
+
+
+def _health_rows(provenance: Any) -> list[dict]:
+    """Provenance rows as served (a legacy mapping is keyed by mnemonic)."""
+    if isinstance(provenance, Mapping):
+        return [
+            dict(row) if "mnemonic" in row else {"mnemonic": key, **row}
+            for key, row in provenance.items()
+            if isinstance(row, Mapping)
+        ]
+    if isinstance(provenance, list):
+        return [dict(row) for row in provenance if isinstance(row, Mapping)]
+    return []
+
+
+def _health_unavailable(row: Mapping) -> bool:
+    """No usable observation in this snapshot."""
+    availability = row.get("availability")
+    return (
+        (isinstance(availability, str) and availability != "available")
+        or bool(row.get("unavailable_reason"))
+    )
+
+
+def _health_not_fresh(row: Mapping) -> bool:
+    """Any staleness word but fresh, no usable observation, or a reviewed
+    access refusal or stale reason."""
+    return (
+        _health_word(row.get("staleness")) != "fresh"
+        or _health_unavailable(row)
+        or bool(row.get("access_refusal"))
+        or bool(row.get("stale_reason"))
+    )
+
+
+def _health_rank(row: Mapping) -> int:
+    if _health_unavailable(row):
+        return 0
+    return _HEALTH_ORDER.get(_health_word(row.get("staleness")), 4)
+
+
+def _health_row(row: Mapping) -> dict:
+    out = {
+        "source": row.get("source"),
+        "mnemonic": row.get("mnemonic"),
+        "staleness": _health_word(row.get("staleness")),
+    }
+    out.update((key, row[key]) for key in _HEALTH_ROW_FIELDS if key in row)
+    return out
+
+
+def _health_clock(value: Any) -> datetime | None:
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo is not None else None
+
+
+def tool_health(args: dict, _public: bool) -> Any:
+    detail = args.get("detail", "summary")
+    if detail not in DATA_HEALTH_DETAILS:
+        raise ToolError(f"detail must be one of {list(DATA_HEALTH_DETAILS)}")
     snap = _get_snapshot()
-    return {
+    rows = _health_rows(snap.get("provenance"))
+    faults = snap.get("faults") or []
+    pending = sorted((row for row in rows if _health_not_fresh(row)), key=_health_rank)
+    listed: list[dict] = []
+    used = 2
+    for row in pending:
+        item = _health_row(row)
+        size = len(json.dumps(item, separators=(",", ":"), default=str).encode("utf-8")) + 1
+        if listed and used + size > _HEALTH_LIST_BUDGET_BYTES:
+            break
+        listed.append(item)
+        used += size
+    fetched = [
+        (clock, row["fetched_at"])
+        for row in rows
+        if (clock := _health_clock(row.get("fetched_at"))) is not None
+    ]
+    out = {
+        "selection": detail,
         "generated_at": snap.get("generated_at"),
         "version": snap.get("version"),
-        "faults": snap.get("faults") or [],
-        "provenance": snap.get("provenance"),
-        "reading": (
-            "data freshness and provenance for every input. A non-empty "
-            "'faults' list means one or more series are stale or unreachable — "
-            "Seiche surfaces that rather than papering over it."
-        ),
+        "faults": faults,
+        "fault_count": len(faults),
+        "source_count": len(rows),
+        "staleness_counts": dict(sorted(
+            Counter(_health_word(row.get("staleness")) for row in rows).items()
+        )),
+        "availability_counts": dict(sorted(
+            Counter(_health_word(row.get("availability")) for row in rows).items()
+        )),
+        "fetch_clocks": {
+            "oldest_fetch_at": min(fetched, key=lambda item: item[0])[1] if fetched else None,
+            "last_fetch_at": max(fetched, key=lambda item: item[0])[1] if fetched else None,
+        },
+        "not_fresh_count": len(pending),
+        "not_fresh_truncated": len(listed) < len(pending),
+        "not_fresh": listed,
+        "history_export_withheld": [
+            f"{row.get('source')}:{row.get('mnemonic')}"
+            for row in rows
+            if row.get("history_export_allowed") is False
+        ],
+        "reading": HEALTH_READING,
     }
+    if detail == "full":
+        out["provenance"] = snap.get("provenance")
+    return out
 
 
 def tool_wrecks(_args: dict, _public: bool) -> Any:
@@ -2239,9 +2388,28 @@ TOOLS: dict[str, tuple] = {
     "data_health": (
         "Data freshness & provenance",
         "Freshness, provenance, and fault status for every underlying series "
-        "(FRED, NY Fed, OFR, Treasury). Call this to confirm the board is "
-        "current before relying on a reading.",
-        {"type": "object", "properties": {}, "additionalProperties": False},
+        "(FRED, NY Fed, OFR, Treasury and other publishers). The default summary "
+        "counts every source by staleness state, gives the snapshot and fetch "
+        "clocks, keeps collection faults separate from data freshness, and lists "
+        "each source that is not fresh with its clocks, state, reason and rights "
+        "restriction. Call this to confirm the board is current before relying "
+        "on a reading.",
+        {
+            "type": "object",
+            "properties": {
+                "detail": {
+                    "type": "string",
+                    "enum": list(DATA_HEALTH_DETAILS),
+                    "default": "summary",
+                    "description": (
+                        "summary (default) counts every source and lists only the "
+                        "sources that are not fresh. full also returns the complete "
+                        "provenance row of every source, a much larger response."
+                    ),
+                }
+            },
+            "additionalProperties": False,
+        },
         tool_health,
         True,
     ),
@@ -3083,15 +3251,67 @@ OUTPUT_SCHEMAS: dict[str, dict[str, Any]] = {
         ),
     ),
     "data_health": _output_schema(
-        "Current source freshness, provenance, and fail-loud fault ledger.",
+        "Source freshness counts and the sources that are not fresh, with the "
+        "collection fault ledger kept separate; the full selection adds every "
+        "provenance row.",
         {
+            "selection": {"type": "string", "enum": list(DATA_HEALTH_DETAILS)},
             "generated_at": _STRING_OR_NULL,
             "version": _STRING_OR_NULL,
             "faults": {"type": "array"},
+            "fault_count": {"type": "integer", "minimum": 0},
+            "source_count": {"type": "integer", "minimum": 0},
+            "staleness_counts": {
+                "type": "object",
+                "additionalProperties": {"type": "integer", "minimum": 0},
+            },
+            "availability_counts": {
+                "type": "object",
+                "additionalProperties": {"type": "integer", "minimum": 0},
+            },
+            "fetch_clocks": {
+                "type": "object",
+                "required": ["oldest_fetch_at", "last_fetch_at"],
+                "properties": {
+                    "oldest_fetch_at": _STRING_OR_NULL,
+                    "last_fetch_at": _STRING_OR_NULL,
+                },
+            },
+            "not_fresh_count": {"type": "integer", "minimum": 0},
+            "not_fresh_truncated": {"type": "boolean"},
+            "not_fresh": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "required": ["source", "mnemonic", "staleness"],
+                    "properties": {
+                        "source": _STRING_OR_NULL,
+                        "mnemonic": _STRING_OR_NULL,
+                        "staleness": {"type": "string"},
+                        "label": _STRING_OR_NULL,
+                        "availability": _STRING_OR_NULL,
+                        "asof": _STRING_OR_NULL,
+                        "fetched_at": _STRING_OR_NULL,
+                        "age_days": _NUMBER_OR_NULL,
+                        "freshness_grace_days": _NUMBER_OR_NULL,
+                        "freshness_basis": _STRING_OR_NULL,
+                        "history_export_allowed": {"type": ["boolean", "null"]},
+                        "history_export_restriction": _STRING_OR_NULL,
+                    },
+                },
+            },
+            "history_export_withheld": {"type": "array", "items": {"type": "string"}},
             "provenance": _CONTAINER_OR_NULL,
             "reading": {"type": "string"},
         },
-        (("generated_at", "version", "faults", "provenance", "reading"), {}),
+        (
+            _HEALTH_SUMMARY_KEYS,
+            {"selection": "summary"},
+        ),
+        (
+            (*_HEALTH_SUMMARY_KEYS, "provenance"),
+            {"selection": "full"},
+        ),
     ),
     "crypto_stress_record": _output_schema(
         "The stored crypto episode case table with Seiche's interpretation boundary.",
