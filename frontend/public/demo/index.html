@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" class="research-interface" data-product="seiche">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- SITE-ICONS:START --><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><!-- SITE-ICONS:END -->
+<title>Sample run: Seiche MCP with nothing to install · Seiche</title>
+<meta name="description" content="A dated, clearly labelled sample of one Seiche MCP tool call: the exact request and a trimmed response. Not a live reading.">
+<link rel="canonical" href="https://seiche.info/demo/">
+<link rel="stylesheet" href="/research-ui/research.css"><link rel="stylesheet" href="/research-ui/family-tokens.css"><link rel="stylesheet" href="/research-ui/seiche-pages.css"><style>
+  :root { color-scheme:dark; }
+  body { background:var(--research-bg); color:var(--research-text); font-family:var(--research-font);
+         font-size:13.5px; line-height:1.7; max-width:820px; margin:0 auto; padding:48px 24px 80px;
+         -webkit-font-smoothing:antialiased; }
+  h1 { font-size:22px; font-weight:500; letter-spacing:-.01em; }
+  h2 { font-size:11.5px; font-weight:500; margin-top:32px; color:var(--research-accent); letter-spacing:.14em; text-transform:uppercase; }
+  a { color:var(--research-accent); text-decoration:none; } a:hover { color:var(--research-text); text-decoration:underline; }
+  .dim { color:var(--research-muted); font-size:12px; }
+  .sample-banner { border:1px solid var(--research-accent); padding:10px 14px; margin:18px 0; }
+  .sample-banner strong { letter-spacing:.12em; }
+  pre { overflow-x:auto; padding:12px 14px; border:1px solid color-mix(in srgb, var(--research-muted) 40%, transparent);
+         font-size:12px; line-height:1.5; white-space:pre; }
+</style>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seiche">
+<meta property="og:url" content="https://seiche.info/demo/">
+<meta property="og:title" content="Sample run: Seiche MCP with nothing to install · Seiche">
+<meta property="og:description" content="A dated, clearly labelled sample of one Seiche MCP tool call: the exact request and a trimmed response. Not a live reading.">
+<meta property="og:image" content="https://seiche.info/og-developers.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sample run: Seiche MCP with nothing to install · Seiche">
+<meta name="twitter:description" content="A dated, clearly labelled sample of one Seiche MCP tool call: the exact request and a trimmed response. Not a live reading.">
+<meta name="twitter:image" content="https://seiche.info/og-developers.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Sample run: Seiche MCP with nothing to install \u00b7 Seiche", "url": "https://seiche.info/demo/", "description": "A dated, clearly labelled sample of one Seiche MCP tool call: the exact request and a trimmed response. Not a live reading.", "inLanguage": "en", "dateModified": "2026-12-12", "isPartOf": {"@type": "WebSite", "name": "Seiche", "url": "https://seiche.info/"}, "publisher": {"@type": "Organization", "name": "Seiche", "url": "https://seiche.info/", "parentOrganization": {"@type": "Organization", "name": "LiquiLens", "legalName": "LIQUILENS PRIVATE LIMITED", "url": "https://liquilens.in/"}}}</script>
+<script src="/seiche-web.js" defer></script>
+</head>
+<body><a class="research-skip" href="#main">Skip to content</a><header class="research-header"><div class="research-mast"><a class="research-identity" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><path d="M7 17c5-8 9 8 14 0s7-5 8-2M7 23c5-8 9 8 14 0s7-5 8-2"/></svg><span><strong>Seiche</strong></span></a><nav class="research-network" aria-label="Products"><a href="https://liquilens.in/">LiquiLens</a><a href="/" aria-current="page">Seiche</a><a href="https://liquilens-undertow.com/">Undertow</a></nav><a class="research-api" href="/developers">API &amp; MCP</a></div><nav class="research-tabs" aria-label="Seiche sections"><a href="/">Overview</a><a href="/money-markets/">Money markets</a><a href="/markets/">Markets</a><a href="/gift-city/">India</a><a href="/articles/">Research</a><a href="https://liquilens.in/about/">Company</a></nav></header>
+<h1 id="main">Sample run: one MCP tool call, nothing to install</h1>
+<div class="sample-banner" role="note"><strong>SAMPLE OUTPUT, NOT LIVE.</strong> Everything on this page was generated offline on 12 December 2026 from the Seiche 0.16.19 source tree. No request leaves your browser from this page. Values on the live service can differ; for a live reading use the <a href="/developers">Run live tool</a> button on the developers page.</div>
+
+<h2>1. The request</h2>
+<p>Seiche speaks the Model Context Protocol over plain HTTPS. One JSON-RPC message calls one tool. The tool here, <code>source_rights_status</code>, reports which Seiche tools may currently serve values and why. No key or sign-in is needed.</p>
+<pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 1,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;source_rights_status&quot;,
+    &quot;arguments&quot;: {}
+  }
+}</pre>
+<p>The same call from a terminal:</p>
+<pre>curl -s https://api.seiche.info/mcp \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;source_rights_status&quot;,&quot;arguments&quot;:{}}}&#x27;</pre>
+
+<h2>2. A sample response (trimmed)</h2>
+<p>The reply below is real output of the Seiche code at the date above, trimmed for reading: only the first of 4 source decisions is shown, and these fields are left out: prior_policy, projection_ready_tools, projected_routes, rights_urls, research_only_readings, publicly_projectable_engines, publicly_projectable_deep, sources, withheld_sources. The full reply also carries a <code>content</code> text copy of the same object.</p>
+<pre>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 1,
+  &quot;result&quot;: {
+    &quot;structuredContent&quot;: {
+      &quot;schema&quot;: &quot;seiche.source-rights-status.v1&quot;,
+      &quot;status&quot;: &quot;partial_release&quot;,
+      &quot;policy&quot;: &quot;seiche.public-source-rights.2026-11-09&quot;,
+      &quot;context_only&quot;: true,
+      &quot;available_tools&quot;: [
+        &quot;source_rights_status&quot;,
+        &quot;money_market_context&quot;,
+        &quot;market_workbench&quot;,
+        &quot;world_markets_context&quot;,
+        &quot;gift_city_context&quot;,
+        &quot;gold_inventory_carry&quot;,
+        &quot;research_network&quot;,
+        &quot;data_health&quot;
+      ],
+      &quot;unavailable_tools&quot;: [
+        &quot;ask_desk&quot;,
+        &quot;crypto_stress_record&quot;,
+        &quot;desk_brief&quot;,
+        &quot;funding_stress_forecast&quot;,
+        &quot;funding_stress_now&quot;,
+        &quot;fx_materials_passage&quot;,
+        &quot;historical_analogs&quot;,
+        &quot;institutional_flows&quot;,
+        &quot;latest_article&quot;,
+        &quot;oil_funding_context&quot;,
+        &quot;positioning_book&quot;,
+        &quot;proof_backtest&quot;,
+        &quot;replay_asof&quot;,
+        &quot;trade_safety_risk_context&quot;
+      ],
+      &quot;rule&quot;: &quot;A reading is public only when every input it reads is an allowed direct or open source; readings that read a FRED copy, a blocked proprietary series or an unqualified source stay withheld.&quot;,
+      &quot;decisions&quot;: [
+        {
+          &quot;id&quot;: &quot;seiche.source-use.2026-11-08.fed-cp&quot;,
+          &quot;decided_on&quot;: &quot;2026-11-08&quot;,
+          &quot;decided_by&quot;: &quot;Mrinal, owner of Seiche and LiquiLens Private Limited&quot;,
+          &quot;decision&quot;: &quot;Fed CP rates may be served. The DTCC origin of the Board&#x27;s computation is accepted.&quot;,
+          &quot;reuse_basis&quot;: &quot;Pending a written licence or terms review. This entry records Seiche&#x27;s availability policy; it is not, and does not claim, a licence from the publisher.&quot;,
+          &quot;reuse_basis_status&quot;: &quot;pending_written_review&quot;,
+          &quot;redistribution_status&quot;: &quot;allowed&quot;,
+          &quot;conditions&quot;: [
+            &quot;Serve only the Board-published 90-day AA financial and nonfinancial rates from the CP release XML zip, never the underlying DTCC trade records.&quot;,
+            &quot;Cite the Board as the source and state that the Board derives the release from data supplied by DTCC.&quot;
+          ],
+          &quot;terms_urls&quot;: [
+            &quot;https://www.federalreserve.gov/disclaimer.htm&quot;,
+            &quot;https://www.federalreserve.gov/releases/cp/about.htm&quot;
+          ]
+        }
+      ],
+      &quot;boundary&quot;: &quot;Available tools still report field-specific restrictions, missing values and source clocks. Availability is not a blanket reuse license, freshness certification or investment advice. ECB FX is the default workbench provider. Gold carry is arithmetic over caller-supplied assumptions.&quot;
+    }
+  }
+}</pre>
+
+<h2>3. How to read it</h2>
+<p><code>status</code> and <code>policy</code> name the release boundary in force. <code>available_tools</code> may serve values; <code>unavailable_tools</code> stay withheld until their sources qualify. Each entry in <code>decisions</code> is dated, names who decided it and its source terms, and states its <code>reuse_basis</code>: availability on Seiche is a policy, not a licence from the publisher. <code>boundary</code> repeats that availability is not a blanket reuse licence, a freshness certificate or investment advice.</p>
+
+<h2>4. Run it for real</h2>
+<p>The <a href="/developers">developers page</a> runs this same call against the live service from your browser and prints the result. Agent framework setup is on the <a href="/agents/quant/">agent tools page</a>.</p>
+
+<p class="dim">Sample generated 2026-12-12 · Seiche 0.16.19 · <a href="/">back to the terminal</a></p>
+<script type="module" src="/research-ui/context.js"></script><footer class="company-footer"><!-- COMPANY-LINE:START --><p class="company-line">Seiche · LIQUILENS PRIVATE LIMITED · CIN U62011RJ2026PTC116792 · Jaipur, Rajasthan, India · <a href="mailto:mrinal@liquilens.in">mrinal@liquilens.in</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p><!-- COMPANY-LINE:END --></footer>
+</body>
+</html>
