@@ -3,7 +3,8 @@
   "approval": {
     "approved_by": "owner",
     "approved_on": "2026-11-08",
-    "approval_text": "go with them all just make sure everything starts working",
+    "reuse_basis": "Pending a written licence or terms review. This entry records Seiche's availability policy; it is not, and does not claim, a licence from the publisher.",
+    "reuse_basis_status": "pending_written_review",
     "evidence": "Seiche withheld-data inventory, 2026-11-09, sections 4.1, 4.2 and 5"
   },
   "class_definitions": {

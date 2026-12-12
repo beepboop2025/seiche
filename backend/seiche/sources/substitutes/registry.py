@@ -1,8 +1,9 @@
 """Registry of free substitutes for the FRED series Seiche cannot republish.
 
-Owner approval: 2026-11-08, "go with them all just make sure everything
-starts working". Evidence: the withheld-data inventory of 2026-11-09,
-section 4.1 (catalogue), 4.2 (per-series mapping and class) and 5 (terms).
+Owner approval: 2026-11-08. Reuse basis: pending a written licence or terms
+review; the approval is an availability policy, not a licence. Evidence: the
+withheld-data inventory of 2026-11-09, section 4.1 (catalogue), 4.2
+(per-series mapping and class) and 5 (terms).
 
 This module is the runtime source of truth. ``registry_document()`` renders
 it as the machine-readable file ``docs/rights/free-substitutes-20261109.json``
@@ -49,7 +50,8 @@ DOCUMENT_PATH = "docs/rights/free-substitutes-20261109.json"
 APPROVAL = {
     "approved_by": "owner",
     "approved_on": "2026-11-08",
-    "approval_text": "go with them all just make sure everything starts working",
+    "reuse_basis": source_decisions.REUSE_BASIS_PENDING,
+    "reuse_basis_status": "pending_written_review",
     "evidence": "Seiche withheld-data inventory, 2026-11-09, sections 4.1, 4.2 and 5",
 }
 CLASS_DEFINITIONS = {
