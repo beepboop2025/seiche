@@ -456,8 +456,8 @@ def metadata(value: object, *, reason: str = REASON, urls: list[str] | None = No
 
 
 _CARD_FIELDS = METADATA | {
-    "value", "status", "robust_z_1y", "robust_z_1y_n", "percentile_3y",
-    "percentile_3y_n", "change_1d", "change_5d", "change_20d", "change_1w",
+    "value", "status", "robust_z_1y", "robust_z_1y_n", "robust_z_window", "percentile_3y",
+    "percentile_3y_n", "percentile_window", "change_1d", "change_5d", "change_20d", "change_1w",
     "change_4w", "change_13w", "change_1m", "change_3m", "change_12m",
     "change_basis", "change_unit", "alignment", "unavailable_reason",
     "age_days_vs_evaluation_asof", "age_days_vs_desk_asof",

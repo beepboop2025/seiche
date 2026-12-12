@@ -32,6 +32,7 @@ from seiche.domain.observation import (
 )
 from seiche.markets.base import MarketPack, PublicationClock
 from seiche.markets.base import CalendarUnavailableError
+from seiche import history_windows
 
 ATLAS_SCHEMA = "seiche.global-money-markets.v1"
 _DERIVABLE_REDISTRIBUTION = frozenset(
@@ -1285,6 +1286,40 @@ def _calendar_window_values(
     return [value for event_time, value in ordered if event_time >= start], start, end
 
 
+STATISTICS_MINIMUM_OBSERVATIONS = 20
+_WINDOW_LABEL_NOTE = (
+    "robust_z_1y and percentile_3y keep their names for compatibility; each window's label "
+    "says what the history covers: the nominal span when the history reaches it, the observed "
+    "span (for example 6-week) when it does not, and insufficient history below "
+    f"{STATISTICS_MINIMUM_OBSERVATIONS} observations or {history_windows.MINIMUM_SPAN_DAYS} elapsed days"
+)
+
+
+def _statistics_windows(
+    points: Iterable[tuple[datetime, float]],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    times = [event_time for event_time, _ in points]
+    return tuple(
+        history_windows.describe(
+            times, years, minimum_observations=STATISTICS_MINIMUM_OBSERVATIONS
+        )
+        for years in (1, 3)
+    )
+
+
+def _windowed(statistic, values: list[float], window: Mapping[str, Any], digits: int) -> float | None:
+    """A window statistic, or None when the window has insufficient history."""
+
+    return _round(statistic(values), digits) if history_windows.usable(window) else None
+
+
+def _undated_window(window: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        key: value for key, value in window.items()
+        if key not in {"from", "through", "observed_from"}
+    }
+
+
 def _periods_per_year(cadence: str) -> int:
     """Translate a pack's simple ISO cadence into native observations/year.
 
@@ -1582,13 +1617,19 @@ def _derived_context_projection(metric: Mapping[str, Any]) -> dict[str, Any]:
         "change_20_observations": None,
         "change_unit": metric["change_unit"],
         "robust_z_1y": metric["robust_z_1y"],
+        "robust_z_window": metric["robust_z_window"],
         "percentile_3y": metric["percentile_3y"],
+        "percentile_window": metric["percentile_window"],
         "change_vol_20_annualized": None,
         "change_vol_unit": metric["change_vol_unit"],
         "n_observations": metric["n_observations"],
         "statistics_window": {
             "basis": "calendar-time windows ending at the latest retained observation; dates withheld by policy",
-            "minimum_observations": 20,
+            "minimum_observations": STATISTICS_MINIMUM_OBSERVATIONS,
+            **{
+                name: _undated_window(metric["statistics_window"][name])
+                for name in ("one_year", "three_year")
+            },
         },
         "day_count": metric["day_count"],
         "compounding": metric["compounding"],
@@ -1648,12 +1689,9 @@ def _metric(
         if (value := _number(row.value)) is not None
     ]
     canonical_values = [value for _, value in statistics_points]
-    one_year_values, one_year_start, statistics_end = _calendar_window_values(
-        statistics_points, 1
-    )
-    three_year_values, three_year_start, _ = _calendar_window_values(
-        statistics_points, 3
-    )
+    one_year_values, _, _ = _calendar_window_values(statistics_points, 1)
+    three_year_values, _, _ = _calendar_window_values(statistics_points, 3)
+    one_year_window, three_year_window = _statistics_windows(statistics_points)
     is_rate = instrument.semantic_role in RATE_ROLES
     raw_canonical_values = [
         value for value in (_number(row.value) for row in public_rows) if value is not None
@@ -1763,8 +1801,10 @@ def _metric(
         "change_5_observations": _round(change(5), 3) if raw_latest else None,
         "change_20_observations": _round(change(20), 3) if raw_latest else None,
         "change_unit": change_unit,
-        "robust_z_1y": _round(_robust_z(one_year_values), 3),
-        "percentile_3y": _round(_percentile(three_year_values), 1),
+        "robust_z_1y": _windowed(_robust_z, one_year_values, one_year_window, 3),
+        "robust_z_window": one_year_window["label"],
+        "percentile_3y": _windowed(_percentile, three_year_values, three_year_window, 1),
+        "percentile_window": three_year_window["label"],
         "change_vol_20_annualized": (
             _round(
                 _annualized_change_vol(canonical_values, adapter.expected_cadence),
@@ -1776,19 +1816,10 @@ def _metric(
         "change_vol_unit": f"{change_unit}/year^0.5",
         "n_observations": len(canonical_values),
         "statistics_window": {
-            "one_year": {
-                "from": one_year_start.isoformat() if one_year_start else None,
-                "through": statistics_end.isoformat() if statistics_end else None,
-                "observations": len(one_year_values),
-                "minimum_observations": 20,
-            },
-            "three_year": {
-                "from": three_year_start.isoformat() if three_year_start else None,
-                "through": statistics_end.isoformat() if statistics_end else None,
-                "observations": len(three_year_values),
-                "minimum_observations": 20,
-            },
+            "one_year": one_year_window,
+            "three_year": three_year_window,
             "basis": f"true elapsed calendar-time windows at native cadence {adapter.expected_cadence}; no upsampling",
+            "labels": _WINDOW_LABEL_NOTE,
         },
         "day_count": instrument.day_count.value if instrument.day_count else None,
         "compounding": (
@@ -2012,10 +2043,9 @@ def _spread_metric(
         for missed in (benchmark_clock[1], anchor_clock[1])
         if isinstance(missed, int)
     ]
-    one_year_values, one_year_start, statistics_end = _calendar_window_values(
-        points, 1
-    )
-    three_year_values, three_year_start, _ = _calendar_window_values(points, 3)
+    one_year_values, _, _ = _calendar_window_values(points, 1)
+    three_year_values, _, _ = _calendar_window_values(points, 3)
+    one_year_window, three_year_window = _statistics_windows(points)
     values = [value for _, value in points]
     history = [
         [event_time.date().isoformat(), _round(value, 3)]
@@ -2084,27 +2114,25 @@ def _spread_metric(
         "change_20_observations": _round(values[-1] - values[-21], 3)
         if len(values) > 20
         else None,
-        "robust_z_1y": _round(_robust_z(one_year_values), 3),
-        "percentile_3y": _round(_percentile(three_year_values), 1),
+        "robust_z_1y": _windowed(_robust_z, one_year_values, one_year_window, 3),
+        "robust_z_window": one_year_window["label"],
+        "percentile_3y": _windowed(_percentile, three_year_values, three_year_window, 1),
+        "percentile_window": three_year_window["label"],
         "n_observations": len(values),
         "statistics_window": {
-            "one_year": {
-                "from": one_year_start.isoformat() if one_year_start else None,
-                "through": statistics_end.isoformat() if statistics_end else None,
-                "observations": len(one_year_values),
-                "minimum_observations": 20,
-            },
-            "three_year": {
-                "from": three_year_start.isoformat() if three_year_start else None,
-                "through": statistics_end.isoformat() if statistics_end else None,
-                "observations": len(three_year_values),
-                "minimum_observations": 20,
-            },
+            "one_year": one_year_window,
+            "three_year": three_year_window,
             "basis": "true elapsed calendar-time windows; exact common event dates only",
+            "labels": _WINDOW_LABEL_NOTE,
         },
         "explanation": "Positive means the local market benchmark cleared above its compatible policy anchor on the same event date.",
         "history": history[-180:],
     }
+
+
+def _window_phrase(metric: Mapping[str, Any], name: str) -> str:
+    window = (metric.get("statistics_window") or {}).get(name)
+    return history_windows.phrase(window) if isinstance(window, Mapping) else "its own available history"
 
 
 def _market_read(
@@ -2124,7 +2152,9 @@ def _market_read(
             }
             quant = (
                 f"The withheld benchmark is at the {percentile:.1f}th percentile "
-                f"of its own available history; robust z={derived_benchmark.get('robust_z_1y')}."
+                f"of {_window_phrase(derived_benchmark, 'three_year')}; "
+                f"robust z={derived_benchmark.get('robust_z_1y')} "
+                f"({derived_benchmark.get('robust_z_window') or history_windows.INSUFFICIENT_LABEL} window)."
                 if isinstance(percentile, (int, float))
                 else "The licensed benchmark has insufficient retained history for a stable public percentile."
             )
@@ -2199,8 +2229,10 @@ def _market_read(
         plain += " This is a stale historical observation and cannot enter the current global ranking."
     percentile = benchmark.get("percentile_3y")
     quant = (
-        f"The {'stale historical ' if benchmark_is_stale else ''}benchmark is at the {percentile:.1f}th percentile of its own available history; "
-        f"robust z={benchmark.get('robust_z_1y')}."
+        f"The {'stale historical ' if benchmark_is_stale else ''}benchmark is at the {percentile:.1f}th percentile of "
+        f"{_window_phrase(benchmark, 'three_year')}; "
+        f"robust z={benchmark.get('robust_z_1y')} "
+        f"({benchmark.get('robust_z_window') or history_windows.INSUFFICIENT_LABEL} window)."
         if isinstance(percentile, (int, float))
         else "History is still too short for a stable own-market percentile; no cross-market level score is inferred."
     )
@@ -2312,6 +2344,7 @@ def build_global_money_market_atlas(
                     pack.market_id,
                     str(comparison_benchmark["label"]),
                     float(comparison_benchmark["robust_z_1y"]),
+                    str(comparison_benchmark.get("robust_z_window") or ""),
                 )
             )
         public_available = sum(
@@ -2450,11 +2483,12 @@ def build_global_money_market_atlas(
     derived_count = sum(market["status"] == "DERIVED_CONTEXT" for market in markets)
     policy_only_count = sum(market["status"] == "POLICY_ONLY" for market in markets)
     if strongest is not None:
-        _, market_id, label, z_value = strongest
+        _, market_id, label, z_value, z_window = strongest
         strongest_read = {
             "market_id": market_id,
             "metric": label,
             "robust_z_1y": _round(z_value, 3),
+            "robust_z_window": z_window or None,
             "explanation": "Largest absolute own-history benchmark deviation among non-stale markets with enough observations; not a cross-market stress score.",
         }
         global_plain = (
@@ -2544,8 +2578,9 @@ def build_global_money_market_atlas(
         },
         "methodology": {
             "comparison": "own-market robust z and empirical percentile only",
-            "robust_z": "(latest - median(observations in the trailing elapsed calendar year)) / (1.4826 * MAD); minimum 20 observations; a flat series at its median is 0",
-            "percentile": "tie-aware empirical midrank over observations in the trailing three elapsed calendar years; minimum 20 observations",
+            "robust_z": "(latest - median(observations in the trailing elapsed calendar year)) / (1.4826 * MAD); minimum 20 observations over at least 28 elapsed days; a flat series at its median is 0",
+            "percentile": "tie-aware empirical midrank over observations in the trailing three elapsed calendar years; minimum 20 observations over at least 28 elapsed days",
+            "window_labels": _WINDOW_LABEL_NOTE,
             "policy_spread": "exact event-time intersection in canonical basis points, aged by the worse input publication clock",
             "frequency": "changes are observation-count based and retain each adapter's native cadence",
             "freshness": "observation currentness counts missed pack-calendar publication opportunities using adapter lag/time; US daily FRESH 0, AGING 1, STALE 2-8; other native cadences FRESH <=2, AGING 3-4, STALE 5-8; DEAD >=9; invalid calendars are UNKNOWN and collector health never refreshes an old observation",

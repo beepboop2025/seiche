@@ -24,6 +24,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from seiche import history_windows
 from seiche.sources.publication import treasury_dts_freshness
 
 SCHEMA = "seiche.money-market-desk.v1"
@@ -289,6 +290,21 @@ def _change(series: pd.Series, lag: int, scale: float) -> float | None:
     return _number((float(values.iloc[-1]) - float(values.iloc[-lag - 1])) * scale, 3)
 
 
+def _history_windows(values: pd.Series, cadence: str) -> tuple[dict, dict]:
+    """The windows the 1-year z and 3-year percentile actually cover.
+
+    A series whose history is shorter than the nominal window is labelled with
+    its observed span (for example ``6-week``); one below the cadence minimum
+    is ``insufficient history`` and publishes neither statistic.
+    """
+
+    times = [stamp.to_pydatetime() for stamp in pd.DatetimeIndex(values.index)]
+    return (
+        history_windows.describe(times, 1, minimum_observations=_minimum(cadence, "z")),
+        history_windows.describe(times, 3, minimum_observations=_minimum(cadence, "percentile")),
+    )
+
+
 def _window_count(series: pd.Series, years: int) -> int:
     values = _clean(series)
     if values.empty:
@@ -495,6 +511,7 @@ def _card(
 ) -> dict:
     values = _clean(series)
     live = not values.empty
+    z_window, pct_window = _history_windows(values, cadence)
     card: dict[str, Any] = {
         "id": metric_id,
         "label": label,
@@ -505,10 +522,12 @@ def _card(
         "source": source,
         "explanation": explanation,
         "status": "available" if live else "unavailable",
-        "robust_z_1y": _robust_z_1y(values, cadence) if live else None,
+        "robust_z_1y": _robust_z_1y(values, cadence) if live and history_windows.usable(z_window) else None,
         "robust_z_1y_n": _window_count(values, 1),
-        "percentile_3y": _percentile_3y(values, cadence) if live else None,
+        "robust_z_window": z_window["label"],
+        "percentile_3y": _percentile_3y(values, cadence) if live and history_windows.usable(pct_window) else None,
         "percentile_3y_n": _window_count(values, 3),
+        "percentile_window": pct_window["label"],
     }
     if cadence == "daily":
         card.update(
@@ -2733,7 +2752,7 @@ def analyze(
         "evidence_horizon": f"all inputs are clipped to the {horizon_basis}",
         "alignment": "all cross-source arithmetic uses exact-date inner joins; unrelated source clocks are never forward-filled",
         "changes": "1d/5d/20d means one/five/twenty observations for native-daily series; weekly and monthly cards use explicitly named native lags",
-        "statistics": "one-year median/MAD robust z and three-year tie-aware empirical percentile, with cadence-specific minimum samples",
+        "statistics": "one-year median/MAD robust z and three-year tie-aware empirical percentile, with cadence-specific minimum samples; each card's robust_z_window and percentile_window name the span the history actually covers (the nominal window, an observed span such as 6-week, or insufficient history)",
         "regime": "worst Bonferroni-adjusted non-stale anomaly percentile with published thresholds; the raw percentile is retained, reserve/ON-RRP stock levels are context only, stale inputs are excluded, and there is no weighted blend",
         "charts": f"at most {DAILY_CHART_ROWS} rows for daily or mixed charts and {MONTHLY_CHART_ROWS} rows for monthly charts; null means no print on that display date",
         "availability": "SOFR and IORB are the only hard requirements; every other missing leg becomes an explicit partial section",

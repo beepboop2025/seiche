@@ -766,7 +766,9 @@ def test_derived_context_uses_strict_allowlist_and_leaks_no_source_clock_or_line
         "change_20_observations",
         "change_unit",
         "robust_z_1y",
+        "robust_z_window",
         "percentile_3y",
+        "percentile_window",
         "change_vol_20_annualized",
         "change_vol_unit",
         "n_observations",
@@ -781,6 +783,9 @@ def test_derived_context_uses_strict_allowlist_and_leaks_no_source_clock_or_line
     }
     assert metric["value"] is None
     assert metric["history"] == []
+    for name in ("one_year", "three_year"):
+        window = metric["statistics_window"][name]
+        assert not {"from", "through", "observed_from"} & set(window)
     for canary in (
         "RAW_VALUE_CANARY",
         "SOURCE_SECRET",

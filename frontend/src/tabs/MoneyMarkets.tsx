@@ -57,11 +57,13 @@ interface MoneyMarketMetric {
   change_3m?: number | null;
   change_12m?: number | null;
   robust_z_1y?: number | null;
+  robust_z_window?: string | null;
   change_vol_20_annualized?: number | null;
   change_vol_unit?: string | null;
   robust_z?: number | null;
   own_history_z?: number | null;
   percentile_3y?: number | null;
+  percentile_window?: string | null;
   percentile?: number | null;
   own_history_percentile?: number | null;
   n_observations?: number | null;
@@ -484,6 +486,13 @@ function ownZ(metric: MoneyMarketMetric | null | undefined): number | null {
     ?? finite(metric.robust_z_1y);
 }
 
+// The span a statistic really rests on: "3-year", or "6-week" for a market
+// whose history has not yet filled the nominal window.
+function windowNote(label: string | null | undefined): string {
+  const text = (label || "").trim();
+  return text && text !== "insufficient history" ? " · " + text + " window" : "";
+}
+
 function clamp(value: number, low: number, high: number): number {
   return Math.max(low, Math.min(high, value));
 }
@@ -748,8 +757,8 @@ function ClearingLadder({ market }: { market: MoneyMarket }) {
         </div>
       </div>
       <dl className="mm-ladder__stats">
-        <div><dt>own-history position</dt><dd>{percentile === null ? "insufficient history" : "p" + percentile.toFixed(1) + " · " + pressureLabel(percentile)}</dd></div>
-        <div><dt>robust deviation</dt><dd>{z === null ? "insufficient history" : fmt(z, "z", true)}</dd></div>
+        <div><dt>own-history position</dt><dd>{percentile === null ? "insufficient history" : "p" + percentile.toFixed(1) + " · " + pressureLabel(percentile) + windowNote(contextBenchmark?.percentile_window)}</dd></div>
+        <div><dt>robust deviation</dt><dd>{z === null ? "insufficient history" : fmt(z, "z", true) + windowNote(contextBenchmark?.robust_z_window)}</dd></div>
         <div><dt>sample</dt><dd>{contextBenchmark?.n_observations ?? "Unavailable"} native observations</dd></div>
       </dl>
     </figure>
@@ -837,6 +846,7 @@ function MetricTable({ metrics, caption }: { metrics: MoneyMarketMetric[]; capti
                 <td>
                   <strong>{percentile === null ? "Unavailable" : "p" + percentile.toFixed(1)}</strong>
                   <span>{z === null ? "z unavailable" : fmt(z, "z", true)}</span>
+                  {percentile !== null && metric.percentile_window && <small>{metric.percentile_window} window</small>}
                 </td>
                 <td>
                   <strong>{formatCadence(metric.cadence)}</strong>
