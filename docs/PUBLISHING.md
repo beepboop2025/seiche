@@ -60,9 +60,24 @@ dependency image and does not read that file. GHCR serves 0.16.18 until this
 release's container publishes. Not in this release: #485, #490, #475, #473 and
 #464.
 
-`ops/release/tests/test_native_migration_publication.py` pins the release
-metadata commit, the last `backend/seiche` change on this branch. Any later
-`backend/seiche` change, and any rewrite of the pinned commit, moves it again.
+The candidate also reads H.10 under the declarations the Board has published
+since 8 December 2026 (`1cfe8b55`, committed on this branch on 13 December).
+That day's package declares every H.10 series `CURRENCY` `NA` and `UNIT`
+`Number`, and 0.16.19 refuses it, as designed, so the live board shows one
+fault, `fed_h10` `VALIDATION_ERROR`, until this release runs. The change moves
+the pins the two H.10 readers check; it rewrites no stored row. A routine
+`fed_h10` run restates the rows inside its 45-day window as new vintages with
+the same values; older rows keep their earlier evidence until a backfill
+re-reads `fed_h10` (see `docs/MARKET_PACKS.md`). An H.10 capture stored under
+the earlier contracts is withheld until a refresh, never relabelled. Before
+release, expect 0.16.19 to report that one fault and no other; after release,
+expect `faults: []` only after the first routine `fed_h10` run under this
+release.
+
+`ops/release/tests/test_native_migration_publication.py` pins `1cfe8b55`, the
+H.10 commit and now the last `backend/seiche` change on this branch, in place
+of the release metadata commit `14c66cf8`. Any later `backend/seiche` change,
+and any rewrite of the pinned commit, moves it again.
 
 ## 0.16.19 one simple menu, MCP GET retry and usage counts successor
 
