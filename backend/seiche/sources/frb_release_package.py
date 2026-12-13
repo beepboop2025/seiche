@@ -400,16 +400,22 @@ H10 = ReleasePackage(
     dataset_id="H10",
     date_rule=DateRule.WEEKDAY,
     series=(
-        *(_h10(f"RXI$US_N.B.{suffix}", f"US.FED.H10_USD_PER_{currency}", currency, currency,
-               "Currency", description, fred_id)
+        # Since the package of 2026-12-08 every H.10 series declares CURRENCY
+        # "NA" and UNIT "Number". Until then each rate declared its ISO
+        # currency and UNIT "Currency"; FREQ, FX, UNIT_MULT and the values did
+        # not change. The declarations are pinned as published, so the earlier
+        # ones, or any further change, fault the run.
+        *(_h10(f"RXI$US_N.B.{suffix}", f"US.FED.H10_USD_PER_{currency}", "NA", currency,
+               "Number", description, fred_id)
           for suffix, currency, fred_id, description in _H10_USD_PER_FOREIGN),
-        *(_h10(f"RXI_N.B.{suffix}", f"US.FED.H10_{currency}_PER_USD", currency, fx,
-               "Currency", description, fred_id)
+        *(_h10(f"RXI_N.B.{suffix}", f"US.FED.H10_{currency}_PER_USD", "NA", fx,
+               "Number", description, fred_id)
           for suffix, currency, fx, fred_id, description in _H10_FOREIGN_PER_USD),
-        # The release labels these indexes "JAN06=100"; the package's UNIT
-        # attribute still reads "Index:_1997_Jan_100". The attribute is pinned
-        # as published so any change faults the run.
-        *(_h10(series, instrument, "NA", fx, "Index:_1997_Jan_100", description, fred_id)
+        # The release labels these indexes "JAN06=100". Their UNIT attribute
+        # read "Index:_1997_Jan_100" until the 2026-12-08 package and "Number"
+        # since; neither states the base, and no value is rescaled. The
+        # attribute is pinned as published so any further change faults the run.
+        *(_h10(series, instrument, "NA", fx, "Number", description, fred_id)
           for series, fx, instrument, fred_id, description in _H10_INDEXES),
     ),
     attribution=f"Source: {BOARD}, H.10 Foreign Exchange Rates",
