@@ -410,7 +410,7 @@ async def _on_build_thread(func, /, *args, **kwargs):
 # the board has carried since v0.2 (deep-water, forecast-layer, physics-layer,
 # scenarios, microseism, tier1, estuary) and rides along on the citation footers, where
 # it is worth something to a reader.
-VERSION = "0.16.20"
+VERSION = "0.16.21"
 RELEASE = "estuary"
 VERSION_LABEL = f"{VERSION} {RELEASE}"
 
@@ -1011,7 +1011,9 @@ def _run_engines(src: dict, drv: dict, faults: list[dict], asof: pd.Timestamp | 
 
     # CAESar — tomorrow's (VaR, ES) bands from the pop statistic's own CAViaR
     # dynamics (the operational sibling of Rogue Wave's static tail law; context)
-    run("caesar", lambda: eng_caesar.analyze(spread_bp=drv["spread_bp"]))
+    run("caesar", lambda: eng_caesar.analyze(
+        spread_bp=drv["spread_bp"], reuse_live_fit=asof is None,
+    ))
 
     # --- Warehouse ---
     run("warehouse", lambda: eng_warehouse.analyze(
