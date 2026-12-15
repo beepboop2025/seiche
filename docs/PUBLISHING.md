@@ -8,7 +8,7 @@ daily money-market sources and the home page's connected upgrades block
 (#485, as two commits), the crypto collector fix (#462), the CAESar fit reuse
 (#453), the pending reuse basis, history windows and the `/demo/` page
 (#493), the empty GIFT City calculator (#494), the research network's
-NarcoScope handoff (#495), the Lab card (#490), the edge Worker's dark
+NarcoScope handoff (#495), the Lab card (#490), the edge Worker's
 last-good fallback (#475), lenis 1.3.30 (#483) and a CodeQL test fix. The
 package version is `0.16.21`. Version metadata is preparation only: require
 the exact signed runtime release (a new owner-signed Hetzner grant for this
