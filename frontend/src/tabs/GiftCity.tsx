@@ -5,8 +5,7 @@ import { formatValue, GoldInputError, goldInputs, normalizeGiftCity, normalizeGo
 import "../styles-gift-city.css";
 
 const REFRESH_MS = 60_000;
-const START: GoldForm = { quantity_kg: "1", fineness: "0.9999", price_usd_per_oz: "", annual_rate_pct: "", days: "30", fx_inr_per_usd: "", fees_usd: "0", day_count: "360" };
-const EXAMPLE: GoldForm = { quantity_kg: "0.0311034768", fineness: "1", price_usd_per_oz: "4000", annual_rate_pct: "6", days: "30", fx_inr_per_usd: "90", fees_usd: "10", day_count: "360" };
+const START: GoldForm = { quantity_kg: "", fineness: "", price_usd_per_oz: "", annual_rate_pct: "", days: "", fx_inr_per_usd: "", fees_usd: "", day_count: "360" };
 const groups: Array<{ title: string; description: string; keys: Array<keyof GoldForm> }> = [
   { title: "Metal & purchase", description: "Describe the inventory you plan to finance.", keys: ["quantity_kg", "fineness", "price_usd_per_oz"] },
   { title: "Financing terms", description: "Use your facility rate and interest convention.", keys: ["annual_rate_pct", "days", "day_count"] },
@@ -20,7 +19,7 @@ const fields: Array<{ key: keyof GoldForm; label: string; hint: string }> = [
   { key: "annual_rate_pct", label: "Annual funding rate · %", hint: "Your facility rate, including its spread" },
   { key: "days", label: "Funding period · days", hint: "Actual calendar days financed" },
   { key: "fx_inr_per_usd", label: "Conversion · INR per USD", hint: "Your FX assumption; no automatic peg conversion" },
-  { key: "fees_usd", label: "Other included costs · USD", hint: "Enter the total costs you want to include" },
+  { key: "fees_usd", label: "Other included costs · USD", hint: "Enter the total costs you want to include, or 0" },
 ];
 function clock(value: unknown) {
   return typeof value === "string" && value ? value.replace("T", " ").replace(/(?:\.\d+)?(?:Z|\+00:00)$/, " UTC") : "Not reported";
@@ -58,7 +57,6 @@ function GoldCarry({ evidence }: { evidence: GiftCityData | null }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [invalidField, setInvalidField] = useState<keyof GoldForm | null>(null);
-  const [example, setExample] = useState(false);
   const resultPanel = useRef<HTMLDivElement | null>(null);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
@@ -95,24 +93,23 @@ function GoldCarry({ evidence }: { evidence: GiftCityData | null }) {
       if (request.current === controller) { request.current = null; setBusy(false); }
     }
   };
-  const reset = (next: GoldForm, isExample: boolean) => {
+  const reset = (next: GoldForm) => {
     request.current?.abort(); request.current = null; setBusy(false); setResult(null); setResultEvidence(null);
-    setError(null); setInvalidField(null); setForm({ ...next }); setExample(isExample);
+    setError(null); setInvalidField(null); setForm({ ...next });
   };
   const output = result?.outputs;
   return <section className="gc-carry" id="gc-gold" aria-labelledby="gc-carry-title">
     <div className="gc-section-heading"><div><span className="gc-kicker">Gold inventory financing</span><h2 id="gc-carry-title">What does holding the gold cost?</h2><p>Translate bar weight, purity, financing time and FX into an all-in cost. Market references above remain separate from your assumptions.</p></div><span className="gc-scenario-label">Caller-input scenario</span></div>
     <div className="gc-carry-grid"><form onSubmit={calculate} className="gc-form" noValidate>
-      <div className="gc-form-tools"><p>Your assumptions</p><button type="button" className="gc-text-button" onClick={() => reset(EXAMPLE, true)}>Use a synthetic example</button></div>
-      {example && <p className="gc-example-note" role="status">Synthetic example loaded. These are invented prices and rates, not market quotes. Edit them to explore a scenario.</p>}
+      <div className="gc-form-tools"><p>Your assumptions</p></div>
       {groups.map((group) => <fieldset className="gc-input-group" key={group.title}><legend>{group.title}</legend><p>{group.description}</p><div className="gc-fields">{group.keys.map((key) => {
         if (key === "day_count") return <label key={key} htmlFor="gc-day_count"><span>Interest day-count basis</span><select id="gc-day_count" value={form.day_count} aria-describedby="gc-day-count-hint" onChange={(event) => change("day_count", event.target.value)}><option value="360">ACT/360</option><option value="365">ACT/365</option></select><small id="gc-day-count-hint">Match your financing agreement</small></label>;
         const { label, hint } = fields.find((field) => field.key === key)!;
         return <label key={key} htmlFor={`gc-${key}`}><span>{label}</span><input id={`gc-${key}`} name={key} type="text" inputMode={key === "days" ? "numeric" : "decimal"} autoComplete="off" spellCheck={false} required maxLength={40} value={form[key]} onChange={(event) => change(key, event.target.value)} aria-invalid={invalidField === key || undefined} aria-describedby={`gc-${key}-hint${invalidField === key ? " gc-calculation-error" : ""}`} /><small id={`gc-${key}-hint`}>{hint}</small></label>;
       })}</div></fieldset>)}
-      <p className="gc-form-note">Weight, purity, days and zero fees start as editable assumptions. Your inputs are sent only when you calculate; they are not put in the URL or saved in this browser.</p>
+      <p className="gc-form-note">Every figure starts empty: enter your own. Your inputs are sent only when you calculate; they are not put in the URL or saved in this browser.</p>
       {error && <p id="gc-calculation-error" className="gc-error" role="alert">{error}</p>}
-      <div className="gc-form-submit"><button className="gc-primary" type="submit" disabled={busy}>{busy ? "Calculating…" : "Calculate gold carry"}</button><button className="gc-text-button" type="button" onClick={() => reset(START, false)}>Reset inputs</button></div>
+      <div className="gc-form-submit"><button className="gc-primary" type="submit" disabled={busy}>{busy ? "Calculating…" : "Calculate gold carry"}</button><button className="gc-text-button" type="button" onClick={() => reset(START)}>Reset inputs</button></div>
     </form><div className="gc-result" ref={resultPanel} tabIndex={-1} aria-label="Gold carry result" aria-live="polite" aria-busy={busy}>
       {output && result ? <>
         <span className="gc-kicker">Your scenario result</span><div className="gc-result-lead"><small>All-in INR per fine gram</small><strong>₹{formatValue(output.all_in_inr_per_gram, 2)}</strong><p>Fine-gold weight after adjusting gross kilograms for purity. Unentered taxes, duties and costs are excluded.</p></div>
