@@ -1,5 +1,67 @@
 # Publishing Seiche release surfaces
 
+## 0.16.21 state bond desk, weekday freshness and pending reuse basis successor
+
+The 15 December candidate carries, by the owner's decision of 15 December,
+the RBI state government securities refresh (#464), weekday freshness for
+daily money-market sources and the home page's connected upgrades block
+(#485, as two commits), the crypto collector fix (#462), the CAESar fit reuse
+(#453), the pending reuse basis, history windows and the `/demo/` page
+(#493), the empty GIFT City calculator (#494), the research network's
+NarcoScope handoff (#495), the Lab card (#490), the edge Worker's dark
+last-good fallback (#475), lenis 1.3.30 (#483) and a CodeQL test fix. The
+package version is `0.16.21`. Version metadata is preparation only: require
+the exact signed runtime release (a new owner-signed Hetzner grant for this
+code), the normal full-suite and recovery gates, the immutable PyPI receipt
+and the registry receipt.
+
+The Market Atlas corpus catalog entry stays at version `1.0.1`, and no new
+corpus version tag is needed: the gate binds the entry, less its publication
+receipt, to the signed tag named by its version, `market-corpus-v1.0.1` on
+`4aecda69` is an ancestor of this release, and that part of the entry is
+unchanged. Preserve `market-corpus-v1.0.0` on `43fcb34a` and
+`market-corpus-v1.0.1` on `4aecda69`.
+
+The catalog declares a fresh publication binding,
+`market-corpus-receipt-corpus-7cb1695c6affa707-r60`, for this successor.
+Preserve r59 on `2adcb2a4`. Corpus observations, counts, hashes and rights are
+unchanged. Sign r60 only after the exact new runtime and corpus evidence pass
+their ordinary checks; declaration is not publication. Sign r60 on the same
+commit as `v0.16.21`: the publication gate admits a receipt tag only on the
+workflow commit, the signed release commit or its reviewed descendant, so r59
+on `2adcb2a4` cannot serve this release. The runtime source and the
+publication source are the same commit, so no source bridge is used. Run a
+FULL publication from this source before any static-only publication.
+
+#464 adds one network read and one runtime file. The legacy source worker
+fetches RBI's press release index at `https://www.rbi.org.in` every six hours
+(a 10-second timeout; 30 minutes after a failed check, which only logs
+"RBI state auction refresh failed" and raises no public fault) and writes
+`rbi-sdl/publication.json` under the runtime data directory, where
+`/api/v2/india-sdl` reads it beside the packaged history. No route, schema,
+Caddyfile or unit file changes. Within six hours of the release,
+`/api/v2/india-sdl` should list auctions newer than 17 November 2026.
+
+#493 changes what the source-rights, money-market and Market Atlas reads
+return, not the advertised MCP surface: the source-rights output carries
+`reuse_basis` and `reuse_basis_status: pending_written_review` in place of the
+quoted owner line, and money-market and Market Atlas cards carry
+`robust_z_window` and `percentile_window`, with the 1-year z and the 3-year
+percentile withheld below 28 elapsed days of history or the engine's minimum
+count. A served statistic that rested on about six weeks of data now reads
+as insufficient. `tools/list`, `prompts/list` and `initialize` (less the
+version) are identical to 0.16.20 on every surface, and the metadata hygiene
+gate passes. `/demo/` is a static page in `frontend/public`, carried by the
+FULL publication; it is not in the sitemap.
+
+#475 changes only `services/agent-network/edge`, which no workflow deploys:
+the Worker is deployed by hand with wrangler, and the 13 December release
+plan records it live from `d696f891` (the pull request's head, fallback on
+for at most 72 hours) since 25 November. Merging it deploys nothing. #490 is
+already live in the fleet's copy of the Seiche bot; this release folds it
+into the canonical source. Not in this release: #473 (owner, 13 December),
+#470 and #484 (together, in a later release), and #482 (its pins first).
+
 ## 0.16.20 release fixes, Telegram Mini App page and compact data_health successor
 
 The 8 December candidate carries the 0.16.20 release fixes (#489: the
