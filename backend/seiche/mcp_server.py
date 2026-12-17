@@ -47,14 +47,17 @@ from seiche.markets.world import (
 from seiche.public_faults import safe_failure_envelope, sanitize_public_fault_payload
 from seiche.mcp_text import render as mcp_text_render
 
-# Keep the current stable revision first and retain the two revisions used by
-# installed clients. MCP negotiation does not permit echoing an arbitrary
-# future version: an unsupported request must receive a version we implement.
+# Keep the current stable revision first and retain the revisions used by
+# installed clients and directory inspectors (2024-11-05 is still sent by
+# older SDK-based proxies). MCP negotiation does not permit echoing an
+# arbitrary future version: an unsupported request must receive a version we
+# implement.
 PROTOCOL_VERSION = "2025-11-25"
 SUPPORTED_PROTOCOL_VERSIONS = (
     PROTOCOL_VERSION,
     "2025-06-18",
     "2025-03-26",
+    "2024-11-05",
 )
 SERVER_NAME = "seiche"
 # Display title for MCP clients and directories: the repository's canonical title
@@ -103,6 +106,16 @@ DATA_HEALTH_DETAILS = ("summary", "full")
 
 # Default surface for the stdio transport. HTTP overrides this per request.
 PUBLIC_ONLY = os.getenv("SEICHE_MCP_PUBLIC", "0") == "1"
+
+# A local stdio process serves completed state only. A cold or expired board
+# must not turn a tool call into a full collection and engine build inside the
+# client's process: that build fetches every upstream and fits the deep layer,
+# which exceeds a 1 GiB container and is OOM-killed mid-call (the Glama
+# repository image dropped its connection this way). Operators who run a
+# local collector deliberately opt back in with SEICHE_MCP_STDIO_COLLECT=1.
+# serve_stdio() sets _stdio_transport; HTTP keeps its scheduler-owned path.
+STDIO_COLLECT = os.getenv("SEICHE_MCP_STDIO_COLLECT", "0") == "1"
+_stdio_transport = False
 
 # JSON-RPC error codes.
 PARSE_ERROR = -32700
@@ -192,6 +205,17 @@ def _get_snapshot(force: bool = False) -> dict:
     Must be called off the serving loop — the HTTP layer runs it in a worker
     thread, stdio runs it at top level."""
     from seiche import assemble
+
+    if _stdio_transport and not STDIO_COLLECT:
+        completed = _get_completed_snapshot()
+        if completed is None:
+            raise ToolError(
+                "no completed snapshot is available to this local stdio server; "
+                "it never starts collection (set SEICHE_MCP_STDIO_COLLECT=1 to "
+                "build locally, or use https://api.seiche.info/mcp)"
+            )
+        assemble._assert_snapshot_rights(completed)
+        return completed
 
     now = time.time()
     cached = _rights_safe_memo(_cache["snap"])
@@ -4301,14 +4325,38 @@ def dispatch(
 # ---------------------------------------------------------------------------
 
 
+# The real stdout while serve_stdio() owns it. Every other writer in the
+# process, including background threads outside a per-call redirect, sees
+# sys.stdout pointed at stderr, so only JSON-RPC frames reach the client.
+_protocol_stdout: Any = None
+
+
 def _send(resp: dict) -> None:
-    sys.stdout.write(json.dumps(resp) + "\n")
-    sys.stdout.flush()
+    stream = _protocol_stdout if _protocol_stdout is not None else sys.stdout
+    stream.write(json.dumps(resp) + "\n")
+    stream.flush()
+
+
+def _dispatch_stdio(msg: Any) -> dict | None:
+    """Dispatch one stdio frame; an unexpected fault answers, never exits."""
+    try:
+        with _stdout_to_stderr():  # backend prints -> stderr
+            return dispatch(msg)
+    except Exception as exc:  # noqa: BLE001 - the loop must outlive one bad frame
+        print(f"mcp stdio dispatch failed: {type(exc).__name__}", file=sys.stderr)
+        msg_id = msg.get("id") if isinstance(msg, dict) else None
+        if isinstance(msg, dict) and "id" not in msg:
+            return None
+        return _error(msg_id, INTERNAL_ERROR, "internal error")
 
 
 def serve_stdio() -> int:
     """Read newline-delimited JSON-RPC from stdin, write responses to stdout.
     Runs until stdin closes."""
+    global _protocol_stdout, _stdio_transport
+    _stdio_transport = True
+    _protocol_stdout = sys.stdout
+    sys.stdout = sys.stderr
     surface = "public" if PUBLIC_ONLY else "full"
     print(
         f"seiche mcp: serving {len(_visible_tools())} tools and "
@@ -4317,22 +4365,28 @@ def serve_stdio() -> int:
         file=sys.stderr,
         flush=True,
     )
-    for line in sys.stdin:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            msg = json.loads(line)
-        except json.JSONDecodeError:
-            _send(_error(None, PARSE_ERROR, "invalid JSON"))
-            continue
-        # stdio in 2025-06-18 drops batching, but tolerate a JSON array anyway.
-        msgs = msg if isinstance(msg, list) else [msg]
-        for m in msgs:
-            with _stdout_to_stderr():  # backend prints -> stderr
-                resp = dispatch(m)
-            if resp is not None:
-                _send(resp)
+    try:
+        for line in sys.stdin:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                msg = json.loads(line)
+            except json.JSONDecodeError:
+                _send(_error(None, PARSE_ERROR, "invalid JSON"))
+                continue
+            # stdio in 2025-06-18 drops batching, but tolerate a JSON array anyway.
+            msgs = msg if isinstance(msg, list) else [msg]
+            for m in msgs:
+                resp = _dispatch_stdio(m)
+                if resp is not None:
+                    _send(resp)
+    except BrokenPipeError:
+        pass  # the client closed its end; nothing left to answer
+    finally:
+        sys.stdout = _protocol_stdout
+        _protocol_stdout = None
+        _stdio_transport = False
     return 0
 
 
