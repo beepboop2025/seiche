@@ -65,6 +65,16 @@ def contract(mnemonic: str) -> dict:
     }
 
 
+def _accepted_dimensions(expected: dict) -> list[dict]:
+    """Every reviewed way the publisher declares this series, the contract's own first.
+
+    H.10 has two: the Board relabelled the whole package on 2026-12-08 and
+    went back on 2026-12-21. Any other declaration is refused.
+    """
+    alternate = expected.get("alternate_dimensions")
+    return [expected["dimensions"], *([alternate] if alternate else [])]
+
+
 def redistribution_status(expected: dict) -> str:
     """Allowed, unless the series' dated owner decision is absent."""
     decision = expected.get("source_use_decision")
@@ -93,6 +103,9 @@ def _series(m: str, record: dict, capture: dict) -> FedSeries:
     expected = contract(m)
     if record.get("contract") != expected or record.get("contract_sha256") != _digest(expected):
         raise ValueError("original publisher contract changed")
+    declared = record.get("publisher_dimensions", expected["dimensions"])
+    if declared not in _accepted_dimensions(expected):
+        raise ValueError("original publisher declaration not reviewed")
     rows = record.get("points")
     if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_POINTS or record.get("points_sha256") != _digest(rows):
         raise ValueError("original publisher points invalid")
@@ -121,7 +134,7 @@ def _series(m: str, record: dict, capture: dict) -> FedSeries:
         "terms_reviewed_at": expected["terms_reviewed_at"],
         "raw_capture_sha256": raw_hash, "contract_sha256": record["contract_sha256"],
         "normalized_points_sha256": record["points_sha256"],
-        "publisher_dimensions": expected["dimensions"],
+        "publisher_dimensions": declared,
         "observation_date_normalization": expected["date_normalization"],
         "knowledge_time": capture["fetched_at"], "source_publication_time": None,
         "publication_time_policy": "unknown", "historical_point_in_time": False,
@@ -130,7 +143,7 @@ def _series(m: str, record: dict, capture: dict) -> FedSeries:
     }
     if m.startswith("DXY_"):
         evidence["unit_definition_url"] = "https://www.federalreserve.gov/releases/h10/h10_technical_qa.htm"
-        evidence["unit_note"] = "Jan 2006 monthly average=100 per publisher Q&A; the XML UNIT label above is kept as published (Number since 2026-12-08) and does not state the base. No rescaling applied."
+        evidence["unit_note"] = "Jan 2006 monthly average=100 per publisher Q&A; the XML UNIT label above is kept as published (Number from 2026-12-08, Index:_1997_Jan_100 before that and again from 2026-12-21) and does not state the base. No rescaling applied."
     if expected["release"] == "cp":
         evidence["definition_note"] = "Board-published 90-day AA commercial-paper rate; missing prints remain missing. Not the underlying DTCC trades."
         evidence["attribution"] = (ATTRIBUTION[:-1] + ", Commercial Paper release, derived by the Board from "
@@ -215,14 +228,21 @@ def parse_capture(release: str, payload: bytes, fetched_at: str) -> dict:
     # rate is not yet in effect at acquisition; it is excluded and counted,
     # never served early (the same rule as the atlas PRATES adapter).
     captured_day = datetime.fromisoformat(fetched_at).astimezone(UTC).date()
+    declarations = set()  # which reviewed declaration each series of the package used
     for _, node in ET.iterparse(io.BytesIO(xml), events=("end",)):
         if node.tag.rsplit("}", 1)[-1] != "Series":
             continue
         remote_id = node.attrib.get("SERIES_NAME")
         for m in by_id.get(remote_id, []):
             expected = wanted[m]
-            if dict(node.attrib) != expected["dimensions"]:
+            accepted = _accepted_dimensions(expected)
+            declared = dict(node.attrib)
+            if declared not in accepted:
                 raise ValueError(f"{m}: Fed publisher dimensions changed")
+            if len(accepted) > 1:
+                declarations.add(accepted.index(declared))
+                if len(declarations) > 1:
+                    raise ValueError(f"{m}: Fed publisher dimensions mix two reviewed declarations")
             rows, seen, future = [], set(), 0
             for obs in node:
                 if obs.tag.rsplit("}", 1)[-1] != "Obs":
@@ -262,6 +282,8 @@ def parse_capture(release: str, payload: bytes, fetched_at: str) -> dict:
                 raise ValueError(f"{m}: empty or excessive source history")
             record = {"contract": expected, "contract_sha256": _digest(expected),
                       "points": rows, "points_sha256": _digest(rows)}
+            if len(accepted) > 1:
+                record["publisher_dimensions"] = declared
             if future:
                 record["excluded_future_effective_observations"] = future
             if m in records and (expected["duplicate_series_policy"] != "identical_only" or record != records[m]):

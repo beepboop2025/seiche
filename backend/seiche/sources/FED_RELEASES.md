@@ -41,13 +41,15 @@ every input it reads is qualified, under the per-engine projection in
 Definition details that must remain explicit:
 
 - H.10: currency quote direction is pinned; the three current dollar indexes
-  use January 2006 average=100. Since the package of 2026-12-08 the XML
-  declares every H.10 series `CURRENCY` `NA` and `UNIT` `Number`; until then
-  each rate declared its ISO currency and `UNIT` `Currency`, and the indexes
-  the legacy `UNIT` `Index:_1997_Jan_100`. The contracts pin the declarations
-  as published, so the earlier ones fail closed, and a capture stored under
-  the earlier contracts no longer decodes: it is withheld until a refresh.
-  Neither label states the index base. The
+  use January 2006 average=100. The Board has declared H.10 two ways. Until
+  2026-12-08, and again since the release of 2026-12-21, each rate declares
+  its ISO currency and `UNIT` `Currency`, and the indexes the legacy `UNIT`
+  `Index:_1997_Jan_100`. The packages between declare every series `CURRENCY`
+  `NA` and `UNIT` `Number`. The contracts pin both sets (`dimensions` and
+  `alternate_dimensions`); a package must use one of them for every series,
+  and a mix or anything else fails closed. A capture records which set it was
+  read under. A capture stored under earlier contracts no longer decodes: it
+  is withheld until a refresh. Neither label states the index base. The
   [publisher's technical Q&A](https://www.federalreserve.gov/releases/h10/h10_technical_qa.htm)
   establishes the current definition; values are not rescaled.
 - H.4.1: WALCL uses the consolidated `TOTC` series. Reserve balances,

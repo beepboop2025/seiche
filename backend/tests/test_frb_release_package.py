@@ -48,7 +48,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures" / "frb"
 # rebased the index from 2017 = 100 to 2022 = 100 on 2026-11-24.
 G17_2017_BASE = FIXTURES / "G17_data_2017_base.xml"
 # The same trim of the 2026-11-02 H.10 package, with the declarations every
-# H.10 package carried until the Board moved them on 2026-12-08.
+# H.10 package carried until the Board moved them on 2026-12-08, and carries again since 2026-12-21.
 H10_BEFORE_2026_12_08 = FIXTURES / "H10_data_before_2026_12_08.xml"
 LEDGER =json.loads((ROOT / "docs" / "data-source-expansion.json").read_text())
 RECORDS = {item["id"]: item for item in LEDGER["candidates"]}
@@ -285,39 +285,47 @@ def test_g17_release_package_and_indpro_contract_pin_the_same_declarations():
     assert contract["dimensions"]["UNIT"] == "Index:_2022_100"
 
 
-def test_h10_refuses_the_declarations_it_carried_before_2026_12_08():
-    """Since 2026-12-08 every H.10 series declares CURRENCY "NA" and UNIT "Number"; the old ones fail closed."""
+def test_h10_reads_both_reviewed_declarations_and_refuses_a_mix_or_any_other():
+    """The Board relabelled H.10 on 2026-12-08 (CURRENCY "NA", UNIT "Number") and went back on 2026-12-21."""
     from seiche.sources import fed_releases
 
-    retired, current = H10_BEFORE_2026_12_08.read_text(), fixture(frb.H10)
-    clock = "2026-12-08T18:36:00+00:00"
-    # Both readers refuse the package as it was published until then.
-    with pytest.raises(ValueError, match=r"H\.10 series JRXWTFB_N\.B units, identity or frequency changed"):
-        parse(frb.H10, retired)
-    with pytest.raises(ValueError, match="DXY_BROAD: Fed publisher dimensions changed"):
-        fed_releases.parse_capture("h10", document(frb.H10, retired).payload, clock)
+    first, relabelled = H10_BEFORE_2026_12_08.read_text(), fixture(frb.H10)
+    clock = "2026-12-21T21:36:00+00:00"
+    # The same values under either set, in both readers.
+    values = [[(p.instrument_id, p.event_time, p.raw_value) for p in parse(frb.H10, text)] for text in (first, relabelled)]
+    assert values[0] == values[1] and len({row[0] for row in values[0]}) == 25
+    captures = [fed_releases.parse_capture("h10", document(frb.H10, text).payload, clock) for text in (first, relabelled)]
+    assert ({m: r["points"] for m, r in captures[0]["series"].items()}
+            == {m: r["points"] for m, r in captures[1]["series"].items()})
+    assert [c["series"]["DXY_BROAD"]["publisher_dimensions"]["UNIT"] for c in captures] == ["Index:_1997_Jan_100", "Number"]
+    assert captures[0]["series"]["DXY_BROAD"]["points"][-1] == ["2026-10-23", 121.3202]
+    # Row evidence carries the declarations as published, so it (and each revision ID) follows them.
+    for text, currency, unit in ((first, "INR", "Currency"), (relabelled, "NA", "Number")):
+        point = next(p for p in parse(frb.H10, text) if p.instrument_id == "US.FED.H10_INR_PER_USD")
+        assert json.loads(point.row_evidence)["declared"] == {
+            "CURRENCY": currency, "FREQ": "9", "FX": "INR", "UNIT": unit, "UNIT_MULT": "1"}
     opening = r"<kf:Series [^>]*>"
     for spec in frb.H10.series:
-        before, after = _declared(retired, spec.series_name), _declared(current, spec.series_name)
-        # Only CURRENCY and UNIT moved, and every pin is what the Board declares now.
-        assert set(before) == set(after)
+        before, after = _declared(first, spec.series_name), _declared(relabelled, spec.series_name)
+        # Only CURRENCY and UNIT moved, and each set is pinned exactly as the Board declared it.
         assert {key for key in before if before[key] != after[key]} <= {"CURRENCY", "UNIT"}
-        assert before["UNIT"] in {"Currency", "Index:_1997_Jan_100"}
         assert after == {**spec.attributes, "SERIES_NAME": spec.series_name}
-        assert (after["CURRENCY"], after["UNIT"]) == ("NA", "Number")
-        # Putting back one series' old declarations fails the whole package.
-        old_opening = re.match(opening, series_block(retired, spec.series_name))[0]
-        new_opening = re.match(opening, series_block(current, spec.series_name))[0]
+        assert before == {**spec.alternate_attributes, "SERIES_NAME": spec.series_name}
+        # One series under the other set, or under neither, fails the whole package.
+        old_opening = re.match(opening, series_block(first, spec.series_name))[0]
+        new_opening = re.match(opening, series_block(relabelled, spec.series_name))[0]
+        with pytest.raises(ValueError, match="mixes two reviewed declarations"):
+            parse(frb.H10, relabelled.replace(new_opening, old_opening, 1))
+        with pytest.raises(ValueError, match="mixes two reviewed declarations"):
+            parse(frb.H10, first.replace(old_opening, new_opening, 1))
         with pytest.raises(ValueError, match=re.escape(f"{spec.series_name} units, identity or frequency changed")):
-            parse(frb.H10, current.replace(new_opening, old_opening, 1))
+            parse(frb.H10, relabelled.replace(new_opening, new_opening.replace('UNIT="Number"', 'UNIT="Percent"'), 1))
+    broad = [re.match(opening, series_block(text, "JRXWTFB_N.B"))[0] for text in (first, relabelled)]
+    with pytest.raises(ValueError, match="mix two reviewed declarations"):
+        fed_releases.parse_capture("h10", document(frb.H10, relabelled.replace(broad[1], broad[0], 1)).payload, clock)
     # The declarations moved and the values did not: every other byte is the same.
-    assert re.sub(opening, "", retired) == re.sub(opening, "", current)
-    # The current package passes the original-publisher contracts too.
-    capture = fed_releases.parse_capture("h10", document(frb.H10).payload, clock)
-    assert capture["series"]["DXY_BROAD"]["points"][-1] == ["2026-10-23", 121.3202]
-    # Row evidence carries the declarations, so it (and each revision ID) follows them.
-    evidence = json.loads(next(p for p in parse(frb.H10) if p.instrument_id == "US.FED.H10_INR_PER_USD").row_evidence)
-    assert evidence["declared"] == {"CURRENCY": "NA", "FREQ": "9", "FX": "INR", "UNIT": "Number", "UNIT_MULT": "1"}
+    assert re.sub(opening, "", first) == re.sub(opening, "", relabelled)
+    assert [p.adapter_id for p in frb.PACKAGES if any(s.alternate_attributes for s in p.series)] == ["fed_h10"]
 
 
 @pytest.mark.parametrize("package", frb.PACKAGES, ids=lambda item: item.adapter_id)
@@ -335,6 +343,12 @@ def test_release_package_pins_agree_with_the_original_publisher_contracts(packag
         assert bool(matching) is (package.rights_hold is None), spec.series_name
         for dimensions in matching:
             assert {key: dimensions.get(key) for key in spec.attributes} == dict(spec.attributes)
+        for item in contracts:
+            if item["dimensions"]["SERIES_NAME"] == spec.series_name:
+                alternate = item.get("alternate_dimensions")
+                assert (alternate is None) is (spec.alternate_attributes is None), spec.series_name
+                if alternate is not None:
+                    assert {key: alternate.get(key) for key in spec.alternate_attributes} == dict(spec.alternate_attributes)
 
 
 def test_prates_serves_ioer_beside_iorb_under_its_own_identity():

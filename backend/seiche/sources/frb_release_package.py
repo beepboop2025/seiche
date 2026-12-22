@@ -105,6 +105,16 @@ class SeriesSpec:
     # The FRED copy of the same number, named for parity review only. It is
     # never requested, read or served here.
     fred_id: str | None = None
+    # A second reviewed set of declarations the publisher also uses, or None.
+    # One package uses one set for every series (see ``parse_package``).
+    alternate_attributes: Mapping[str, str] | None = None
+
+    @property
+    def declarations(self) -> tuple[Mapping[str, str], ...]:
+        """Every reviewed set of declarations, the pinned one first."""
+
+        return (self.attributes,) if self.alternate_attributes is None else (
+            self.attributes, self.alternate_attributes)
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,9 +197,9 @@ def _h15(series: str, instrument: str, kind: str, maturity: str, unit: str, desc
 
 def _h10(series: str, instrument: str, currency: str, fx: str, unit: str, description: str,
          fred_id: str) -> SeriesSpec:
-    return SeriesSpec(series, instrument, {
-        "CURRENCY": currency, "FREQ": "9", "FX": fx, "UNIT": unit, "UNIT_MULT": "1",
-    }, description, fred_id)
+    fixed = {"FREQ": "9", "FX": fx, "UNIT_MULT": "1"}
+    return SeriesSpec(series, instrument, {**fixed, "CURRENCY": "NA", "UNIT": "Number"}, description, fred_id,
+                      alternate_attributes={**fixed, "CURRENCY": currency, "UNIT": unit})
 
 
 PRATES = ReleasePackage(
@@ -400,22 +410,21 @@ H10 = ReleasePackage(
     dataset_id="H10",
     date_rule=DateRule.WEEKDAY,
     series=(
-        # Since the package of 2026-12-08 every H.10 series declares CURRENCY
-        # "NA" and UNIT "Number". Until then each rate declared its ISO
-        # currency and UNIT "Currency"; FREQ, FX, UNIT_MULT and the values did
-        # not change. The declarations are pinned as published, so the earlier
-        # ones, or any further change, fault the run.
-        *(_h10(f"RXI$US_N.B.{suffix}", f"US.FED.H10_USD_PER_{currency}", "NA", currency,
-               "Number", description, fred_id)
+        # H.10 has two reviewed declarations. Until 2026-12-08, and again since
+        # 2026-12-21, each rate declares its ISO currency and UNIT "Currency",
+        # and the indexes CURRENCY "NA" and UNIT "Index:_1997_Jan_100". The
+        # packages between declare CURRENCY "NA" and UNIT "Number" for every
+        # series. FREQ, FX, UNIT_MULT and the values never moved. A package may
+        # use either set, whole; a mix of the two or any other set faults the run.
+        *(_h10(f"RXI$US_N.B.{suffix}", f"US.FED.H10_USD_PER_{currency}", currency, currency,
+               "Currency", description, fred_id)
           for suffix, currency, fred_id, description in _H10_USD_PER_FOREIGN),
-        *(_h10(f"RXI_N.B.{suffix}", f"US.FED.H10_{currency}_PER_USD", "NA", fx,
-               "Number", description, fred_id)
+        *(_h10(f"RXI_N.B.{suffix}", f"US.FED.H10_{currency}_PER_USD", currency, fx,
+               "Currency", description, fred_id)
           for suffix, currency, fx, fred_id, description in _H10_FOREIGN_PER_USD),
-        # The release labels these indexes "JAN06=100". Their UNIT attribute
-        # read "Index:_1997_Jan_100" until the 2026-12-08 package and "Number"
-        # since; neither states the base, and no value is rescaled. The
-        # attribute is pinned as published so any further change faults the run.
-        *(_h10(series, instrument, "NA", fx, "Number", description, fred_id)
+        # The release labels these indexes "JAN06=100". Neither UNIT label
+        # states that base, and no value is rescaled.
+        *(_h10(series, instrument, "NA", fx, "Index:_1997_Jan_100", description, fred_id)
           for series, fx, instrument, fred_id, description in _H10_INDEXES),
     ),
     attribution=f"Source: {BOARD}, H.10 Foreign Exchange Rates",
@@ -650,6 +659,7 @@ def parse_package(
         raise ValueError(f"{package.label} has no series for {sorted(unknown)}")
     specs = package.series_by_name
     readers: dict[str, _SeriesReader] = {}
+    used: set[int] = set()  # which reviewed declarations the package's series carry
 
     def on_series(dataset: str | None, attributes: dict[str, str]) -> RowHandler | None:
         name = attributes.get("SERIES_NAME")
@@ -658,8 +668,14 @@ def parse_package(
         if name in readers:
             raise ValueError(f"{package.label} series {name} duplicated")
         spec = specs[name]
-        if any(attributes.get(key) != value for key, value in spec.attributes.items()):
+        matched = next((index for index, pinned in enumerate(spec.declarations)
+                        if all(attributes.get(key) == value for key, value in pinned.items())), None)
+        if matched is None:
             raise ValueError(f"{package.label} series {name} units, identity or frequency changed")
+        if spec.alternate_attributes is not None:
+            used.add(matched)
+            if len(used) > 1:
+                raise ValueError(f"{package.label} series {name} mixes two reviewed declarations in one package")
         readers[name] = _SeriesReader(
             package, spec, attributes, emit=spec.instrument_id in wanted, start=start, end=end,
         )
