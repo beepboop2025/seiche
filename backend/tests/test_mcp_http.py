@@ -6,6 +6,7 @@ Exercises the /mcp endpoint through FastAPI's TestClient with a canned snapshot
 
 import json
 import logging
+import re
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -268,6 +269,18 @@ def test_undertow_curated_discovery_tracks_the_public_tool_count():
     )[0]
     assert '"authentication":"none for ten public tools"' in block
     assert "none for nine public tools" not in block
+
+
+def test_agent_handoff_promises_no_cadence():
+    """The other half of test_article_archive_promises_no_cadence in
+    test_ai_discovery.py: the agent delivery handoff promises neither a daily
+    article nor an 11:30 UTC letter (owner decision for 0.16.15)."""
+    cadence = re.compile(
+        r"every day|daily (?:funding )?(?:analysis|articles?)|11:30 UTC|pre-US-open letter",
+        re.IGNORECASE,
+    )
+    found = cadence.search(json.dumps(mcp_server.telegram_delivery()))
+    assert found is None, found.group(0)
 
 
 def test_public_api_discovery_is_curated(client):
