@@ -33,7 +33,10 @@ python_fixed = "3.14.10_git20261111-r0"
 common_updates = {"libexpat1": ("2.8.5-r0", "2.10.0-r0"),
                      "py3-pip-wheel": ("26.2.1-r2", "26.2.2-r2"),
                      "openssl-4.0-libcrypto": ("4.0.3-r2", "4.0.4-r0"),
-                     "openssl-4.0-libssl": ("4.0.3-r2", "4.0.4-r0")}
+                     "openssl-4.0-libssl": ("4.0.3-r2", "4.0.4-r0"),
+                     "glibc-2.44": ("2.44-r7", "2.44-r34"),
+                     "glibc-2.44-locale-posix": ("2.44-r7", "2.44-r34"),
+                     "ld-linux-2.44": ("2.44-r7", "2.44-r34")}
 def packages(root):
     records = (root / "usr/lib/apk/db/installed").read_text().split("\n\n")
     fields = [dict(line.split(":", 1) for line in record.splitlines() if ":" in line) for record in records]
@@ -62,6 +65,8 @@ for root in (pathlib.Path("/"), pathlib.Path("/runtime-root")):
                         "libbrotlienc1=1.2.0-r7",
                         "libexpat1=2.10.0-r0", "py3-pip-wheel=26.2.2-r2",
                         "openssl-4.0-libcrypto=4.0.4-r0", "openssl-4.0-libssl=4.0.4-r0",
+                        "glibc-2.44=2.44-r34", "glibc-2.44-locale-posix=2.44-r34",
+                        "ld-linux-2.44=2.44-r34",
                         *[f"{name}={python_fixed}" for name in [*python_packages, "python-3.14-runtime"]]], check=True)
     finally:
         if shell is not None:

@@ -381,6 +381,9 @@ class ContainerContracts(unittest.TestCase):
             ("py3-pip-wheel", "26.2.1-r2", "26.2.2-r2"),
             ("openssl-4.0-libcrypto", "4.0.3-r2", "4.0.4-r0"),
             ("openssl-4.0-libssl", "4.0.3-r2", "4.0.4-r0"),
+            ("glibc-2.44", "2.44-r7", "2.44-r34"),
+            ("glibc-2.44-locale-posix", "2.44-r7", "2.44-r34"),
+            ("ld-linux-2.44", "2.44-r7", "2.44-r34"),
         ):
             self.assertIn(f'"{package}={fixed}"', self.dockerfile)
             self.assertIn(f'"{package}": ("{old}", "{fixed}")', self.dockerfile)
