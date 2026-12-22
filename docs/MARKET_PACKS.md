@@ -413,12 +413,13 @@ website panel or MCP tool is re-pointed to them in this stage. Every value
 carries its Board citation and
 `https://www.federalreserve.gov/disclaimer.htm`; the H.15 citation keeps
 "Treasury constant maturities: U.S. Treasury", the source its footnote names.
-The H.10 indexes are labelled "JAN06=100" on the release. Since the package of
-2026-12-08 every H.10 series declares `CURRENCY` `NA` and `UNIT` `Number`;
-until then each rate declared its ISO currency and `UNIT` `Currency`, and the
-indexes `UNIT` `Index:_1997_Jan_100`. The declarations are pinned as
-published, so the earlier ones fail closed. Row evidence carries them, so a
-routine run restates the stored rows inside its 45-day window as new
+The H.10 indexes are labelled "JAN06=100" on the release. The Board declares
+H.10 in one of two reviewed ways: each rate its ISO currency and `UNIT`
+`Currency`, and the indexes `UNIT` `Index:_1997_Jan_100` (until 2026-12-08 and
+again since 2026-12-21), or every series `CURRENCY` `NA` and `UNIT` `Number`
+(the packages between). Both are pinned, one package must use one of them
+throughout, and anything else fails closed. Row evidence carries the
+declarations, so after a change a routine run restates the stored rows inside its 45-day window as new
 vintages, with the same values; older rows keep their earlier evidence until a
 backfill re-reads `fed_h10`.
 

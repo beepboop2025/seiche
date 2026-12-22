@@ -1,5 +1,13 @@
 {
   "AUD": {
+    "alternate_dimensions": {
+      "CURRENCY": "AUD",
+      "FREQ": "9",
+      "FX": "AUD",
+      "SERIES_NAME": "RXI$US_N.B.AL",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -13,6 +21,14 @@
     "release": "h10"
   },
   "BRL": {
+    "alternate_dimensions": {
+      "CURRENCY": "BRL",
+      "FREQ": "9",
+      "FX": "BRL",
+      "SERIES_NAME": "RXI_N.B.BZ",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -26,6 +42,14 @@
     "release": "h10"
   },
   "CAD": {
+    "alternate_dimensions": {
+      "CURRENCY": "CAD",
+      "FREQ": "9",
+      "FX": "CAD",
+      "SERIES_NAME": "RXI_N.B.CA",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -39,6 +63,14 @@
     "release": "h10"
   },
   "CHF": {
+    "alternate_dimensions": {
+      "CURRENCY": "CHF",
+      "FREQ": "9",
+      "FX": "CHF",
+      "SERIES_NAME": "RXI_N.B.SZ",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -52,6 +84,14 @@
     "release": "h10"
   },
   "CNY": {
+    "alternate_dimensions": {
+      "CURRENCY": "CNY",
+      "FREQ": "9",
+      "FX": "CNY",
+      "SERIES_NAME": "RXI_N.B.CH",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -183,6 +223,14 @@
     "release": "h41"
   },
   "DKK": {
+    "alternate_dimensions": {
+      "CURRENCY": "DKK",
+      "FREQ": "9",
+      "FX": "DKK",
+      "SERIES_NAME": "RXI_N.B.DN",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -196,6 +244,14 @@
     "release": "h10"
   },
   "DXY_AFE": {
+    "alternate_dimensions": {
+      "CURRENCY": "NA",
+      "FREQ": "9",
+      "FX": "AFE",
+      "SERIES_NAME": "JRXWTFN_N.B",
+      "UNIT": "Index:_1997_Jan_100",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -209,6 +265,14 @@
     "release": "h10"
   },
   "DXY_BROAD": {
+    "alternate_dimensions": {
+      "CURRENCY": "NA",
+      "FREQ": "9",
+      "FX": "BRD",
+      "SERIES_NAME": "JRXWTFB_N.B",
+      "UNIT": "Index:_1997_Jan_100",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -222,6 +286,14 @@
     "release": "h10"
   },
   "DXY_EME": {
+    "alternate_dimensions": {
+      "CURRENCY": "NA",
+      "FREQ": "9",
+      "FX": "EME",
+      "SERIES_NAME": "JRXWTFO_N.B",
+      "UNIT": "Index:_1997_Jan_100",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -235,6 +307,14 @@
     "release": "h10"
   },
   "EURUSD": {
+    "alternate_dimensions": {
+      "CURRENCY": "EUR",
+      "FREQ": "9",
+      "FX": "EUR",
+      "SERIES_NAME": "RXI$US_N.B.EU",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -248,6 +328,14 @@
     "release": "h10"
   },
   "EURUSD_LONG": {
+    "alternate_dimensions": {
+      "CURRENCY": "EUR",
+      "FREQ": "9",
+      "FX": "EUR",
+      "SERIES_NAME": "RXI$US_N.B.EU",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -312,6 +400,14 @@
     "release": "h41"
   },
   "GBP": {
+    "alternate_dimensions": {
+      "CURRENCY": "GBP",
+      "FREQ": "9",
+      "FX": "GBP",
+      "SERIES_NAME": "RXI$US_N.B.UK",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -325,6 +421,14 @@
     "release": "h10"
   },
   "HKD": {
+    "alternate_dimensions": {
+      "CURRENCY": "HKD",
+      "FREQ": "9",
+      "FX": "HKD",
+      "SERIES_NAME": "RXI_N.B.HK",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -352,6 +456,14 @@
     "release": "g17"
   },
   "INR": {
+    "alternate_dimensions": {
+      "CURRENCY": "INR",
+      "FREQ": "9",
+      "FX": "INR",
+      "SERIES_NAME": "RXI_N.B.IN",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -391,6 +503,14 @@
     "release": "prates"
   },
   "JPY": {
+    "alternate_dimensions": {
+      "CURRENCY": "JPY",
+      "FREQ": "9",
+      "FX": "JPY",
+      "SERIES_NAME": "RXI_N.B.JA",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -404,6 +524,14 @@
     "release": "h10"
   },
   "JPY_LONG": {
+    "alternate_dimensions": {
+      "CURRENCY": "JPY",
+      "FREQ": "9",
+      "FX": "JPY",
+      "SERIES_NAME": "RXI_N.B.JA",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -417,6 +545,14 @@
     "release": "h10"
   },
   "KRW": {
+    "alternate_dimensions": {
+      "CURRENCY": "KRW",
+      "FREQ": "9",
+      "FX": "KRW",
+      "SERIES_NAME": "RXI_N.B.KO",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -430,6 +566,14 @@
     "release": "h10"
   },
   "LKR": {
+    "alternate_dimensions": {
+      "CURRENCY": "LKR",
+      "FREQ": "9",
+      "FX": "LKR",
+      "SERIES_NAME": "RXI_N.B.SL",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -443,6 +587,14 @@
     "release": "h10"
   },
   "MXN": {
+    "alternate_dimensions": {
+      "CURRENCY": "MXN",
+      "FREQ": "9",
+      "FX": "MXN",
+      "SERIES_NAME": "RXI_N.B.MX",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -456,6 +608,14 @@
     "release": "h10"
   },
   "MYR": {
+    "alternate_dimensions": {
+      "CURRENCY": "MYR",
+      "FREQ": "9",
+      "FX": "MYR",
+      "SERIES_NAME": "RXI_N.B.MA",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -469,6 +629,14 @@
     "release": "h10"
   },
   "NOK": {
+    "alternate_dimensions": {
+      "CURRENCY": "NOK",
+      "FREQ": "9",
+      "FX": "NOK",
+      "SERIES_NAME": "RXI_N.B.NO",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -482,6 +650,14 @@
     "release": "h10"
   },
   "NZD": {
+    "alternate_dimensions": {
+      "CURRENCY": "NZD",
+      "FREQ": "9",
+      "FX": "NZD",
+      "SERIES_NAME": "RXI$US_N.B.NZ",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -495,6 +671,14 @@
     "release": "h10"
   },
   "SEK": {
+    "alternate_dimensions": {
+      "CURRENCY": "SEK",
+      "FREQ": "9",
+      "FX": "SEK",
+      "SERIES_NAME": "RXI_N.B.SD",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -508,6 +692,14 @@
     "release": "h10"
   },
   "SGD": {
+    "alternate_dimensions": {
+      "CURRENCY": "SGD",
+      "FREQ": "9",
+      "FX": "SGD",
+      "SERIES_NAME": "RXI_N.B.SI",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -583,6 +775,14 @@
     "release": "h41"
   },
   "THB": {
+    "alternate_dimensions": {
+      "CURRENCY": "THB",
+      "FREQ": "9",
+      "FX": "THB",
+      "SERIES_NAME": "RXI_N.B.TH",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -596,6 +796,14 @@
     "release": "h10"
   },
   "TWD": {
+    "alternate_dimensions": {
+      "CURRENCY": "TWD",
+      "FREQ": "9",
+      "FX": "TWD",
+      "SERIES_NAME": "RXI_N.B.TA",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",
@@ -677,6 +885,14 @@
     "release": "h41"
   },
   "ZAR": {
+    "alternate_dimensions": {
+      "CURRENCY": "ZAR",
+      "FREQ": "9",
+      "FX": "ZAL",
+      "SERIES_NAME": "RXI_N.B.SF",
+      "UNIT": "Currency",
+      "UNIT_MULT": "1"
+    },
     "date_normalization": "publisher_date",
     "dimensions": {
       "CURRENCY": "NA",

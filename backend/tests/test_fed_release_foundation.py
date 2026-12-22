@@ -94,6 +94,27 @@ def test_changed_quote_currency_or_units_fail_closed():
             capture("h10", mutate)
 
 
+def test_a_stored_capture_serves_the_declaration_it_was_read_under(isolated):
+    contracts = {c["dimensions"]["SERIES_NAME"]: c for c in fed.CONTRACTS.values() if c["release"] == "h10"}
+
+    def as_since_2026_12_21(root):
+        for node in root:
+            node.attrib.clear()
+            node.attrib.update(contracts_by_order.pop(0)["alternate_dimensions"])
+    contracts_by_order = list(contracts.values())
+    snap = capture("h10", as_since_2026_12_21)
+    store.save_blob(fed._key("h10"), snap)
+    served = fed.load_many(list(fed.CONTRACTS))
+    assert len(served) == 27
+    evidence = served["DXY_BROAD"].provenance()
+    assert evidence["publisher_dimensions"]["UNIT"] == "Index:_1997_Jan_100"
+    assert "No rescaling applied" in evidence["unit_note"]
+    # A stored declaration nobody reviewed is withheld, like any other changed contract.
+    snap["series"]["DXY_BROAD"]["publisher_dimensions"]["UNIT"] = "Index:_2006_Jan_100"
+    store.save_blob(fed._key("h10"), snap)
+    assert "DXY_BROAD" not in fed.load_many(list(fed.CONTRACTS))
+
+
 @pytest.mark.parametrize("value", ["nan", "inf", "-999999"])
 def test_invalid_numeric_observations_refused(value):
     with pytest.raises(ValueError, match="invalid available"):
