@@ -97,6 +97,16 @@ jobs:
           backend/tests/test_collectors_v2.py
           backend/tests/test_universal_kernel.py
           backend/tests/test_market_materialize.py
+          backend/tests/test_benchmark_recency.py
+          backend/tests/test_boe_policy_series.py
+          backend/tests/test_gift_city.py
+          backend/tests/test_india_curve_tenors.py
+          backend/tests/test_india_freshness.py
+          backend/tests/test_native_and_event_cadence.py
+          backend/tests/test_official_rolling_windows.py
+          backend/tests/test_rates_desk.py
+          backend/tests/test_rbi_auction_results.py
+          backend/tests/test_series_atlas_freshness_parity.py
           backend/tests/test_official_adapters.py
           backend/tests/test_fed_prates.py
           backend/tests/test_public_source_rights.py
