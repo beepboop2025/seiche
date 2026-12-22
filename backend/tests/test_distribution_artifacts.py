@@ -381,10 +381,15 @@ class ContainerContracts(unittest.TestCase):
             ("py3-pip-wheel", "26.2.1-r2", "26.2.2-r2"),
             ("openssl-4.0-libcrypto", "4.0.3-r2", "4.0.4-r0"),
             ("openssl-4.0-libssl", "4.0.3-r2", "4.0.4-r0"),
+            ("glibc-2.44", "2.44-r7", "2.44-r34"),
+            ("glibc-2.44-locale-posix", "2.44-r7", "2.44-r34"),
+            ("ld-linux-2.44", "2.44-r7", "2.44-r34"),
         ):
             self.assertIn(f'"{package}={fixed}"', self.dockerfile)
             self.assertIn(f'"{package}": ("{old}", "{fixed}")', self.dockerfile)
 
+        self.assertIn('glibc_builder_packages = ["libcrypt1-2.44", "glibc-2.44-dev"]', self.dockerfile)
+        self.assertIn('*[f"{name}=2.44-r34" for name in glibc_builder_packages]', self.dockerfile)
         self.assertIn('python_old = "3.14.8_git20261001-r0"', self.dockerfile)
         self.assertIn('python_fixed = "3.14.10_git20261111-r0"', self.dockerfile)
         self.assertIn('"python-3.14-runtime": python_fixed', self.dockerfile)
