@@ -110,6 +110,85 @@ constant-default migrations rely on its metadata-only behavior. The dedicated
 `market-platform-ci` workflow executes the complete repository contract against
 PostgreSQL 17.
 
+### Example: a hosted PostgreSQL database on Neon
+
+This is one worked example, not a recommendation, and Seiche requires no
+provider. Its own production does not run on Neon. The check and the connection
+settings were tested on 2026-12-22 against a local PostgreSQL 16.16 with TLS on,
+directly and through PgBouncer 1.22.0 in transaction mode. They have **not** yet
+been run against a live Neon project; what follows about Neon comes from its
+documentation as of 2026-12-22.
+
+1. Create a project for Seiche alone, near the machine that will run it, because
+   Seiche opens a new connection for each repository call. Pick PostgreSQL 16,
+   the version tested here, or 17, the version `market-platform-ci` uses. Neon
+   [supports both](https://neon.com/docs/reference/compatibility).
+2. Choose **Connect**, turn **Connection pooling** off and copy the
+   [connection string](https://neon.com/docs/connect/connect-from-any-app). The
+   direct endpoint is the host name without `-pooler`.
+3. The string ends in `sslmode=require&channel_binding=require`, which encrypts
+   the connection. Neon
+   [recommends `verify-full`](https://neon.com/docs/connect/connect-securely),
+   which also checks the server's certificate and name. On Debian or Ubuntu,
+   replace `sslmode=require` with
+   `sslmode=verify-full&sslrootcert=/etc/ssl/certs/ca-certificates.crt`. Do not
+   use `sslrootcert=system`: the `psycopg[binary]` driver tested here (3.3.10 on
+   Linux) does not find the system certificates that way.
+4. Keep the string in a secret store and load it from there. Never commit it or
+   type it into a command. From the repository root:
+
+```bash
+.venv/bin/pip install -e './backend[collectors,postgres]'
+# use your own secret store's read command here
+export SEICHE_DATABASE_URL="$(your-secret-store-read-command)"
+.venv/bin/python backend/scripts/check_hosted_postgres.py
+```
+
+The check writes one dated example row through Seiche's repository, starts a
+second Python process that opens the database again, and compares every field
+that process reads. A pass looks like this:
+
+```text
+PASS: a new process read back the same row
+  server            PostgreSQL 16.16, TLS on
+  row               written now
+  value             100.25
+  observation date  2026-01-02T00:00:00+00:00
+  published         2026-01-05T08:00:00+00:00
+  collected         2026-01-05T09:30:17+00:00
+  source            seiche-hosted-postgres-example
+```
+
+It exits 0 on a pass, 1 on a failure and 2 when it refuses to start. It refuses
+a database on another machine unless the string requires TLS, and a database that
+already holds Seiche data, so run it before the first collection. It never
+prints the connection string.
+
+Then start the service with `.venv/bin/seiche serve` and the collector with
+`.venv/bin/seiche market-worker`, with the same variable set. The v1 cache and
+the raw and Parquet files stay on that machine's disk, not in PostgreSQL.
+
+- **Pooled endpoint.** The `-pooler` host should work too: the repository
+  contract tests passed through PgBouncer with `max_prepared_statements=1000`,
+  the [value Neon publishes](https://neon.com/docs/connect/connection-pooling).
+  With that setting at 0 some of them fail, and so does the check, with
+  `DuplicatePreparedStatement`. The example uses the direct endpoint because
+  Neon advises it for schema changes and Seiche creates its tables through this
+  same string.
+- **After a pause.** Neon
+  [suspends a compute](https://neon.com/docs/introduction/compute-lifecycle)
+  after five minutes without queries and says waking it generally takes a few
+  hundred milliseconds. Seiche allows two seconds to connect when it first
+  checks its tables; if that times out, start it again. The market worker writes
+  a heartbeat every 30 seconds by default, so expect the compute to stay awake.
+- **Removing the example.** No market pack uses the market id `EXAMPLE-XTS`, so
+  the row reaches no board. Delete it in any SQL client with
+  `DELETE FROM canonical_observations WHERE market_id = 'EXAMPLE-XTS';`, or
+  delete the project. Neon keeps a deleted project
+  [recoverable for seven days](https://neon.com/docs/manage/projects).
+
+### Production commands
+
 The production commands are also available directly:
 
 ```text
