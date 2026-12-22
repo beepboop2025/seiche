@@ -286,17 +286,19 @@ def test_no_shipped_page_offers_a_daily_letter():
         assert not claim.search(rendered)
 
 
-def test_article_archive_and_agent_handoff_promise_no_cadence():
+def test_article_archive_promises_no_cadence():
     """Articles ended on 24 September 2026 and no daily letter runs (owner
-    decision for 0.16.15), so the rendered article archive, its feeds,
-    llms.txt and the agent delivery handoff promise neither a daily article
-    nor an 11:30 UTC letter.
+    decision for 0.16.15), so the rendered article archive, its feeds and
+    llms.txt promise neither a daily article nor an 11:30 UTC letter. The
+    agent delivery handoff has the same guard in test_mcp_http.py: importing
+    mcp_server needs the backend's packages, and distribution-contracts runs
+    this file with only the test runner installed.
 
     Owner decision of 27 Nov 2026: one stated weekly cadence is allowed, the
     Seiche weekly note's "A new note is published each Monday after 12:00
     UTC." Its pages state that sentence and no other cadence, and nothing may
     promise a daily letter."""
-    from seiche import mcp_server, weekly_note
+    from seiche import weekly_note
 
     cadence = re.compile(
         r"every day|daily (?:funding )?(?:analysis|articles?)|11:30 UTC|pre-US-open letter",
@@ -307,7 +309,6 @@ def test_article_archive_and_agent_handoff_promise_no_cadence():
         dispatch_pages.render_article_feed([], {}),
         dispatch_pages.render_article_json_feed([], {}, {}),
         dispatch_pages.render_llms_txt([], []),
-        json.dumps(mcp_server.telegram_delivery()),
     ):
         found = cadence.search(rendered)
         assert found is None, found.group(0)
