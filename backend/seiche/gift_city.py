@@ -46,7 +46,7 @@ SOURCES = [
 # whether they may be shown; today the rights filter below drops them.
 FUNDING_MNEMONICS = frozenset({
     "SOFR_MEDIAN", "IORB_DIRECT", "SOFR", "IORB",
-    "CALL_WAR", "RBI_POLICY_REPO", "RBI_SDF",
+    "CALL_WAR", "RBI_POLICY_REPO_WEEKLY", "RBI_SDF",
 })
 
 

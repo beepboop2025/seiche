@@ -92,6 +92,12 @@ def test_mcp_and_http_share_scenario_without_persistence(monkeypatch):
     assert "/api/v2/gift-city/gold-carry" in api._public_openapi_document()["paths"]
 
 
+def test_every_corridor_mnemonic_names_a_declared_instrument():
+    registry = desk.default_registry()
+    declared = {i.mnemonic for key in ("US-USD", "IN-INR") for i in registry.get(key).instruments}
+    assert desk.FUNDING_MNEMONICS <= declared
+
+
 def test_funding_row_rights_are_checked_before_projection(monkeypatch):
     from types import SimpleNamespace
     from seiche.domain.observation import RedistributionStatus

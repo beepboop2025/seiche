@@ -29,10 +29,8 @@ at `https://dbie-common-scrapes.s3.ap-south-1.amazonaws.com/scrapes`, verifies
 the exact report path, byte length and SHA-256, and checks the 1–30Y column
 labels. The unlabelled SDMX export is unsuitable for this series and is not
 used. The pack's reviewed calendar begins in 2001; older rows are not imported.
-RBI updates report 217 with a lag: the archive version of 31 October 2026
-still ends at Aug-2026 in both report variants, with Sep-2026 shown as
-" -". The monthly curve therefore stops at 31 August 2026 until RBI
-publishes September; the connector is not at fault.
+RBI updates report 217 one to two months late and shows a month it has not
+published as " -", so the monthly curve ends at RBI's latest published month.
 
 ## Meaning and clocks
 
