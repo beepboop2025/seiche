@@ -1,15 +1,19 @@
 # Owner source-use decisions: 2026-11-08
 
-On 8 November 2026, at about 22:40Z, the owner (Mrinal) answered the four
-open source-use questions in the FRED withheld-data audit with these words:
+On 8 November 2026, at about 22:40Z, the owner (Mrinal) approved the four
+decisions below on the open source-use questions in the FRED withheld-data
+audit, as they were put to her.
 
-> "go with them all just make sure everything starts working"
+Reuse basis: pending a written licence or terms review. The approval sets
+Seiche's availability policy; it is not a licence and does not claim one. Each
+decision carries this statement as `reuse_basis`, with `reuse_basis_status`
+`pending_written_review`, until a written licence or terms review is on file.
 
-"Them all" are the four decisions below, as they were put to her. Each is
-recorded in the machine-readable registry `backend/seiche/source_decisions.json`,
-which the adapters and the public rights projection read. A series that needs
-one of these decisions is public only while its entry is present there with
-`redistribution_status` `allowed`; removing the entry closes it again. This is
+Each decision is recorded in the machine-readable registry
+`backend/seiche/source_decisions.json`, which the adapters and the public
+rights projection read. A series that needs one of these decisions is public
+only while its entry is present there with `redistribution_status` `allowed`;
+removing the entry closes it again. This is
 an availability policy set by the owner, not a claim that any publisher has
 granted Seiche a licence beyond its published terms.
 

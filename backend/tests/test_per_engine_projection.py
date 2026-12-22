@@ -27,7 +27,7 @@ from seiche.engines import money_market
 from seiche.sources import fed_releases as fed, fred, official_statistics as stats, original_publishers
 from test_money_market import _card, _world
 
-OWNER_WORDS = "go with them all just make sure everything starts working"
+INFORMAL_LINE = "go with them all just make sure everything starts working"
 DECISIONS = {
     source_decisions.FED_CP: ("fed_cp", {"CP_NONFIN_3M", "CP_FIN_3M"}),
     source_decisions.BLS_API: ("bls_original", {"CORE_CPI", "ENERGY_CPI"}),
@@ -108,14 +108,16 @@ def statuses(projected, section="engines"):
 # ---------------------------------------------------------------------------
 
 
-def test_four_decisions_are_dated_quote_the_owner_and_name_their_sources():
+def test_four_decisions_are_dated_state_a_pending_reuse_basis_and_name_their_sources():
     registry = source_decisions.registry()
     assert registry["schema"] == "seiche.source-use-decisions.v1"
     recorded = {row["id"]: row for row in registry["decisions"]}
     assert set(recorded) == set(DECISIONS)
     for decision_id, (source, series) in DECISIONS.items():
         row = recorded[decision_id]
-        assert row["owner_words"] == OWNER_WORDS
+        assert row["reuse_basis"] == source_decisions.REUSE_BASIS_PENDING
+        assert row["reuse_basis_status"] == "pending_written_review"
+        assert "owner_words" not in row and INFORMAL_LINE not in json.dumps(row)
         assert row["decided_on"] == "2026-11-08" and row["recorded_at"].startswith("2026-11-08T22:40")
         assert row["redistribution_status"] == "allowed" and source_decisions.allows(decision_id)
         assert source in row["sources"] and set(row["series"]) == series
@@ -123,7 +125,8 @@ def test_four_decisions_are_dated_quote_the_owner_and_name_their_sources():
         assert public_rights.SOURCES[source]["decision"] == decision_id
         assert series <= set(original_publishers.CONTRACTS)
     doc = (ROOT / "docs" / "rights" / "owner-source-decisions-20261108.md").read_text()
-    assert f'"{OWNER_WORDS}"' in doc
+    assert INFORMAL_LINE not in doc
+    assert "Reuse basis: pending a written licence or terms review." in doc
     assert all(decision_id in doc for decision_id in DECISIONS)
     assert chr(0x2013) not in doc and chr(0x2014) not in doc  # no en or em dashes
 
@@ -394,7 +397,9 @@ def test_rights_status_lists_the_projectable_scope_and_decisions():
     assert set(status["publicly_projectable_engines"]) == PUBLIC_ENGINES
     assert set(status["publicly_projectable_deep"]) == PUBLIC_DEEP
     assert {row["id"] for row in status["decisions"]} == set(DECISIONS)
-    assert all(row["owner_words"] == OWNER_WORDS for row in status["decisions"])
+    assert all(row["reuse_basis"] == source_decisions.REUSE_BASIS_PENDING for row in status["decisions"])
+    assert all(row["reuse_basis_status"] == "pending_written_review" for row in status["decisions"])
+    assert "owner_words" not in json.dumps(status) and INFORMAL_LINE not in json.dumps(status)
     assert "fred" in status["withheld_sources"]
 
 
@@ -623,7 +628,8 @@ def test_boj_capture_carries_its_credit_condition_and_decision(isolated):
     assert p["attribution"].startswith("Source: Bank of Japan") and "2026-11-05" in p["attribution"]
     assert any("free, no-paywall" in notice for notice in p["required_notices"])
     assert p["source_use_decision"]["id"] == source_decisions.BOJ_TOTAL_ASSETS
-    assert p["source_use_decision"]["owner_words"] == OWNER_WORDS
+    assert p["source_use_decision"]["reuse_basis"] == source_decisions.REUSE_BASIS_PENDING
+    assert "owner_words" not in p["source_use_decision"]
     assert p["terms_url"] == "https://www.stat-search.boj.or.jp/info/notice_en.html"
 
 
