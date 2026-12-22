@@ -37,6 +37,16 @@ def test_palimpsest_handoff_uses_the_live_catalog_before_native_mcp_activation()
     assert step["mcp"] is None and step["tool"] is None
 
 
+def test_telegram_handoffs_name_only_live_desk_bots():
+    live = {"https://t.me/palimpsest_watch_bot", "https://t.me/seiche_desk_bot",
+            "https://t.me/liquilens_bot", "https://t.me/undertow_LiquiLens_bot"}
+    for topic in network.TOPICS:
+        for step in network.research_steps(topic):
+            assert step["telegram"] is None or step["telegram"] in live, step
+    narcoscope = [step for step in network.research_steps("all") if step["product"] == "NarcoScope"]
+    assert narcoscope and narcoscope[0]["telegram"] is None
+
+
 @pytest.mark.parametrize("state", ["gated", "private-node", "disabled", "warming", "stale"])
 def test_restricted_and_missing_states_are_never_upgraded(state):
     raw = catalog(1); raw["datasets"][0]["artifacts"]["evidence_state"] = state

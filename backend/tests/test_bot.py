@@ -5,7 +5,9 @@ Pillow-dependent render tests skip themselves when PIL is absent (the box
 installs python3-pil; CI need not)."""
 
 import os
+import re
 import sys
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -306,8 +308,10 @@ def test_fmt_institutions_defensive_rows():
     assert "ESAF" in txt and "n/a" in txt
     assert "did not answer" in bot.fmt_institutions(None)
     # The private demo answers 401; the outage line sends readers to the public site.
-    assert "https://liquilens.in/" in bot.fmt_institutions(None)
-    assert "demo.liquilens.in" not in bot.fmt_institutions(None)
+    outage = bot.fmt_institutions(None)
+    links = [urlsplit(url.rstrip(".,;)")) for url in re.findall(r"https?://\S+", outage)]
+    assert [(link.scheme, link.hostname, link.path) for link in links] == [("https", "liquilens.in", "/")]
+    assert "demo.liquilens.in" not in outage
 
 
 def test_fmt_ask_variants():
