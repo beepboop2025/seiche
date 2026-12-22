@@ -384,6 +384,44 @@ async def test_expired_credential_is_observable_and_never_claims_fresh(tmp_path,
     assert report["upstream_auth"]["expires_at"] == NOW.isoformat().replace("+00:00", "Z")
 
 
+async def test_native_seiche_health_requests_every_row_only_when_advertised():
+    from types import SimpleNamespace
+
+    from seiche_agent_network.freshness import _seiche_health, _seiche_health_arguments
+
+    def tool(name, schema):
+        return SimpleNamespace(name=name, inputSchema=schema)
+
+    selector = {"type": "object", "properties": {"detail": {"type": "string", "enum": ["summary", "full"]}}}
+    assert _seiche_health_arguments([tool("source_rights_status", {}), tool("data_health", selector)]) == {"detail": "full"}
+    # A server that predates the selector already returns every row and rejects
+    # unknown arguments; a malformed schema never invents one.
+    assert _seiche_health_arguments([tool("data_health", {"type": "object", "properties": {}})]) == {}
+    assert _seiche_health_arguments([tool("data_health", None), tool("other", selector)]) == {}
+    assert _seiche_health_arguments([tool("data_health", {"properties": {"detail": {"enum": "full"}}})]) == {}
+
+    rows = [row(1, mnemonic=mnemonic) for mnemonic in ("SOFR", "EFFR", "IORB")]
+    board = {"authority": "production", "generated_at": stamp(), "faults": [], "provenance": rows}
+    calls = []
+
+    class NativeResult:
+        isError = False
+        def model_dump(self, **_):
+            return {"structuredContent": board, "isError": self.isError}
+
+    class Session:
+        async def call_tool(self, name, args):
+            calls.append((name, args))
+            return NativeResult()
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda request: httpx.Response(500))) as client:
+        summary = {"transport": "available", "tool": "data_health"}
+        await _seiche_health(Session(), client, summary, None, lambda: NOW.timestamp(), {"detail": "full"})
+        assert summary["critical_subset"]["freshness"] == "fresh"
+        await _seiche_health(Session(), client, {}, None, lambda: NOW.timestamp())
+    assert calls == [("data_health", {"detail": "full"}), ("data_health", {})]
+
+
 async def test_native_call_budget_preserves_current_source_and_failed_attempt():
     from seiche_agent_network.freshness import _seiche_health
 

@@ -557,7 +557,26 @@ def _previous_native_health(report_path):
     return None
 
 
-async def _seiche_health(session, client, summary, previous, clock):
+def _seiche_health_arguments(tools):
+    """Ask for every provenance row when Seiche advertises the full selection.
+
+    Its data_health summary lists only sources that are not fresh, and the
+    funding-core check needs the fresh rows too. A server that predates the
+    selection returns every row by default and rejects unknown arguments.
+    """
+    for tool in tools:
+        if getattr(tool, "name", None) != "data_health":
+            continue
+        schema = getattr(tool, "inputSchema", None)
+        properties = schema.get("properties") if isinstance(schema, dict) else None
+        detail = properties.get("detail") if isinstance(properties, dict) else None
+        choices = detail.get("enum") if isinstance(detail, dict) else None
+        if isinstance(choices, list) and "full" in choices:
+            return {"detail": "full"}
+    return {}
+
+
+async def _seiche_health(session, client, summary, previous, clock, arguments=None):
     now = clock()
     if isinstance(previous, dict) and previous.get("status") in ("ok", "error"):
         attempted = previous.get("attempted_at_unix")
@@ -577,7 +596,7 @@ async def _seiche_health(session, client, summary, previous, clock):
             return
     attempt = {"attempted_at_unix": now, "status": "error"}
     summary.update(last_native_health=attempt, health_source="native_mcp")
-    value = await session.call_tool("data_health", {})
+    value = await session.call_tool("data_health", dict(arguments or {}))
     summary.update(inspect_result("seiche", "data_health", value, now=now))
     if value.isError:
         summary["transport"] = "tool_error"
@@ -606,7 +625,8 @@ async def probe_product(product, *, timeout=30, admission_cache_path=None, previ
                         name = next((name for name in PREFERRED_TOOLS[product] if name in available), None)
                         if product == "seiche" and name == "data_health":
                             summary["tool"] = name
-                            await _seiche_health(session, client, summary, previous_native_health, clock)
+                            await _seiche_health(session, client, summary, previous_native_health, clock,
+                                                 _seiche_health_arguments(tools.tools))
                         elif name:
                             summary["tool"] = name
                             args = {"offset": 0, "limit": 12} if name == "research_catalog" else {}

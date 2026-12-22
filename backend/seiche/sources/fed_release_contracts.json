@@ -2,11 +2,11 @@
   "AUD": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "AUD",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "AUD",
       "SERIES_NAME": "RXI$US_N.B.AL",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -15,11 +15,11 @@
   "BRL": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "BRL",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "BRL",
       "SERIES_NAME": "RXI_N.B.BZ",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -28,11 +28,11 @@
   "CAD": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "CAD",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "CAD",
       "SERIES_NAME": "RXI_N.B.CA",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -41,11 +41,11 @@
   "CHF": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "CHF",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "CHF",
       "SERIES_NAME": "RXI_N.B.SZ",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -54,11 +54,11 @@
   "CNY": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "CNY",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "CNY",
       "SERIES_NAME": "RXI_N.B.CH",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -185,11 +185,11 @@
   "DKK": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "DKK",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "DKK",
       "SERIES_NAME": "RXI_N.B.DN",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -202,7 +202,7 @@
       "FREQ": "9",
       "FX": "AFE",
       "SERIES_NAME": "JRXWTFN_N.B",
-      "UNIT": "Index:_1997_Jan_100",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -215,7 +215,7 @@
       "FREQ": "9",
       "FX": "BRD",
       "SERIES_NAME": "JRXWTFB_N.B",
-      "UNIT": "Index:_1997_Jan_100",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -228,7 +228,7 @@
       "FREQ": "9",
       "FX": "EME",
       "SERIES_NAME": "JRXWTFO_N.B",
-      "UNIT": "Index:_1997_Jan_100",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -237,11 +237,11 @@
   "EURUSD": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "EUR",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "EUR",
       "SERIES_NAME": "RXI$US_N.B.EU",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -250,11 +250,11 @@
   "EURUSD_LONG": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "EUR",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "EUR",
       "SERIES_NAME": "RXI$US_N.B.EU",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -314,11 +314,11 @@
   "GBP": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "GBP",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "GBP",
       "SERIES_NAME": "RXI$US_N.B.UK",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -327,11 +327,11 @@
   "HKD": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "HKD",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "HKD",
       "SERIES_NAME": "RXI_N.B.HK",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -354,11 +354,11 @@
   "INR": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "INR",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "INR",
       "SERIES_NAME": "RXI_N.B.IN",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -393,11 +393,11 @@
   "JPY": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "JPY",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "JPY",
       "SERIES_NAME": "RXI_N.B.JA",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -406,11 +406,11 @@
   "JPY_LONG": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "JPY",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "JPY",
       "SERIES_NAME": "RXI_N.B.JA",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -419,11 +419,11 @@
   "KRW": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "KRW",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "KRW",
       "SERIES_NAME": "RXI_N.B.KO",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -432,11 +432,11 @@
   "LKR": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "LKR",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "LKR",
       "SERIES_NAME": "RXI_N.B.SL",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -445,11 +445,11 @@
   "MXN": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "MXN",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "MXN",
       "SERIES_NAME": "RXI_N.B.MX",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -458,11 +458,11 @@
   "MYR": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "MYR",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "MYR",
       "SERIES_NAME": "RXI_N.B.MA",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -471,11 +471,11 @@
   "NOK": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "NOK",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "NOK",
       "SERIES_NAME": "RXI_N.B.NO",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -484,11 +484,11 @@
   "NZD": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "NZD",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "NZD",
       "SERIES_NAME": "RXI$US_N.B.NZ",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -497,11 +497,11 @@
   "SEK": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "SEK",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "SEK",
       "SERIES_NAME": "RXI_N.B.SD",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -510,11 +510,11 @@
   "SGD": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "SGD",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "SGD",
       "SERIES_NAME": "RXI_N.B.SI",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -585,11 +585,11 @@
   "THB": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "THB",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "THB",
       "SERIES_NAME": "RXI_N.B.TH",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -598,11 +598,11 @@
   "TWD": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "TWD",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "TWD",
       "SERIES_NAME": "RXI_N.B.TA",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",
@@ -679,11 +679,11 @@
   "ZAR": {
     "date_normalization": "publisher_date",
     "dimensions": {
-      "CURRENCY": "ZAR",
+      "CURRENCY": "NA",
       "FREQ": "9",
       "FX": "ZAL",
       "SERIES_NAME": "RXI_N.B.SF",
-      "UNIT": "Currency",
+      "UNIT": "Number",
       "UNIT_MULT": "1"
     },
     "duplicate_series_policy": "reject",

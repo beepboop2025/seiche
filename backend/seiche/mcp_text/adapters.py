@@ -253,9 +253,14 @@ def source_rights_status(out: Mapping[str, Any], view: View) -> None:
 
 
 def data_health(out: Mapping[str, Any], view: View) -> None:
-    """Series rows carry clocks and rights but no value: only gaps are drawn."""
+    """Series rows carry clocks and rights but no value: only gaps are drawn.
+
+    The full selection serves every provenance row; the default summary serves
+    only the rows that are not fresh, which are the only rows that can draw.
+    """
     checked = clock(out.get("generated_at"))
-    for row in _rows(out.get("provenance")):
+    rows = out.get("provenance")
+    for row in _rows(rows if isinstance(rows, list) else out.get("not_fresh")):
         availability = row.get("availability")
         known = clock(row.get("knowledge_time")) or clock(row.get("fetched_at"))
         reading(view, None if availability in PRESENT else availability,

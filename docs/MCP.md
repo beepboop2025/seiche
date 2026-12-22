@@ -264,7 +264,7 @@ environment; `seiche user add NAME --access operator` creates a new one.
 | `trade_safety_risk_context` | Deterministic cache-only regime, index, coverage, source staleness counts, and conservative clocks; metadata-only derived context that does not evaluate attestations or grant execution authority | unavailable in this release |
 | `historical_analogs` | The most similar past days + how often they led to a stress event, with a novelty flag | unavailable in this release |
 | `proof_backtest` | Recall/precision with 95% CIs, orthogonal test, every episode incl. misses | unavailable in this release |
-| `data_health` | Freshness, provenance, and fault status for every input series | public |
+| `data_health` | Freshness and fault status for every input series: by default counts by staleness state, snapshot and fetch clocks, collection faults kept apart from freshness, and a row for each source that is not fresh; `detail: "full"` adds every provenance row | public |
 | `crypto_stress_record` | Wrecks: labelled crypto stress episodes (Terra, FTX, SVB/USDC, the Oct-2025 cascade…) replayed point-in-time against the funding board — transmission vs specificity, stated honestly | unavailable in this release |
 | `institutional_flows` | Hedge-fund, pension and sovereign positioning from public prints; implementation version tags withheld anonymously | unavailable in this release |
 | `money_market_context` | Chartless projection of the assembled USD desk: compact summary, one of seven granular sections, sources, methodology, or all; exact-date/native-cadence context and explicit unavailability stay attached | public |

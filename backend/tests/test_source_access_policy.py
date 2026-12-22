@@ -279,8 +279,13 @@ async def test_the_board_health_gates_and_mcp_see_a_stale_source_not_a_fault(iso
     assert health["faults"] == []
     assert donia(health["provenance"])["stale_reason"] == CHALLENGE
     monkeypatch.setattr(mcp_server, "_get_snapshot", lambda force=False: board)
+    # data_health answers with the compact summary by default. Every other source here is
+    # unavailable and listed first, so the summary counts DONIA as the one stale source and
+    # detail="full" carries its row.
     tool = mcp_server.tool_health({}, True)
-    assert tool["faults"] == [] and donia(tool["provenance"])["staleness"] == "stale"
+    assert tool["faults"] == [] and tool["staleness_counts"].get("stale") == 1
+    full = mcp_server.tool_health({"detail": "full"}, True)
+    assert full["faults"] == [] and donia(full["provenance"])["staleness"] == "stale"
     # The recovery monitor's strict readiness predicate passes on this body.
     spec = importlib.util.spec_from_file_location(
         "health_wait", ROOT / "deploy" / "railway-ci" / "recovery-monitor" / "health_wait.py")

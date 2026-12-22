@@ -130,7 +130,7 @@ def _series(m: str, record: dict, capture: dict) -> FedSeries:
     }
     if m.startswith("DXY_"):
         evidence["unit_definition_url"] = "https://www.federalreserve.gov/releases/h10/h10_technical_qa.htm"
-        evidence["unit_note"] = "Jan 2006 monthly average=100 per publisher Q&A; legacy XML UNIT label retained above. No rescaling applied."
+        evidence["unit_note"] = "Jan 2006 monthly average=100 per publisher Q&A; the XML UNIT label above is kept as published (Number since 2026-12-08) and does not state the base. No rescaling applied."
     if expected["release"] == "cp":
         evidence["definition_note"] = "Board-published 90-day AA commercial-paper rate; missing prints remain missing. Not the underlying DTCC trades."
         evidence["attribution"] = (ATTRIBUTION[:-1] + ", Commercial Paper release, derived by the Board from "

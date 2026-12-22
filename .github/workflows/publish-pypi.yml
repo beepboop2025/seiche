@@ -99,6 +99,7 @@ jobs:
             git merge-base --is-ancestor "${RELEASE_TAG}^{commit}" "$GITHUB_SHA"
             while IFS= read -r changed; do
               case "$changed" in
+                .github/workflows/publish-mcp.yml) ;;
                 .github/workflows/publish-pypi.yml) ;;
                 ops/release/verify_python_artifacts.py) ;;
                 backend/tests/test_python_artifact_verifier.py) ;;
@@ -267,6 +268,7 @@ jobs:
             git merge-base --is-ancestor "${RELEASE_TAG}^{commit}" "$GITHUB_SHA"
             while IFS= read -r changed; do
               case "$changed" in
+                .github/workflows/publish-mcp.yml) ;;
                 .github/workflows/publish-pypi.yml) ;;
                 ops/release/verify_python_artifacts.py) ;;
                 backend/tests/test_python_artifact_verifier.py) ;;

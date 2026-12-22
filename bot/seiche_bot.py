@@ -1783,7 +1783,7 @@ def _plumb_level(regime) -> int | None:
 def fmt_institutions(board: dict | None) -> str:
     if not board or not board.get("rows"):
         return ("LiquiLens's desk did not answer, the institutions board is at "
-                "demo.liquilens.in. Absence is not calm.")
+                "https://liquilens.in/. Absence is not calm.")
     rows = board["rows"]
     t = board.get("tiers", {})
     tier_line = " · ".join(f"{TIER_ICON[k]} {v}" for k, v in t.items() if v)
@@ -1827,7 +1827,7 @@ def fmt_tandem(gauge: dict | None, board: dict | None) -> str:
     lines = ["🔀 <b>Labeled reads: Seiche and LiquiLens</b>", ""]
     if p is None and tier is None:
         return "\n".join(lines + ["Neither desk answered. Absence is not calm: "
-                                  "check seiche.info and demo.liquilens.in directly."])
+                                  "check seiche.info and https://liquilens.in/ directly."])
     if p is not None:
         lines.append(f"Seiche (funding): <b>{esc(gauge.get('regime'))}</b> "
                      f"{gauge.get('index')}/100 · Tell {gauge.get('tell')}")

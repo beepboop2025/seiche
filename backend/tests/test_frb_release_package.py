@@ -2,7 +2,8 @@
 
 Fixtures in ``fixtures/frb`` are trimmed copies of the packages published on
 2026-11-02, and of the G.17 package republished at its 2026-11-24 annual
-revision (see its README); the H.15 commercial paper values are synthetic.
+revision; the H.10 series declare what the 2026-12-08 package declares (see
+its README). The H.15 commercial paper values are synthetic.
 """
 from __future__ import annotations
 
@@ -46,6 +47,9 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures" / "frb"
 # The same trim of the 2026-11-02 G.17 package, the last before the Board
 # rebased the index from 2017 = 100 to 2022 = 100 on 2026-11-24.
 G17_2017_BASE = FIXTURES / "G17_data_2017_base.xml"
+# The same trim of the 2026-11-02 H.10 package, with the declarations every
+# H.10 package carried until the Board moved them on 2026-12-08.
+H10_BEFORE_2026_12_08 = FIXTURES / "H10_data_before_2026_12_08.xml"
 LEDGER =json.loads((ROOT / "docs" / "data-source-expansion.json").read_text())
 RECORDS = {item["id"]: item for item in LEDGER["candidates"]}
 SERVED = tuple(package for package in frb.PACKAGES if package.rights_hold is None)
@@ -279,6 +283,41 @@ def test_g17_release_package_and_indpro_contract_pin_the_same_declarations():
     assert spec.fred_id == "INDPRO" and contract["release"] == "g17"
     assert contract["dimensions"] == {**spec.attributes, "SERIES_NAME": spec.series_name}
     assert contract["dimensions"]["UNIT"] == "Index:_2022_100"
+
+
+def test_h10_refuses_the_declarations_it_carried_before_2026_12_08():
+    """Since 2026-12-08 every H.10 series declares CURRENCY "NA" and UNIT "Number"; the old ones fail closed."""
+    from seiche.sources import fed_releases
+
+    retired, current = H10_BEFORE_2026_12_08.read_text(), fixture(frb.H10)
+    clock = "2026-12-08T18:36:00+00:00"
+    # Both readers refuse the package as it was published until then.
+    with pytest.raises(ValueError, match=r"H\.10 series JRXWTFB_N\.B units, identity or frequency changed"):
+        parse(frb.H10, retired)
+    with pytest.raises(ValueError, match="DXY_BROAD: Fed publisher dimensions changed"):
+        fed_releases.parse_capture("h10", document(frb.H10, retired).payload, clock)
+    opening = r"<kf:Series [^>]*>"
+    for spec in frb.H10.series:
+        before, after = _declared(retired, spec.series_name), _declared(current, spec.series_name)
+        # Only CURRENCY and UNIT moved, and every pin is what the Board declares now.
+        assert set(before) == set(after)
+        assert {key for key in before if before[key] != after[key]} <= {"CURRENCY", "UNIT"}
+        assert before["UNIT"] in {"Currency", "Index:_1997_Jan_100"}
+        assert after == {**spec.attributes, "SERIES_NAME": spec.series_name}
+        assert (after["CURRENCY"], after["UNIT"]) == ("NA", "Number")
+        # Putting back one series' old declarations fails the whole package.
+        old_opening = re.match(opening, series_block(retired, spec.series_name))[0]
+        new_opening = re.match(opening, series_block(current, spec.series_name))[0]
+        with pytest.raises(ValueError, match=re.escape(f"{spec.series_name} units, identity or frequency changed")):
+            parse(frb.H10, current.replace(new_opening, old_opening, 1))
+    # The declarations moved and the values did not: every other byte is the same.
+    assert re.sub(opening, "", retired) == re.sub(opening, "", current)
+    # The current package passes the original-publisher contracts too.
+    capture = fed_releases.parse_capture("h10", document(frb.H10).payload, clock)
+    assert capture["series"]["DXY_BROAD"]["points"][-1] == ["2026-10-23", 121.3202]
+    # Row evidence carries the declarations, so it (and each revision ID) follows them.
+    evidence = json.loads(next(p for p in parse(frb.H10) if p.instrument_id == "US.FED.H10_INR_PER_USD").row_evidence)
+    assert evidence["declared"] == {"CURRENCY": "NA", "FREQ": "9", "FX": "INR", "UNIT": "Number", "UNIT_MULT": "1"}
 
 
 @pytest.mark.parametrize("package", frb.PACKAGES, ids=lambda item: item.adapter_id)

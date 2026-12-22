@@ -151,10 +151,11 @@ The distribution contract checks all of the following before publication:
   verifier runs again over immutable PyPI bytes before MCP publication.
 
 The pinned Python 3.14 container roots receive signed Chainguard APK updates for
-the certificate bundle, Brotli, Expat, pip wheel and Python. The build applies
-Python 3.14.10 packages at `3.14.10_git20261111-r0` for CVE-2026-119170 and
-verifies the exact builder and runtime inventories, including Python's new
-runtime dependency. It checks the certificate bundle checksum and replacement
+the certificate bundle, Brotli, Expat, pip wheel, OpenSSL and Python. The build
+applies Python 3.14.10 packages at `3.14.10_git20261111-r0` for CVE-2026-119170
+and the OpenSSL 4.0 libraries `openssl-4.0-libcrypto` and `openssl-4.0-libssl` at
+`4.0.4-r0` for CVE-2026-107494 and CVE-2026-124709, and it verifies the exact
+builder and runtime inventories, including Python's new runtime dependency. It checks the certificate bundle checksum and replacement
 package SBOMs. The final stage copies the complete patched distroless root into
 an empty image so files removed by APK stay removed. The scan and non-root smoke
 test run against that resulting image. The original certificate bundle fix is

@@ -59,6 +59,111 @@ def test_metadata_rejects_duplicate_singleton_header() -> None:
         )
 
 
+def _requirements_project(dependencies: list[str]) -> dict:
+    contacts = [{"name": "Seiche maintainers"}]
+    return {
+        "name": "seiche",
+        "version": "0.16.19",
+        "description": "reviewed",
+        "license": "AGPL-3.0-or-later",
+        "requires-python": ">=3.12",
+        "keywords": ["evidence"],
+        "authors": contacts,
+        "maintainers": contacts,
+        "urls": {"Homepage": "https://seiche.info"},
+        "classifiers": ["Programming Language :: Python :: 3"],
+        "dependencies": dependencies,
+        "optional-dependencies": {"dev": ["pytest-memray>=1.7; sys_platform != 'win32'"]},
+    }
+
+
+def _core_metadata(requires_dist: list[str]) -> bytes:
+    headers = [
+        "Metadata-Version: 2.4",
+        "Name: seiche",
+        "Version: 0.16.19",
+        "Summary: reviewed",
+        "Project-URL: Homepage, https://seiche.info",
+        "Author-email: Seiche maintainers",
+        "Maintainer-email: Seiche maintainers",
+        "License-Expression: AGPL-3.0-or-later",
+        "License-File: LICENSE",
+        "Keywords: evidence",
+        "Classifier: Programming Language :: Python :: 3",
+        "Requires-Python: >=3.12",
+        *(f"Requires-Dist: {requirement}" for requirement in requires_dist),
+        "Provides-Extra: dev",
+        "Description-Content-Type: text/markdown",
+    ]
+    return ("\n".join(headers) + "\n\nREADME").encode()
+
+
+# hatchling 1.33.0 writes pyproject's "posthog>=8,<9" through packaging's
+# SpecifierSet, which sorts specifiers: the v0.16.19 wheel says "posthog<9,>=8".
+BACKEND_REQUIRES_DIST = [
+    "fastapi>=0.115",
+    "posthog<9,>=8",
+    "pytest-memray>=1.7; (sys_platform != 'win32') and extra == 'dev'",
+]
+
+
+def _verify_requirements(requires_dist: list[str]) -> None:
+    VERIFIER._verify_metadata(
+        _core_metadata(requires_dist),
+        artifact="seiche-0.16.19-py3-none-any.whl",
+        project=_requirements_project(["fastapi>=0.115", "posthog>=8,<9"]),
+        readme=b"README",
+    )
+
+
+def test_metadata_admits_specifiers_in_the_build_backend_order() -> None:
+    _verify_requirements(BACKEND_REQUIRES_DIST)
+
+
+def test_sorted_specifiers_change_only_the_order() -> None:
+    assert VERIFIER._with_sorted_specifiers("posthog>=8,<9") == "posthog<9,>=8"
+    assert VERIFIER._with_sorted_specifiers("posthog<9,>=8") == "posthog<9,>=8"
+    for unchanged in (
+        "fastapi>=0.115",
+        "posthog >=8,<9",
+        "pytest-memray>=1.7; (sys_platform != 'win32') and extra == 'dev'",
+        "pkg @ https://example.invalid/pkg-1.0-py3-none-any.whl",
+    ):
+        assert VERIFIER._with_sorted_specifiers(unchanged) == unchanged
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        "posthog<10,>=8",
+        "posthog>=8",
+        "posthog!=8.1,<9,>=8",
+        "posthog <9,>=8",
+        "posthog[ai]<9,>=8",
+        "posthog<9,>=8; python_version >= '3.13'",
+    ],
+)
+def test_metadata_still_rejects_any_other_requirement_change(changed: str) -> None:
+    requires_dist = [changed if r == "posthog<9,>=8" else r for r in BACKEND_REQUIRES_DIST]
+
+    with pytest.raises(VERIFIER.VerificationError, match="dependency metadata differs"):
+        _verify_requirements(requires_dist)
+
+
+def test_metadata_still_rejects_a_changed_extra_marker() -> None:
+    requires_dist = BACKEND_REQUIRES_DIST[:2] + [
+        "pytest-memray>=1.7; (sys_platform == 'win32') and extra == 'dev'"
+    ]
+
+    with pytest.raises(VERIFIER.VerificationError, match="dependency metadata differs"):
+        _verify_requirements(requires_dist)
+
+
+def test_metadata_still_rejects_a_duplicated_requirement() -> None:
+    with pytest.raises(VERIFIER.VerificationError, match="dependency metadata differs"):
+        _verify_requirements(BACKEND_REQUIRES_DIST + ["posthog<9,>=8"])
+
+
 def test_record_rejects_forged_payload_hash() -> None:
     record_name = "seiche-0.11.0.dist-info/RECORD"
     record = f"seiche/payload.py,sha256=forged,7\n{record_name},,\n"
