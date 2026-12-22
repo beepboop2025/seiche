@@ -48,6 +48,9 @@ for root in (pathlib.Path("/"), pathlib.Path("/runtime-root")):
     if root == pathlib.Path("/"):
         python_packages.extend(["python-3.14-dev", "python-3.14-base-dev"])
     security_packages = common_updates | dict.fromkeys(python_packages, (python_old, python_fixed))
+    # Only the builder carries these two: libcrypt1 pins the exact glibc version.
+    glibc_builder_packages = ["libcrypt1-2.44", "glibc-2.44-dev"] if root == pathlib.Path("/") else []
+    security_packages |= dict.fromkeys(glibc_builder_packages, ("2.44-r7", "2.44-r34"))
     # The fixed Python now uses a separate runtime dependency package.
     assert "python-3.14-runtime" not in before
     assert all(before.get(name) == "1.2.0-r5" for name in brotli_packages), "unexpected pinned Brotli inventory"
@@ -67,6 +70,7 @@ for root in (pathlib.Path("/"), pathlib.Path("/runtime-root")):
                         "openssl-4.0-libcrypto=4.0.4-r0", "openssl-4.0-libssl=4.0.4-r0",
                         "glibc-2.44=2.44-r34", "glibc-2.44-locale-posix=2.44-r34",
                         "ld-linux-2.44=2.44-r34",
+                        *[f"{name}=2.44-r34" for name in glibc_builder_packages],
                         *[f"{name}={python_fixed}" for name in [*python_packages, "python-3.14-runtime"]]], check=True)
     finally:
         if shell is not None:
