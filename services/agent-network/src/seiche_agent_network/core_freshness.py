@@ -27,6 +27,13 @@ URLS = {
 PRODUCTS = {"liquilens", "seiche", "undertow"}
 
 
+# The number of days a product sends is never taken on trust. Quarterly filings may be 183 days old and annual ones 400.
+# LiquiLens can review a different limit for one institution's own reporting calendar. Each such limit is named here
+# and holds for that institution only.
+FILING_LIMITS = frozenset({183, 400})
+REVIEWED_LIMITS = {"unity-sfb": 268}
+
+
 def _date(value):
     if not isinstance(value, str):
         raise ValueError("missing observation clock")
@@ -87,7 +94,8 @@ def inspect(product, payload, now):
                 continue
             maximum = value.get("freshness_limit_days")
             age = (today - _date(value.get("period_end"))).days
-            current = maximum in {183, 400} and 0 <= age <= maximum
+            accepted = FILING_LIMITS | {REVIEWED_LIMITS.get(value["slug"])} - {None}
+            current = maximum in accepted and 0 <= age <= maximum
             if limited_view and "freshness_limit_days" not in value and 0 <= age <= 400:
                 current = None
             rows.append({"source_id": value["slug"], "observed_at": value["period_end"], "fresh": current})

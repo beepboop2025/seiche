@@ -22,9 +22,10 @@ and Undertow's declared stale/restricted inputs and public measure subset.
 Native model, source-admission and decision gates remain authoritative.
 
 Fresh collection does not imply a new economic release. Quarterly and annual
-filings use their native age policies. Seiche's fetch time and observation date
-stay separate. Retired series remain historical. Unknown source coverage cannot
-receive a 100 percent readiness claim.
+filings use their native age policies. A limit that LiquiLens reviewed for one
+institution is named in `REVIEWED_LIMITS` and holds for that institution only.
+Seiche's fetch time and observation date stay separate. Retired series remain
+historical. Unknown source coverage cannot receive a 100 percent readiness claim.
 
 Wake current projections omit expired collections. Dated receipts stay in the
 retained ledger for historical analysis. The dashboard independently checks
