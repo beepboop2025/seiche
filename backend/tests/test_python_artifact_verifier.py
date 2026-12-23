@@ -73,7 +73,9 @@ def _requirements_project(dependencies: list[str]) -> dict:
         "urls": {"Homepage": "https://seiche.info"},
         "classifiers": ["Programming Language :: Python :: 3"],
         "dependencies": dependencies,
-        "optional-dependencies": {"dev": ["pytest-memray>=1.7; sys_platform != 'win32'"]},
+        "optional-dependencies": {
+            "dev": ["pytest-memray>=1.7; sys_platform != 'win32'"]
+        },
     }
 
 
@@ -144,7 +146,9 @@ def test_sorted_specifiers_change_only_the_order() -> None:
     ],
 )
 def test_metadata_still_rejects_any_other_requirement_change(changed: str) -> None:
-    requires_dist = [changed if r == "posthog<9,>=8" else r for r in BACKEND_REQUIRES_DIST]
+    requires_dist = [
+        changed if r == "posthog<9,>=8" else r for r in BACKEND_REQUIRES_DIST
+    ]
 
     with pytest.raises(VERIFIER.VerificationError, match="dependency metadata differs"):
         _verify_requirements(requires_dist)
