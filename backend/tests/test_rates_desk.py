@@ -252,6 +252,33 @@ def test_funding_conditions_spread_corridor_and_percentile(tmp_path, monkeypatch
     assert result["formulas"]["corridor_position"].startswith("(overnight minus floor)")
 
 
+def test_every_funding_leg_names_an_instrument_its_market_still_declares():
+    # A leg the pack no longer declares is dropped without a word, so the card
+    # would lose its policy anchor silently.
+    registry = default_registry()
+    for market_id, legs in rates_desk.FUNDING_LEGS.items():
+        declared = registry.get(market_id).instrument_map
+        for role, candidates in legs.items():
+            for identifier in candidates:
+                assert identifier in declared, (market_id, role, identifier)
+
+
+def test_rupee_spread_uses_the_dated_weekly_repo_rate_on_a_shared_date(tmp_path, monkeypatch):
+    repository = _store(tmp_path, monkeypatch)
+    friday, later = date(2026, 11, 6), date(2026, 11, 12)
+    repository.save_observations([
+        _row("IN-INR", "IN.MARKET.CALL_WAR", friday, 553),
+        _row("IN-INR", "IN.MARKET.CALL_WAR", later, 561),
+        _row("IN-INR", "IN.RBI.POLICY_REPO_WEEKLY", friday, 550),
+    ])
+    market = rates_desk.funding_conditions(markets="IN-INR", window_days=250, repository=repository,
+                                           now=NOW)["markets"][0]
+    assert market["policy_anchor"]["id"] == "IN.RBI.POLICY_REPO_WEEKLY"
+    assert market["policy_anchor"]["value"] == 5.5
+    # The weekly rate is not carried forward to the later call-money date.
+    assert (market["spread_to_policy"]["value_bp"], market["spread_to_policy"]["asof"]) == (3, "2026-11-06")
+
+
 def test_funding_conditions_lists_markets_without_data_and_rejects_unknown(tmp_path, monkeypatch):
     repository = _store(tmp_path, monkeypatch)
     result = rates_desk.funding_conditions(markets="EA-EUR,HK-HKD,SG-SGD", repository=repository, now=NOW)
