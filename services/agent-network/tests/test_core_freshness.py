@@ -31,6 +31,23 @@ def test_filings_keep_native_cadences_and_stale_corpus_exclusions():
     assert inspect("liquilens", payload, NOW)["status"] == "failed"
 
 
+@pytest.mark.parametrize(("slug", "limit", "age", "fresh"), [
+    ("unity-sfb", 268, 177, True), ("unity-sfb", 268, 268, True), ("unity-sfb", 268, 269, False),
+    ("unity-sfb", 183, 177, True), ("unity-sfb", 183, 184, False),
+    ("another-bank", 268, 177, False), ("another-bank", 999999, 10, False), ("another-bank", None, 10, False),
+    ("unity-sfb", None, 10, False),
+])
+def test_a_longer_filing_limit_holds_only_for_the_bank_it_was_reviewed_for(slug, limit, age, fresh):
+    payload = bank_board()
+    end = datetime(2026, 10, 13).date() - timedelta(days=age)
+    payload["current_disclosures"]["rows"] = [
+        {"slug": slug, "period_end": end.isoformat(), "status": "observed", "freshness_limit_days": limit}]
+    result = inspect("liquilens", payload, NOW)
+    assert [r["fresh"] for r in result["inspected_current_rows"] if r["source_id"] == slug] == [fresh]
+    assert result["current_view_violation_count"] == (not fresh)
+    assert result["status"] == ("partial" if fresh else "failed")
+
+
 def test_restricted_undertow_values_cannot_supply_a_current_score():
     row = {"measure": "restricted", "source_status": "restricted", "stress_pctl": None}
     payload = {"schema": "undertow.board.v1", "provenance": {
