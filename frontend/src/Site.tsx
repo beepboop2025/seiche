@@ -3,7 +3,8 @@ import ResearchHeader from "./ResearchHeader";
 import { ConnectedUpgrades, useSeicheVersion } from "./ProductHome";
 import "./product-home.css";
 import "./audience-experience.css";
-import { FundingNow } from "./desk/RatesDesk";
+import FundingAbroad from "./FundingAbroad";
+import FundingClock from "./FundingClock";
 import PublishedRecord from "./PublishedRecord";
 const Terminal=lazy(()=>import("./App"));
 const COLAB_OFR="https://colab.research.google.com/github/beepboop2025/seiche/blob/26e0e053570934d2b0fc779428872b953c2f75a7/notebooks/seiche_direct_ofr_research.ipynb";
@@ -39,11 +40,11 @@ export default function Site(){
   useEffect(() => { const update = () => setEntry(!window.location.hash); window.addEventListener("hashchange", update); return () => window.removeEventListener("hashchange", update); }, []);
   useEffect(()=>{document.documentElement.classList.add("research-interface");document.documentElement.dataset.product="seiche";document.documentElement.dataset.surface="desk";},[]);
   return <><ResearchHeader/>{entry && <>
-    <section className="research-page audience-hero" aria-labelledby="company-entry-heading">
-      <div><p className="audience-kicker">Seiche / funding and money markets</p><h1 id="company-entry-heading">Dollar funding.<br/>Money-market context.</h1><p className="audience-lede">Bring published rates, balances and source dates into your next treasury or research review. Explore the funding picture, then inspect the observations behind it.</p><div className="audience-actions"><a href="/money-markets/">Explore money markets</a><a href="/developers">Connect API or MCP</a></div><p className="audience-access">Public research. No account or API key.<br/>System funding context; each source retains its own observation date.</p></div>
-      <div className="audience-preview"><FundingNow compact /></div>
+    <section className="research-page audience-hero fc-hero" aria-labelledby="company-entry-heading">
+      <div className="fc-intro"><p className="audience-kicker">Seiche / funding and money markets</p><h1 id="company-entry-heading">Dollar funding.<br/>Money-market context.</h1><p className="audience-lede">See what overnight cash costs, how much of it is borrowed and where it sits, one published day at a time. Free to use in your next treasury or research review.</p><div className="audience-actions"><a href="/money-markets/">Explore money markets</a><a href="/developers">Connect API or MCP</a></div><p className="audience-access">Public research. No account or API key.</p></div>
+      <FundingClock/>
     </section>
-    <div className="research-page"><EntryFacts/><nav className="audience-paths" aria-label="Start with your work"><a href="#today"><span>Treasury and research</span><strong>Open the funding desk</strong><small>Review the published context, source clocks and availability.</small></a><a href="/questions/"><span>Newsrooms and publications</span><strong>Check a funding claim</strong><small>Compare a claim with dated worked examples and their sources.</small></a><a href="/developers"><span>Platforms and data teams</span><strong>Evaluate one useful workflow</strong><small>Inspect the API contract and a small research integration.</small></a></nav><RecentlyShipped/><section className="rw-follow" aria-labelledby="funding-questions-title">
+    <div className="research-page"><EntryFacts/><FundingAbroad/><nav className="audience-paths" aria-label="Start with your work"><a href="#today"><span>Treasury and research</span><strong>Open the funding desk</strong><small>Review the published context, source clocks and availability.</small></a><a href="/questions/"><span>Newsrooms and publications</span><strong>Check a funding claim</strong><small>Compare a claim with dated worked examples and their sources.</small></a><a href="/developers"><span>Platforms and data teams</span><strong>Evaluate one useful workflow</strong><small>Inspect the API contract and a small research integration.</small></a></nav><RecentlyShipped/><section className="rw-follow" aria-labelledby="funding-questions-title">
       <div className="rw-section-title"><h2 id="funding-questions-title">Funding questions, with the evidence attached</h2><p>Learn what the rates and balances can tell you before interpreting the funding board.</p></div>
       <div className="rw-follow-grid">
         <article><h3><a href="/questions/why-sofr-above-iorb/">Why can SOFR trade above IORB?</a></h3><p>Compare a secured market rate with interest on reserve balances, using a dated worked example.</p></article>
