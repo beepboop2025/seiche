@@ -37,18 +37,22 @@ export function drawGraph(holder, { name, note, nodes, label, hint, row = 62, ro
   if (calm()) holder.classList.add("is-still");
 
   const place = (width) => {
-    const most = Math.max(sides.left.length, sides.right.length), tall = Math.max(width < 420 ? 330 : 400, rows * row, most * row);
+    const most = Math.max(sides.left.length, sides.right.length), reach = Math.round(width * (width < 420 ? .335 : .31));
+    for (const { item } of items) item.style.setProperty("width", `${reach}px`);
+    // A name that breaks over several lines asks for more room, so two neighbours never run into each other.
+    const apart = ["left", "right"].map((side) => items.filter((one) => one.node.side === side).map((one) => one.item.offsetHeight))
+      .flatMap((high) => high.slice(1).map((one, i) => Math.ceil((one + high[i]) / 2) - 2));
+    const room = Math.max(row, ...apart), tall = Math.max(width < 420 ? 330 : 400, rows * row, most * room);
     holder.style.setProperty("--x-tall", `${tall}px`);
     lines.setAttribute("viewBox", `0 0 ${width} ${tall}`);
     lines.setAttribute("width", width);
     lines.setAttribute("height", tall);
-    const middle = [width / 2, tall / 2], reach = Math.round(width * (width < 420 ? .335 : .31));
+    const middle = [width / 2, tall / 2];
     for (const side of ["left", "right"]) {
       const mine = items.filter((one) => one.node.side === side), step = tall / mine.length;
       mine.forEach((one, i) => {
         const y = Math.round(step * (i + .5)), x = side === "left" ? reach : width - reach, from = side === "left" ? -1 : 1;
         one.item.style.setProperty("top", `${y}px`);
-        one.item.style.setProperty("width", `${reach}px`);
         one.path.setAttribute("d", `M${middle[0]} ${middle[1]}C${middle[0] + from * width * .11} ${middle[1]} ${x - from * width * .1} ${y} ${x} ${y}`);
       });
     }

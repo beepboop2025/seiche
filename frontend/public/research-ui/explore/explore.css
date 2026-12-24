@@ -141,7 +141,7 @@ html[data-explore] .x-clock.is-lead { padding: 26px 0 30px; border-block: 1px so
 html[data-explore] .x-clock.is-lead > h2 { font-size: 15px; font-weight: 500; letter-spacing: 0; }
 html[data-explore] .x-clock.is-lead { min-height: 226px; }
 html[data-explore] .x-clock.is-lead .x-read { min-height: 3.1em; }
-main:not(.shell, .wrap, .hub-shell, .lc, .ss, .investor-page, .usage-report, .resource-guide, .research-page, :has(> .copy), :has(> :is(header, .intro, .opening))) > :is(.x-clock, .x-links, .x-stage), body > :is(.x-clock, .x-links, .x-stage), #record > .x-stage { width: min(1320px, calc(100% - 2 * var(--x-gutter))); margin-inline: auto; }
+main:not(.shell, .wrap, .hub-shell, .lc, .ss, .investor-page, .usage-report, .resource-guide, .research-page, :has(> .copy), :has(> :is(header, .intro, .opening)), .family-page:has(> main > section:not([class]) > h2) > main) > :is(.x-clock, .x-links, .x-stage), body > :is(.x-clock, .x-links, .x-stage), #record > .x-stage { width: min(1320px, calc(100% - 2 * var(--x-gutter))); margin-inline: auto; }
 .x-graph.is-wide { max-width: 860px; margin-inline: auto; }
 
 /* the map beside an article */
@@ -185,6 +185,8 @@ button.x-sort:hover, th[aria-sort] button.x-sort { color: var(--research-text); 
 th[aria-sort] button.x-sort::after { opacity: 1; }
 th[aria-sort=ascending] button.x-sort::after { transform: scaleY(-1); }
 .x-amount { display: block; width: min(100%, 220px); height: 4px; margin-top: 6px; }
+.numeric > .x-amount { margin-left: auto; }
+html.research-interface thead th.numeric { text-align: right; white-space: normal; }
 .x-amount i { display: block; height: 4px; border-radius: 0 2px 2px 0; background: #6f7e99; }
 .x-amount.is-against { background: linear-gradient(var(--x-quiet), var(--x-quiet)) 50% 0 / 1px 100% no-repeat; }
 .x-amount.is-against i { margin-left: 50%; background: var(--x-over); }
@@ -194,7 +196,7 @@ tr:hover .x-amount i { background: var(--x-lit); }
 /* the bar that follows the reader */
 .x-tabs { position: fixed; inset: 0 0 auto; z-index: 70; display: flex; align-items: stretch; gap: 22px; height: 52px; padding: 0 max(var(--x-gutter), calc((100vw - 1320px) / 2)); border-bottom: 1px solid var(--research-line); background: rgba(0,0,0,.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); transform: translateY(-101%); visibility: hidden; transition: transform 180ms cubic-bezier(.2, .7, .2, 1), visibility 0s 180ms; }
 .x-tabs.is-up { transform: none; visibility: visible; transition: transform 180ms cubic-bezier(.2, .7, .2, 1), visibility 0s; }
-html[data-explore] .x-tabs .x-who { flex: 0 1 auto; max-width: 28vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 550; }
+html[data-explore] .x-tabs .x-who { display: block; flex: 0 1 auto; max-width: 28vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 550; }
 .x-parts { position: relative; flex: 1 1 0; min-width: 0; display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; }
 .x-parts::-webkit-scrollbar { display: none; }
 html[data-explore] .x-parts button { flex: 0 0 auto; padding: 2px 0 0; border-bottom: 2px solid transparent; color: var(--research-muted); font-size: 13px; white-space: nowrap; }
@@ -227,6 +229,18 @@ html[data-explore] .x-hits a { display: flex; justify-content: space-between; al
 html[data-explore] .x-found:focus { outline: 0; }
 @keyframes x-found { 0%, 35% { background-color: rgba(171,199,255,.2); box-shadow: 0 0 0 8px rgba(171,199,255,.2); } 100% { background-color: transparent; box-shadow: 0 0 0 8px transparent; } }
 
+/* A row of links above a page's heading: the pages that belong together, the one being read marked. */
+html[data-explore] .x-row { position: static; display: flex; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 0 24px; width: 100%; max-width: none; min-height: 0; margin: 0 0 clamp(26px, 3.2vw, 44px); padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; overflow-x: auto; scrollbar-width: none; }
+.x-row::-webkit-scrollbar { display: none; }
+html[data-explore] .x-row a { flex: none; margin: 0; padding: 12px 0; border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: none; color: var(--research-muted); font: 400 13px/1.5 var(--research-font); letter-spacing: 0; text-transform: none; text-decoration: none; white-space: nowrap; }
+html[data-explore] .x-row a:hover { color: var(--research-text); }
+html[data-explore] .x-row a[aria-current] { color: var(--research-text); border-bottom-color: var(--research-accent); }
+/* the row each daily article carries, drawn the same way */
+html[data-explore] .family-page > header.mast { position: static; padding: 0; border: 0; background: none; backdrop-filter: none; }
+html[data-explore] .family-page > header.mast nav { flex-wrap: nowrap; gap: 0 24px; overflow-x: auto; scrollbar-width: none; }
+html[data-explore] .family-page > header.mast nav a { display: block; flex: none; padding: 12px 0; color: var(--research-muted); white-space: nowrap; text-decoration: none; }
+html[data-explore] .family-page > header.mast nav a:hover { color: var(--research-text); }
+
 @media (max-width: 1079px) { .x-graph { max-width: 620px; margin: 30px auto 0; } }
 @media (max-width: 760px) {
   .x-graph { min-height: 420px; }
@@ -243,6 +257,6 @@ html[data-explore] .x-found:focus { outline: 0; }
   html[data-explore] .x-hits a { display: block; padding: 11px 22px; }
   .x-hits a small { display: block; margin-top: 2px; text-align: left; }
 }
-@media (prefers-reduced-motion: reduce) { .x-graph .x-lines path { animation: none; stroke-dashoffset: 0; } .x-graph *, .x-tabs, .x-clock * { transition: none !important; } .x-found { animation: none; outline: 2px solid var(--x-lit); } }
+@media (prefers-reduced-motion: reduce) { .x-graph .x-lines path { animation: none; stroke-dashoffset: 0; } .x-graph *, .x-path *, .x-path li::after, .x-tabs, .x-clock * { transition: none !important; } .x-found { animation: none; outline: 2px solid var(--x-lit); } }
 @media (forced-colors: active) { .x-rain, .x-dot, .x-mark, .x-amount i { fill: CanvasText; background: CanvasText; } .x-rain.is-short, .x-dot.is-lit { fill: Highlight; } .x-normal, .x-ring, .x-lines path { stroke: CanvasText; } }
-@media print { .x-graph, .x-rail, .x-tools, .x-tabs, .x-find, .x-bar, .x-clock { display: none !important; } .x-stage { min-height: 0; } }
+@media print { .x-graph, .x-path, .x-rail, .x-tools, .x-tabs, .x-find, .x-bar, .x-clock { display: none !important; } .x-stage { min-height: 0; } }
