@@ -77,7 +77,10 @@ test("the connected upgrades block carries no hand-maintained version number", (
   assert.doesNotMatch(upgradesBlock, /\b\d+\.\d+\.\d+\b/);
   assert.doesNotMatch(upgradesBlock, /0\.16\.5|0\.1\.13|0\.1\.2|0\.4\.0|0\.4\.2/);
   assert.match(upgradesBlock, /the Financial Evidence Python package or the AI SDK/);
-  assert.match(upgradesBlock, /the hosted NoiseFloor workbench\. The NoiseFloor Python and MCP packages add clearer input guidance/);
+  assert.match(upgradesBlock, /the hosted NoiseFloor workbench\. The Python and MCP package and the hosted service are the same verified release/);
+  // LiquiLens retired these monitoring labels on 30 Nov 2026; the card states what is on file instead.
+  assert.match(upgradesBlock, /Read the latest filing on record for each tracked bank and lender/);
+  assert.doesNotMatch(upgradesBlock, /overdue|visibility gaps|review queue|missing or overdue|Review required|Review priority|Deterioration review|Stale evidence/i);
 });
 
 test("the homepage shows the live release once /api/health answers", async () => {

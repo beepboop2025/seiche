@@ -79,7 +79,7 @@ test("every other rule refuses framing: DENY and frame-ancestors 'none', nothing
 });
 
 test("the page loads Telegram's Mini App script first, without SRI, and stays out of search", () => {
-  const scripts = [...page.matchAll(/<script\b[^>]*>/g)].map((match) => match[0]);
+  const scripts = [...page.matchAll(/<script\b[^>]*>/gi)].map((match) => match[0]);
   // Telegram replaces telegram-web-app.js in place, so an integrity hash would break the app.
   assert.equal(scripts[0], '<script src="https://telegram.org/js/telegram-web-app.js">');
   assert.ok(page.indexOf(scripts[0]) < page.indexOf("</head>"), "in the head");
