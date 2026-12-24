@@ -485,7 +485,7 @@ def _page(
 </script>
 {family_shell.STYLE}<style>{_CSS}</style>
 {_BEACON}
-</head>
+{family_shell.EXPLORE}</head>
 <body>
 {family_shell.header(canonical_path)}
 {body}
@@ -587,7 +587,7 @@ def render_archive(entries: list[dict]) -> str:
         ),
         canonical_path="/dispatches/",
         jsonld=jsonld,
-        body=intro + f'<div class="cards">{"".join(cards)}</div>',
+        body=intro + family_shell.room("days") + f'<div class="cards">{"".join(cards)}</div>',
         og_type="website",
         extra_head='<link rel="alternate" type="application/atom+xml" href="/dispatches/feed.xml" title="Seiche dispatches">\n',
     )
@@ -690,7 +690,7 @@ def render_article_archive(entries: list[dict]) -> str:
         ),
         canonical_path="/articles/",
         jsonld=jsonld,
-        body=intro + f'<div class="cards">{"".join(cards)}</div>',
+        body=intro + family_shell.room("days") + f'<div class="cards">{"".join(cards)}</div>',
         og_type="website",
         extra_head=(
             '<link rel="alternate" type="application/feed+json" href="/articles/feed.json" title="Seiche articles JSON Feed">\n'

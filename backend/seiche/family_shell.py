@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import re
 
-HTML_OPEN = '<html lang="en" class="research-interface" data-product="seiche">'
+HTML_OPEN = '<html lang="en" class="research-interface" data-product="seiche" data-explore>'
 
 # The family first, so each page's own inline rules still lay out its content.
 STYLE = (
@@ -34,6 +34,21 @@ STYLE = (
 )
 
 CONTEXT = '<script type="module" src="/research-ui/context.js"></script>'
+
+# The drawings and the search box, last in each head: the same lines as EXPLORE in
+# scripts/research_shell.py. frontend/public/research-ui/explore/main.js reads the
+# page's address and draws what belongs there, from public files only.
+EXPLORE = (
+    '<link rel="stylesheet" href="/research-ui/explore/explore.css">'
+    '<link rel="stylesheet" href="/research-ui/explore/pages.css">'
+    '<script type="module" src="/research-ui/explore/main.js"></script>'
+)
+
+
+def room(what: str) -> str:
+    """The empty holder a page keeps for its drawing; pages.css gives it the drawing's height."""
+    return f'<div class="x-stage is-{what}" data-x-stage></div>'
+
 
 # The skip link in the header points here; each page puts this id on its first heading.
 SKIP_TARGET = "main"

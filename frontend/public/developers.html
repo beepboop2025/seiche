@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="research-interface" data-product="seiche">
+<html lang="en" class="research-interface" data-product="seiche" data-explore>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><!-- SITE-ICONS:START --><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><!-- SITE-ICONS:END -->
@@ -30,7 +30,7 @@
 </style>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"534f08f7270a4f4f9a9a10f90d723ca7"}'></script>
 <script src="/seiche-web.js" defer></script>
-</head>
+<link rel="stylesheet" href="/research-ui/explore/explore.css"><link rel="stylesheet" href="/research-ui/explore/pages.css"><script type="module" src="/research-ui/explore/main.js"></script></head>
 <body><a class="research-skip" href="#main">Skip to content</a><header class="research-header"><div class="research-mast"><a class="research-identity" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><path d="M7 17c5-8 9 8 14 0s7-5 8-2M7 23c5-8 9 8 14 0s7-5 8-2"/></svg><span><strong>Seiche</strong></span></a><nav class="research-network" aria-label="Products"><a href="https://liquilens.in/">LiquiLens</a><a href="/" aria-current="page">Seiche</a><a href="https://liquilens-undertow.com/">Undertow</a></nav><a class="research-api" href="/developers" aria-current="page">API &amp; MCP</a></div><nav class="research-tabs" aria-label="Seiche sections"><a href="/">Overview</a><a href="/money-markets/">Money markets</a><a href="/markets/">Markets</a><a href="/gift-city/">India</a><a href="/articles/">Research</a><a href="https://liquilens.in/about/">Company</a></nav><nav class="research-subtabs" aria-label="API and MCP"><a href="/developers" aria-current="page">Developer guide</a><a href="/agents/quant/">Quant workflows</a><a href="/datasets/direct-ofr/">OFR dataset</a></nav></header><main id="main" class="shell">
   <div class="top"><a class="brand" href="/">SEI<b>CHE</b></a><nav class="fleet" aria-label="Liquidity Lab developer surfaces"><a aria-current="page" href="/developers">Seiche</a><a href="https://liquilens.in/developers/">LiquiLens</a><a href="https://liquilens-undertow.com/developers/">Undertow</a></nav></div>
   <section class="hero">
@@ -50,7 +50,7 @@ claude mcp add --transport http undertow https://api.seiche.info/undertow/mcp<bu
     <div class="status"><span class="dot" id="healthDot"></span><span id="healthText">checking the public API…</span></div>
   </section>
 
-  <section class="grid" aria-label="Quickstarts">
+  <div class="x-stage is-ask" data-x-stage></div><section class="grid" aria-label="Quickstarts">
     <article class="card"><div class="label">Claude Code · one command</div><h2>Connect the hosted MCP</h2><p>No package or API key. This installs the endpoint for your current Claude Code scope.</p><div class="code">claude mcp add --transport http seiche https://api.seiche.info/mcp<button class="copy" data-copy="claude mcp add --transport http seiche https://api.seiche.info/mcp">copy</button></div></article>
     <article class="card"><div class="label">Any URL-capable MCP client</div><h2>Use the standard config</h2><p>Clients that accept remote servers need only the URL. The server is stateless streamable HTTP.</p><div class="code">{
   "mcpServers": {

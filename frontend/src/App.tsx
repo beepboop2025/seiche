@@ -257,7 +257,7 @@ function AppInner() {
     };
   }, [compactDevice]);
 
-  // The command line: ⌘K / Ctrl+K anywhere, `/` outside inputs, Ctrl+1..9 tabs,
+  // The command line: ⌘K / Ctrl+K anywhere. `/` outside inputs finds a page, as on every other page. Ctrl+1..9 tabs,
   // `[` / `]` step the sounding shallower / deeper, `?` the shortcut overlay.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -268,7 +268,7 @@ function AppInner() {
         setPalette((p) => !p);
       } else if (e.key === "/" && !typing) {
         e.preventDefault();
-        setPalette(true);
+        document.dispatchEvent(new Event("seiche:open-find"));
       } else if (e.key === "?" && !typing) {
         e.preventDefault();
         setHelp((h) => !h);
@@ -370,7 +370,7 @@ function AppInner() {
           <div className="kshort" role="dialog" aria-label="keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
             <h2>Keyboard shortcuts</h2>
             <div className="row"><span>command line: function codes (BRD, FCT, SWELL…) or search</span><kbd>⌘K</kbd></div>
-            <div className="row"><span>command line (same)</span><kbd>/</kbd></div>
+            <div className="row"><span>find a page, a market, a currency or an article</span><kbd>/</kbd></div>
             <div className="row"><span>this panel</span><kbd>?</kbd></div>
             <div className="row"><span>sounding shallower / deeper (glance · desk · deep)</span><kbd>[ &nbsp; ]</kbd></div>
             <div className="row"><span>jump to tabs 1 to 9</span><kbd>Ctrl/⌘ 1 to 9</kbd></div>

@@ -209,7 +209,7 @@ def _dark_page(reason: str) -> str:
     body = (
         family_shell.heading("The Referee")
         + "<p>The referee analysis is not available today: "
-        f"{e(_no_dashes(reason))}. The page publishes only what the engine "
+        f"{e(_no_dashes(reason).rstrip('. '))}. The page publishes only what the engine "
         "computed; when the inputs are dark this notice is the whole "
         "content, by design.</p>"
     )
@@ -237,7 +237,7 @@ intervals, walk forward tests and both causal directions published.">
 <meta property="og:title" content="{e(title)} | Seiche">
 <meta property="og:url" content="{REFEREE_URL}">
 <meta property="og:image" content="{SITE}/og.png">
-{family_shell.STYLE}{family_shell.WEB}<style>{_CSS}{_EXTRA_CSS}</style>
+{family_shell.STYLE}{family_shell.WEB}<style>{_CSS}{_EXTRA_CSS}</style>{family_shell.EXPLORE}
 </head>
 <body>{family_shell.header("/referee")}
 {body}

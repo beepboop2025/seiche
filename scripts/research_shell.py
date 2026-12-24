@@ -32,6 +32,33 @@ STYLE = (
     '<link rel="stylesheet" href="/research-ui/seiche-pages.css">'
 )
 CONTEXT = '<script type="module" src="/research-ui/context.js"></script>'
+# The drawings and the search box (frontend/public/research-ui/explore/). One module reads the page's address and draws
+# what belongs there; its two stylesheets stand last in the head, after the page's own. backend/seiche/family_shell.py
+# holds the same lines for the pages written at publish time (backend/tests/test_family_shell.py keeps the two equal).
+EXPLORE = (
+    '<link rel="stylesheet" href="/research-ui/explore/explore.css">'
+    '<link rel="stylesheet" href="/research-ui/explore/pages.css">'
+    '<script type="module" src="/research-ui/explore/main.js"></script>'
+)
+# What a page without scripts takes of it: the styles, which keep the header and the edges the same on every page.
+STILL = EXPLORE.split("<script")[0]
+# Where a page keeps room for its drawing: the text the empty holder stands before, and what will fill it. pages.css
+# gives each holder the height of its drawing, so nothing below it moves when the drawing arrives.
+ROOMS = {
+    "/questions/": ('<ul class="question-list">', "dollars"),
+    "/questions/sofr-iorb-spread/": ("<section>", "dollars is-few"),
+    "/questions/why-sofr-above-iorb/": ("<section>", "dollars is-few"),
+    "/questions/are-bank-reserves-scarce/": ("<section>", "dollars is-some"),
+    "/guide": ("<h2>Why this exists</h2>", "dollars"),
+    "/markets/": ('<dl class="pulse"', "markets"),
+    "/markets/forex/": ('<dl class="pulse"', "currencies"),
+    "/markets/capital-markets/": ('<dl class="pulse"', "curve"),
+    "/markets/china-macro/": ('<dl class="pulse"', "graph"),
+    "/gift-city/": ('<section aria-labelledby="questions-title">', "india"),
+    "/developers": ('<section class="grid"', "ask"),
+    "/agents/quant/": ("<h2>Get a first result</h2>", "ask"),
+}
+ROOM = re.compile(r'<div class="x-(?:stage|graph) is-[a-z -]+" data-x-(?:stage|graph)></div>')
 # A page's current research chrome: the skip link (when present) and the header.
 RESEARCH_HEADER = re.compile(
     r'(?:<a class="research-skip" href="#[^"]*">Skip to content</a>\s*)?<header class="research-header"[^>]*>.*?</header>',
@@ -41,6 +68,25 @@ RESEARCH_HEADER = re.compile(
 
 def attach_context(source: str) -> str:
     return source if CONTEXT in source else source.replace("</body>", CONTEXT + "</body>", 1)
+
+
+def room(what: str) -> str:
+    """The empty holder a drawing fills. The China page draws a graph, every other page a stage."""
+    part = "graph" if what == "graph" else "stage"
+    return f'<div class="x-{part} is-{what}" data-x-{part}></div>'
+
+
+def attach_explore(source: str, path: str, lines: str = EXPLORE) -> str:
+    """The drawings' lines, the attribute their styles stand on, and the page's room for its own drawing."""
+    source = ROOM.sub("", source.replace(EXPLORE, "").replace(STILL, ""))
+    source = source.replace("</head>", lines + "</head>", 1)
+    source = re.sub(r"<html\b[^>]*>", lambda m: m[0] if " data-explore" in m[0] else m[0][:-1] + " data-explore>", source, count=1)
+    before, what = ROOMS.get(path.removesuffix(".html"), ("", ""))
+    if before:
+        if before not in source:
+            raise ValueError(f"{path} has no place for its drawing: {before}")
+        source = source.replace(before, room(what) + before, 1)
+    return source
 
 
 def _covers(path: str, prefix: str) -> bool:
@@ -147,8 +193,10 @@ def unify_html(source: str, path: str) -> str:
     if target and target != "main":
         source = re.sub(r'class="research-skip" href="#[^"]*"', f'class="research-skip" href="#{target}"', source, count=1)
     if path in SCRIPT_FREE:
-        return source.replace(CONTEXT, "")
-    return attach_context(source)
+        return attach_explore(source.replace(CONTEXT, ""), path, STILL)
+    if path in OWN_APP:
+        return attach_context(source)
+    return attach_context(attach_explore(source, path))
 
 
 def page_path(name: str) -> str:
@@ -165,6 +213,8 @@ REVIEWED = ROOT / "docs" / "google-extended-reviewed-pages.json"
 # The no-JS canonical answer page carries exactly one (ld+json) script by contract
 # (backend/tests/test_public_money_market_discovery.py): no context.js there.
 SCRIPT_FREE = {"/money-markets/"}
+# Telegram's Mini App is framed by Telegram and has controls of its own: the drawings and the search stay out of it.
+OWN_APP = {"/tg/"}
 
 
 def reviewed_pages() -> set[str]:

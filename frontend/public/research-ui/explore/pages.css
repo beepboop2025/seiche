@@ -1,0 +1,328 @@
+/* Seiche's own pages in the explore layer (24 Dec 2026): one left edge on every page, headings and labels in the
+   family's type, and the marks only this site draws. The shared drawings are styled in explore.css. */
+
+/* ---------------------------------------------------------------- one edge */
+html[data-explore].research-interface body > main { box-sizing: border-box; width: min(1320px, calc(100% - 2 * var(--x-gutter))); max-width: none; margin-inline: auto; padding-inline: 0; }
+html[data-explore].research-interface body > main > :is(.x-clock, .x-links, .x-stage) { width: auto; max-width: none; margin-inline: 0; padding-inline: 0; }
+html[data-explore].research-interface :is(body > header.topbar, body > header.mast, body > .top, body > header.support-header, body > nav, body > header:not(.research-header)):not(:has(h1)) { width: min(1320px, calc(100% - 2 * var(--x-gutter))); max-width: none; margin-inline: auto; padding-inline: 0; }
+html[data-explore].research-interface :is(body > header:not(.research-header):has(h1), body:has(> main) > footer:not(.company-footer)) { box-sizing: border-box; width: min(1320px, calc(100% - 2 * var(--x-gutter))); max-width: none; margin-inline: auto; padding-inline: 0; }
+html[data-explore].research-interface main > .top { width: auto; max-width: none; padding-inline: 0; }
+html[data-explore] .company-footer { padding-inline: max(var(--x-gutter), calc((100vw - 1320px) / 2)); }
+
+/* Pages that set their measure on <body>: the letters, the articles, the method pages, the guide and the legal pages.
+   The body is the window now, each part starts at the page's edge, and only reading text keeps a reading width. */
+html[data-explore].research-interface body:not(:has(> main)) { box-sizing: border-box; width: auto; max-width: none; margin: 0; padding: 0 0 56px; }
+html[data-explore].research-interface body:not(:has(> main)) > .research-header { width: auto; margin: 0 0 clamp(26px, 2.6vw, 40px); }
+html[data-explore].research-interface body:not(:has(> main)) > :not(.research-header, .x-tabs, .x-find, .skip, .company-footer, script, style) { box-sizing: border-box; margin-inline: max(var(--x-gutter), calc((100% - 1320px) / 2)); }
+html[data-explore].research-interface body:not(:has(> main)) > :is(p, ul, ol, dl, pre, details, .lede, .body, .foot, .date, .faint, .limit, .gap, .cmd, .answer, .support-payment) { max-width: 760px; }
+html[data-explore].research-interface body:not(:has(> main)) > :is(h1, h3) { max-width: 900px; }
+html[data-explore].research-interface body:not(:has(> main)) > :is(h2, table) { width: calc(100% - 2 * max(var(--x-gutter), calc((100% - 1320px) / 2))); max-width: none; }
+
+/* ---------------------------------------------------------------- the family's type */
+html[data-explore] body > main h1, html[data-explore] body > :is(h1, header:not(.research-header)) h1, html[data-explore] body > h1 { max-width: 22ch; margin: 12px 0 20px; font-family: var(--research-display); font-size: clamp(34px, 4.1vw, 60px); font-weight: 300; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
+html[data-explore] body > main h1 :is(em, span, strong, b) { color: inherit; font-style: normal; }
+html[data-explore] body:has(> .body) > h1 { max-width: 26ch; font-size: clamp(31px, 3.4vw, 50px); line-height: 1.1; }
+html[data-explore] body > main :is(section, article) > h2, html[data-explore] body > main > h2, html[data-explore] body > main .section-head h2, html[data-explore] body > h2 { margin: 0 0 16px; padding: 0; background: none; color: var(--research-text); font-family: var(--research-font); font-size: clamp(22px, 1.95vw, 28px); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; text-transform: none; text-wrap: balance; }
+html[data-explore] body > h2 { margin-top: 46px; padding-top: 30px; border: 0; border-top: 1px solid var(--research-line); }
+html[data-explore] body > main :is(h3, dt, th, small, .kicker, .eyebrow, .label, .status, .domain .jump, .network small, .hub-rule, .network-kicker, .meta, .share a, .breadcrumbs, .pulse small), html[data-explore] body > :is(.date, .foot, h3) { letter-spacing: 0; text-transform: none; }
+html[data-explore] body > main :is(dt, .kicker, .eyebrow, .label, .hub-rule, .network-kicker, .network small, .meta, .breadcrumbs, .pulse small), html[data-explore] body > .date { color: var(--research-muted); font-family: var(--research-font); font-size: 13.5px; font-weight: 400; line-height: 1.5; }
+html[data-explore] body > main th, html[data-explore] body > :not(main) th { color: var(--research-muted); font: 500 13px/1.4 var(--research-font); letter-spacing: 0; text-transform: none; }
+html[data-explore] body > :is(.body, p, ul, ol) { font-size: 16px; line-height: 1.7; }
+html[data-explore] body > .lede { max-width: 62ch; margin-bottom: 30px; color: var(--research-muted); font-size: clamp(17px, 1.35vw, 19px); line-height: 1.55; }
+html[data-explore] body > .body h2 { margin: 40px 0 14px; color: var(--research-text); font-size: clamp(21px, 1.8vw, 26px); font-weight: 400; line-height: 1.25; letter-spacing: -.02em; }
+html[data-explore] body > .body h3 { margin: 28px 0 10px; font-size: 17px; font-weight: 550; }
+
+/* ---------------------------------------------------------------- the markets pages: lines and air */
+html[data-explore] main.shell > article > .hero, html[data-explore] main.shell > .hero { gap: 28px clamp(32px, 5vw, 80px); padding: clamp(34px, 4vw, 60px) 0 34px; }
+html[data-explore] main .hero p, html[data-explore] main .lede { max-width: 62ch; font-size: clamp(16px, 1.3vw, 18.5px); line-height: 1.6; }
+html[data-explore] main .receipt { padding: 20px 0 0; border: 0; border-top: 1px solid var(--research-line); border-radius: 0; background: none; }
+html[data-explore] main .receipt strong { font: 300 clamp(26px, 2.4vw, 34px)/1.15 var(--research-display); letter-spacing: -.03em; }
+html[data-explore] main .receipt p { color: var(--research-muted); font-size: 13.5px; line-height: 1.6; }
+html[data-explore] main .pulse { margin-bottom: 0; border-width: 1px 0; }
+html[data-explore] main .pulse div { min-height: 0; padding: 18px 20px 20px 0; border: 0; }
+html[data-explore] main .pulse dt { min-height: 0; }
+html[data-explore] main .pulse dd { margin-top: 8px; font: 300 clamp(26px, 2.4vw, 34px)/1.1 var(--research-display); letter-spacing: -.03em; }
+html[data-explore] main.shell section { padding: clamp(34px, 4vw, 56px) 0; }
+html[data-explore] main.shell section.x-stage { padding: clamp(30px, 3.4vw, 48px) 0; }
+html[data-explore] main .section-head p { font-size: 15.5px; line-height: 1.6; }
+html[data-explore] main .answer-block { max-width: 78ch; padding: 0 0 0 22px; border-left: 1px solid var(--research-line-strong); background: none; font-size: 16px; }
+html[data-explore] main .constellation { gap: 0 32px; }
+html[data-explore] main .domain { display: flex; flex-direction: column; min-height: 0; padding: 20px 0 26px; border: 0; border-top: 1px solid var(--research-line); border-radius: 0; background: none; }
+html[data-explore] main .domain::after { content: none; }
+html[data-explore] main .domain h3 { margin: 12px 0 8px; font-size: 21px; font-weight: 400; letter-spacing: -.015em; }
+html[data-explore] main .domain :is(p, ul) { font-size: 14px; line-height: 1.6; }
+html[data-explore] main .domain .jump { position: static; margin-top: auto; padding-top: 12px; font: 14px/1.4 var(--research-font); }
+html[data-explore] main .status { align-self: start; padding: 3px 8px; border-radius: 4px; font: 12px/1.35 var(--research-font); }
+html[data-explore] main .table-wrap { border: 0; border-top: 1px solid var(--research-line); border-radius: 0; }
+html[data-explore] main.shell :is(th, td) { padding: 12px 18px 12px 0; border-bottom-color: var(--research-line); background: none; }
+html[data-explore] main.shell td { font-size: 14px; line-height: 1.55; }
+html[data-explore] main.shell td strong { font-size: 14.5px; }
+html[data-explore] main.shell td code { font-size: 12.5px; }
+html[data-explore] main .ledger { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 32px; border: 0; }
+html[data-explore] main .ledger article { min-height: 0; padding: 18px 0 24px; border: 0; border-top: 1px solid var(--research-line); background: none; }
+html[data-explore] main .ledger h3 { margin: 8px 0 6px; font-size: 17px; font-weight: 500; }
+html[data-explore] main .ledger :is(p, code) { font-size: 13.5px; line-height: 1.55; }
+html[data-explore] main :is(.source-grid, .api-grid, .limitations, .clock-list) { gap: 0 32px; }
+html[data-explore] main :is(.source, .api, .limit, .clock-list div) { padding: 17px 0 21px; border: 0; border-top: 1px solid var(--research-line); border-radius: 0; background: none; }
+html[data-explore] main :is(.source, .api, .limit) strong { font-size: 15.5px; font-weight: 500; }
+html[data-explore] main :is(.source span, .api span, .limit p, .clock-list dd) { font-size: 14px; line-height: 1.6; }
+html[data-explore] main :is(.source, .api) code { font-size: 12.5px; }
+html[data-explore] main .clock-list dt { color: var(--research-text); font-size: 15.5px; font-weight: 500; }
+html[data-explore] main .citation { padding: 0 0 0 22px; border: 0; border-left: 1px solid var(--research-line-strong); background: none; }
+html[data-explore] main .citation code { font-size: 12.5px; }
+html[data-explore] main :is(.fineprint, footer) { font: 13px/1.7 var(--research-font); }
+html[data-explore] main .breadcrumbs { padding-top: 26px; }
+
+/* ---------------------------------------------------------------- questions, tools and the two hand-written families */
+html[data-explore] main .answer { max-width: 62ch; font-size: clamp(17px, 1.45vw, 20px); line-height: 1.55; }
+html[data-explore] main > article { max-width: none; }
+html[data-explore] main > article > :is(p, div.review, ul, ol), html[data-explore] main > article > section > :is(p, ul, ol), html[data-explore] main > p { max-width: 74ch; }
+html[data-explore] .question-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 32px; margin: 0; padding: 0; list-style: none; }
+html[data-explore] .question-list li { margin: 0; padding: 18px 0 26px; border: 0; border-top: 1px solid var(--research-line); }
+html[data-explore] .question-list h2 { margin: 0 0 10px; font-size: 21px; font-weight: 400; line-height: 1.28; letter-spacing: -.015em; }
+html[data-explore] main.shell > .hero { max-width: none; }
+html[data-explore] main.shell > .hero > p { max-width: 62ch; }
+html[data-explore] main .grid { gap: 0 clamp(28px, 3.4vw, 56px); }
+html[data-explore] main .grid > .card, html[data-explore] main > section.card, html[data-explore] main .route .card { padding: 22px 0 28px; border: 0; border-top: 1px solid var(--research-line); border-radius: 0; background: none; }
+html[data-explore] main .card h2, html[data-explore] main .card h3 { font-size: 20px; font-weight: 400; letter-spacing: -.015em; }
+html[data-explore] :is(main .btn, main .cta a, .authority-actions button, .authority-actions a) { border-radius: 4px; }
+html[data-explore] main > header { padding-top: clamp(34px, 4vw, 60px); }
+
+/* ---------------------------------------------------------------- the investigations */
+html[data-explore] .hub-hero { padding: clamp(34px, 4vw, 60px) 0 34px; }
+html[data-explore] .story-hero { padding: clamp(34px, 4vw, 60px) 0 34px; }
+html[data-explore] body > main .story-hero h1, html[data-explore] body > main .hub-hero h1 { max-width: 20ch; font-size: clamp(36px, 4.8vw, 70px); }
+html[data-explore] .feature { min-height: 420px; border-color: var(--research-line); border-radius: 6px; }
+html[data-explore] .feature h2 { font-size: clamp(28px, 3vw, 44px); font-weight: 300; line-height: 1.08; letter-spacing: -.03em; }
+html[data-explore] .network { gap: 0 32px; }
+html[data-explore] .network a { min-height: 0; padding: 18px 0 26px; border: 0; border-top: 1px solid var(--research-line); border-radius: 0; background: none; }
+html[data-explore] .network a:hover { background: none; }
+html[data-explore] .network a:hover h3 { color: var(--research-accent); }
+html[data-explore] .network h3 { margin: 10px 0 8px; font-weight: 400; letter-spacing: -.015em; }
+html[data-explore] .network p { font-size: 14px; line-height: 1.55; }
+html[data-explore] .hero-chart { border-color: var(--research-line); border-radius: 6px; box-shadow: none; }
+html[data-explore] :is(.countercase, .falsifier) { padding: 0 0 0 22px; border: 0; border-left: 1px solid var(--research-line-strong); border-radius: 0; background: none; }
+html[data-explore] .story-shell .pull { border-left: 1px solid var(--research-line-strong); font-weight: 300; }
+html[data-explore] .story-grid > .ledger { display: block; border-top: 1px solid var(--research-line); }
+html[data-explore] .story-grid > .ledger :is(p, dd) { font-size: 13.5px; line-height: 1.55; }
+html[data-explore] .product-cta { padding: 26px 0; border-block: 1px solid var(--research-line); border-radius: 0; background: none; color: var(--research-text); }
+html[data-explore] .product-cta p { color: var(--research-muted); font-size: 14.5px; }
+html[data-explore] .product-cta a { border-color: var(--research-line-strong); border-radius: 4px; font: 500 14px/1.3 var(--research-font); }
+html[data-explore] .product-cta a:hover { border-color: var(--research-text); background: none; color: var(--research-text); }
+
+/* ---------------------------------------------------------------- the letters and the articles as a list */
+html[data-explore].research-interface body > .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 0 32px; margin-top: 8px; }
+html[data-explore] .cards > .card { padding: 20px 0 24px; border: 0; border-top: 1px solid var(--research-line); border-radius: 0; background: none; text-decoration: none; }
+html[data-explore] .cards > .card[hidden] { display: none; }
+html[data-explore] .card .date { color: var(--research-muted); font: 13px/1.5 var(--research-font); letter-spacing: 0; text-transform: none; }
+html[data-explore] .card .card-title { margin: 7px 0 8px; color: var(--research-text); font-size: 19px; font-weight: 400; line-height: 1.3; letter-spacing: -.015em; }
+html[data-explore] .card .card-sum { color: var(--research-muted); font-size: 14px; line-height: 1.55; }
+html[data-explore] .card .read { margin-top: 10px; font: 13.5px/1.4 var(--research-font); letter-spacing: 0; text-transform: none; }
+html[data-explore] .cards > .card:hover .card-title { color: var(--research-accent); }
+
+/* a text at the left edge, its map beside it */
+.x-rail { display: none; }
+.x-mark-end { height: 0; }
+@media (min-width: 1200px) {
+  html[data-explore].research-interface body:has(> .x-rail) { display: grid; grid-template-columns: [full-start] max(var(--x-gutter), calc((100% - 1320px) / 2)) [page-start] minmax(0, 720px) [text-end] clamp(56px, 7vw, 120px) [rail-start] minmax(0, 1fr) [page-end] max(var(--x-gutter), calc((100% - 1320px) / 2)) [full-end]; align-items: start; }
+  html[data-explore].research-interface body:has(> .x-rail) > :not(.research-header, .x-tabs, .x-find, .skip, .company-footer, script, style) { grid-column: page; margin-inline: 0; }
+  html[data-explore].research-interface body:has(> .x-rail) > :is(.research-header, .company-footer) { grid-column: full; }
+  html[data-explore].research-interface body:has(> .x-rail) > .body { grid-column: page-start / text-end; }
+  html[data-explore].research-interface body:has(> .x-rail) > .x-rail { display: block; grid-column: rail-start / page-end; position: sticky; top: 88px; }
+  html[data-explore].research-interface body:has(> .x-rail) > :is(.x-clock, .x-stage) { width: 100%; }
+  html[data-explore] body:has(> .x-rail) > .x-links { display: none; }
+}
+
+/* a page's own rules for its headings stay out of the drawings */
+html[data-explore] :is(.x-stage, .x-clock, .x-links) :is(h2, h3) { padding: 0; background: none; color: var(--research-text); text-transform: none; }
+html[data-explore] [data-x-graph] { margin: 0 auto clamp(30px, 3.4vw, 48px); }
+
+/* ---------------------------------------------------------------- dated strips on one clock */
+.x-told { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 28px; align-items: start; min-height: 132px; }
+.x-stage:is(.is-markets, .is-currencies) .x-told { min-height: 107px; }
+.x-stage.is-india .x-told { min-height: 128px; }
+.x-date { display: block; font: 300 clamp(32px, 3.1vw, 44px)/1.15 var(--research-display); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+html[data-explore] .x-days .x-says { max-width: 64ch; margin: 5px 0 0; color: var(--research-text); font-size: 18px; font-weight: 500; line-height: 1.38; letter-spacing: -.01em; }
+html[data-explore] .x-days .x-also { max-width: 78ch; margin: 4px 0 0; color: var(--research-muted); font-size: 14.5px; line-height: 1.5; }
+.x-does { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+html[data-explore] .x-stage :is(.x-go, .x-hold) { min-height: 40px; padding: 8px 16px; border: 1px solid #393f48; border-radius: 4px; font-size: 14px; white-space: nowrap; }
+html[data-explore] .x-stage .x-go { border-color: var(--x-lit); background: var(--x-lit); color: #000; font-weight: 600; }
+html[data-explore] .x-stage .x-hold:hover { border-color: var(--research-text); }
+html[data-explore] .x-stage .x-hold[aria-pressed=true] { border-color: var(--x-lit); background: rgba(171,199,255,.12); color: var(--x-lit); }
+.x-dated { margin-top: 14px; cursor: crosshair; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+html[data-explore] .x-dated:focus-visible { outline: 2px solid var(--x-lit); outline-offset: 6px; }
+.x-row { position: relative; display: grid; grid-template-columns: 220px minmax(0, 1fr) 118px; column-gap: 20px; align-items: stretch; }
+.x-row > b { align-self: center; font-size: 14px; font-weight: 500; line-height: 1.3; }
+.x-row > b small { display: block; margin-top: 1px; color: var(--research-muted); font-size: 12px; font-weight: 400; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.x-lane { position: relative; min-height: var(--x-lane, 44px); border-bottom: 1px solid var(--research-line); }
+.x-lane svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.x-lane path { fill: none; stroke: none; vector-effect: non-scaling-stroke; }
+.x-lane path.x-spread { fill: rgba(171,199,255,.26); }
+.x-lane path.x-main { stroke: var(--x-lit); stroke-width: 2; }
+.x-lane path.x-set { stroke: var(--research-text); stroke-width: 1.6; }
+.x-lane path.x-line { stroke: var(--research-muted); stroke-width: 1.6; }
+.x-lane path.x-nought { stroke: var(--research-line-strong); stroke-width: 1; }
+.x-lane path.x-high { fill: var(--research-warn); }
+.x-lane path.x-low { fill: var(--research-reference); }
+.x-lane path.x-up { fill: var(--x-over); }
+.x-lane path.x-down { fill: var(--x-short); }
+/* the chosen day, and the days between it and the day that is held: moved and scaled, never laid out again */
+.x-lane::after { content: ""; position: absolute; z-index: 2; top: 0; bottom: -1px; left: 0; width: calc(100% / var(--days)); transform: translateX(calc(var(--day) * 100%)); background: linear-gradient(90deg, transparent calc(50% - .5px), var(--research-text) 0, var(--research-text) calc(50% + .5px), transparent 0); pointer-events: none; }
+.is-held .x-lane::before { content: ""; position: absolute; inset: 0 0 -1px; background: rgba(171,199,255,.13); transform-origin: left; transform: translateX(calc(min(var(--held), var(--day)) / var(--days) * 100%)) scaleX(calc((max(var(--held), var(--day)) - min(var(--held), var(--day)) + 1) / var(--days))); pointer-events: none; }
+/* the opening: a cover slides off each strip, once, as on the front page */
+.x-row::after { content: ""; position: absolute; z-index: 1; grid-column: 2; inset: 0; background: var(--research-bg); transform: scaleX(0); transform-origin: right; animation: x-open 1.2s cubic-bezier(.3, .1, .2, 1); pointer-events: none; }
+@keyframes x-open { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.x-now { align-self: center; min-width: 0; }
+.x-value { display: block; font-size: 14.5px; font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.x-value.is-tight { color: var(--research-warn); font-weight: 600; }
+.x-value.is-none { color: var(--research-muted); font-size: 13px; font-weight: 400; }
+.x-moved { display: block; min-height: 1.35em; color: var(--x-lit); font-size: 12.5px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.x-row.is-months .x-lane { min-height: 32px; }
+.x-row.is-months .x-lane > span { position: absolute; bottom: 12px; padding-left: 5px; border-left: 1px solid var(--research-line-strong); color: var(--research-muted); font-size: 12px; line-height: 1.1; white-space: nowrap; }
+.x-row.is-months u { position: absolute; bottom: -.5px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--x-lit); text-decoration: none; }
+.x-stops { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+html[data-explore] .x-stage .x-stops button { min-height: 36px; padding: 6px 11px; border: 1px solid #393f48; border-radius: 4px; color: var(--research-text-secondary); font-size: 13px; line-height: 1.3; }
+.x-stops b { color: var(--x-lit); font-weight: 600; }
+html[data-explore] .x-stage .x-stops button:is(:hover, [aria-pressed=true]) { border-color: var(--research-text); color: var(--research-text); }
+.x-keys { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 15px 0 0; color: var(--research-muted); font-size: 12.5px; line-height: 1.45; }
+.x-keys span { display: inline-flex; align-items: center; gap: 8px; }
+.x-keys i { flex: none; width: 16px; height: 2px; background: var(--research-text); }
+.x-keys i.x-main { height: 3px; background: var(--x-lit); }
+.x-keys i.x-line { background: var(--research-muted); }
+.x-keys i.x-spread { height: 12px; background: rgba(171,199,255,.26); }
+.x-keys i:is(.x-high, .x-low, .x-up, .x-down) { width: 12px; height: 12px; background: var(--research-warn); }
+.x-keys i.x-low { background: var(--research-reference); }
+.x-keys i.x-up { background: var(--x-over); }
+.x-keys i.x-down { background: var(--x-short); }
+.x-keys i.x-was { width: 9px; height: 9px; border: 1.5px solid var(--x-idle); border-radius: 50%; background: #000; }
+.x-scroll { max-height: 380px; margin-top: 10px; overflow: auto; border: 1px solid var(--research-line); border-radius: 6px; }
+html[data-explore] .x-stage .x-scroll table { width: max-content; min-width: 100%; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+html[data-explore] .x-stage .x-scroll :is(th, td) { padding: 8px 14px; text-align: right; white-space: nowrap; }
+html[data-explore] .x-stage .x-scroll thead th { position: sticky; top: 0; z-index: 1; max-width: 150px; background: var(--research-surface); white-space: normal; vertical-align: bottom; line-height: 1.3; }
+html[data-explore] .x-stage .x-scroll tr > th:first-child { position: sticky; left: 0; background: var(--research-surface); text-align: left; }
+.x-table summary { width: max-content; max-width: 100%; }
+.x-table[open] > summary { color: var(--research-text); }
+html[data-explore] .x-terms ul { max-width: 96ch; margin: 8px 0 0; padding: 0; list-style: none; }
+html[data-explore] .x-terms li { margin: 0 0 8px; color: var(--research-text-secondary); font-size: 13px; line-height: 1.6; }
+.x-terms b { color: var(--research-text); font-weight: 500; }
+.x-later:not(:empty) { margin-top: 38px; padding-top: 30px; border-top: 1px solid var(--research-line); }
+html[data-explore] .x-stage .x-later .x-head h3 { font-size: clamp(22px, 1.95vw, 28px); font-weight: 400; letter-spacing: -.02em; }
+.x-stage.is-empty { min-height: 0; }
+
+/* ---------------------------------------------------------------- ten money markets */
+.x-market { display: grid; grid-template-columns: 190px minmax(0, 1fr) 168px 250px; column-gap: 24px; align-items: center; width: 100%; }
+html[data-explore] .x-markets button.x-market { padding: 9px 0; border-top: 1px solid var(--research-line); }
+html[data-explore] .x-markets button.x-market:is(:hover, [aria-pressed=true]) { background: linear-gradient(90deg, transparent, rgba(242,241,236,.06) 8%, rgba(242,241,236,.06) 92%, transparent); }
+html[data-explore] .x-markets button.x-market[aria-pressed=true] .x-who b { color: var(--x-lit); }
+.x-market.is-head { padding-bottom: 6px; color: var(--research-muted); font-size: 13px; }
+.x-market .x-who b { display: block; font-size: 15px; font-weight: 500; line-height: 1.3; }
+.x-market small { display: block; color: var(--research-muted); font-size: 12.5px; line-height: 1.4; }
+.x-market .x-level { min-width: 0; min-height: 34px; }
+.x-market.is-head .x-level { min-height: 18px; }
+.x-level svg { display: block; }
+.x-stage svg .x-band { fill: rgba(171,199,255,.2); }
+.x-stage svg .x-policy { fill: var(--research-text); }
+.x-stage svg .x-policy.is-older { fill: #000; stroke: var(--x-idle); stroke-width: 1.5; }
+.x-stage svg .x-point { fill: var(--x-lit); stroke: #000; stroke-width: 1.5; }
+.x-stage svg .x-tie { fill: none; stroke: rgba(171,199,255,.5); stroke-width: 3; }
+.x-stage .x-level svg text { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.x-market .x-level circle ~ text { fill: var(--research-text); }
+.x-gap b { display: block; font-size: 15px; font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.x-gap b.is-over { color: var(--research-warn); }
+.x-meter { position: relative; display: block; height: 3px; margin: 6px 5px 7px; border-radius: 2px; background: var(--x-quiet); }
+.x-meter i { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--research-text); }
+
+/* ---------------------------------------------------------------- currencies */
+.x-stage .x-fx svg text { font-size: 13px; font-variant-numeric: tabular-nums; }
+.x-stage .x-fx svg .x-num { fill: var(--research-text); }
+.x-fxrow { cursor: pointer; }
+.x-fxrow:is(:hover, :focus-visible, .is-on) .x-column { fill: rgba(242,241,236,.07); }
+.x-stage svg .x-fxrow.is-on .x-name { fill: var(--x-lit); }
+html[data-explore] .x-stage .x-fxrow:focus-visible { outline: 2px solid var(--x-lit); outline-offset: -2px; }
+.x-pick { display: inline-flex; align-items: center; gap: 8px; color: var(--research-muted); font-size: 13.5px; }
+
+/* ---------------------------------------------------------------- yield curves */
+.x-curve { display: grid; gap: 26px clamp(36px, 5vw, 80px); }
+@media (min-width: 1000px) { .x-curve { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: start; } }
+.x-curve svg { cursor: crosshair; }
+.x-stage svg .x-now-line { fill: none; stroke: var(--x-lit); stroke-width: 2; stroke-linejoin: round; }
+.x-stage svg .x-then { fill: none; stroke: var(--x-idle); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.x-stage svg .x-was { fill: #000; stroke: var(--x-idle); stroke-width: 1.5; }
+.x-curve svg .x-tie { stroke-width: 1.5; }
+.x-node.is-on .x-column { fill: rgba(242,241,236,.08); }
+html[data-explore] .x-stage .x-slopes h3 { margin: 0 0 8px; color: var(--research-muted); font: 500 13.5px/1.4 var(--research-font); letter-spacing: 0; }
+html[data-explore] .x-slopes ul { margin: 0; padding: 0; list-style: none; }
+.x-slopes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 14px; margin: 0; padding: 10px 0; border-top: 1px solid var(--research-line); }
+.x-slopes b { font-size: 14.5px; font-weight: 500; }
+.x-slopes span { font-size: 15px; font-variant-numeric: tabular-nums; }
+.x-slopes small { grid-column: 1 / -1; color: var(--research-muted); font-size: 12.5px; }
+
+/* ---------------------------------------------------------------- asking the API */
+.x-fields { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+html[data-explore] .x-stage .x-line-code { display: block; margin: 16px 0; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--research-line); border-radius: 6px; background: var(--research-surface); color: var(--research-text); font: 13px/1.6 var(--research-code); white-space: nowrap; }
+.is-ask .x-does { justify-content: flex-start; }
+.x-answer { margin-top: 18px; }
+.x-tree { max-height: 460px; overflow: auto; padding: 8px 16px 12px; border: 1px solid var(--research-line); border-radius: 6px; font: 13px/1.6 var(--research-code); }
+html[data-explore] .x-tree p { margin: 0; padding: 3px 0; font: inherit; overflow-wrap: anywhere; }
+.x-tree b { color: var(--research-muted); font-weight: 400; }
+.x-tree summary { min-height: 28px; padding: 3px 0; cursor: pointer; }
+.x-tree summary small { color: var(--research-muted); font-size: 12px; }
+.x-tree details { margin: 0; }
+.x-tree details > div { margin-left: 5px; padding-left: 16px; border-left: 1px solid var(--research-line); }
+.x-tree .is-none { color: var(--research-muted); }
+
+/* The shared header is the front page's to the pixel on every page, whatever a page says about its own nav, links, buttons
+   and type: it holds still while the page under it changes. The search button's place is kept before the button is there. */
+html[data-explore] .research-header { font: 400 13px/normal var(--research-font); letter-spacing: 0; text-align: left; }
+html[data-explore] .research-header nav { flex-wrap: nowrap; justify-content: normal; width: auto; font: inherit; }
+html[data-explore] .research-header .research-network { max-width: none; }
+html[data-explore] .research-header .research-tabs a { line-height: 20px; }
+html[data-explore] .research-header button.research-search { display: inline-flex; align-items: center; justify-content: center; width: 62px; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--research-muted); font: 500 13.5px/1 var(--research-font); letter-spacing: 0; text-transform: none; white-space: nowrap; cursor: pointer; }
+@media (scripting: enabled) and (min-width: 761px) { html[data-explore] .research-network + .research-api { margin-left: 90px; } }
+html[data-explore] .research-header button.research-search:hover { background: none; color: var(--research-text); }
+
+/* The room each drawing takes once it is drawn, for its longest day, so the page below it stays where it is when the
+   drawing comes. Measured in a browser at each width; a drawing that is taller than its room simply takes more. */
+.x-graph.is-graph { min-height: 466px; }
+.x-stage.is-dollars { --x-room: 1021px; } .x-stage.is-few { --x-room: 902px; } .x-stage.is-some { --x-room: 829px; } .x-stage.is-markets { --x-room: 882px; } .x-stage.is-currencies { --x-room: 1415px; } .x-stage.is-curve { --x-room: 806px; } .x-stage.is-india { --x-room: 938px; } .x-stage.is-ask { --x-room: 354px; } .x-stage.is-days { --x-room: 400px; }
+@media (max-width: 1180px) { .x-stage.is-dollars { --x-room: 1041px; } .x-stage.is-few { --x-room: 905px; } .x-stage.is-some { --x-room: 839px; } .x-stage.is-markets { --x-room: 882px; } .x-stage.is-currencies { --x-room: 1421px; } .x-stage.is-curve { --x-room: 813px; } .x-stage.is-india { --x-room: 976px; } .x-stage.is-ask { --x-room: 350px; } .x-stage.is-days { --x-room: 373px; } }
+@media (max-width: 999px) { .x-stage.is-curve { --x-room: 1121px; } }
+@media (max-width: 978px) { .x-stage.is-currencies { --x-room: 1845px; } }
+@media (max-width: 880px) { .x-stage.is-dollars { --x-room: 1131px; } .x-stage.is-few { --x-room: 995px; } .x-stage.is-some { --x-room: 922px; } .x-stage.is-ask { --x-room: 409px; } .x-stage.is-days { --x-room: 379px; } .x-stage.is-india { --x-room: 1019px; } }
+@media (max-width: 760px) { .x-stage.is-dollars { --x-room: 1486px; } .x-stage.is-few { --x-room: 1240px; } .x-stage.is-some { --x-room: 1196px; } .x-stage.is-markets { --x-room: 1313px; } .x-stage.is-currencies { --x-room: 2123px; } .x-stage.is-curve { --x-room: 1160px; } .x-stage.is-india { --x-room: 1230px; } .x-stage.is-ask { --x-room: 455px; } .x-stage.is-days { --x-room: 432px; } }
+@media (max-width: 480px) { .x-stage.is-dollars { --x-room: 1628px; } .x-stage.is-few { --x-room: 1352px; } .x-stage.is-some { --x-room: 1313px; } .x-stage.is-markets { --x-room: 1333px; } .x-stage.is-currencies { --x-room: 2192px; } .x-stage.is-curve { --x-room: 1246px; } .x-stage.is-india { --x-room: 1367px; } .x-stage.is-ask { --x-room: 479px; } .x-stage.is-days { --x-room: 446px; } }
+@media (max-width: 415px) { .x-stage.is-dollars { --x-room: 1694px; } .x-stage.is-few { --x-room: 1447px; } .x-stage.is-some { --x-room: 1355px; } .x-stage.is-markets { --x-room: 1387px; } .x-stage.is-currencies { --x-room: 2340px; } .x-stage.is-curve { --x-room: 1308px; } .x-stage.is-india { --x-room: 1473px; } }
+.x-stage:is(.is-late, .is-silent) { min-height: 0; }
+.x-stage.is-silent > :not(.x-head, .x-bar) { display: none; }
+
+/* ---------------------------------------------------------------- narrower windows */
+@media (max-width: 1180px) { .x-told { min-height: 142px; } .x-stage:is(.is-markets, .is-currencies) .x-told { min-height: 121px; } .x-stage.is-india .x-told { min-height: 141px; } }
+@media (max-width: 1079px) {
+  .x-row { grid-template-columns: 176px minmax(0, 1fr) 104px; column-gap: 16px; }
+  .x-market { grid-template-columns: 160px minmax(0, 1fr) 132px; }
+  .x-market > :is(.x-past, span:nth-child(4)) { display: none; }
+}
+@media (max-width: 880px) { .x-told { min-height: 165px; } .x-stage.is-india .x-told { min-height: 161px; } }
+@media (max-width: 760px) {
+  .x-told { grid-template-columns: minmax(0, 1fr); min-height: 190px; align-content: start; }
+  .x-stage:is(.is-markets, .is-currencies) .x-told { min-height: 168px; }
+  .x-stage.is-india .x-told { min-height: 188px; }
+  .x-does { justify-content: flex-start; }
+  .x-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .x-row > .x-lane { grid-column: 1 / -1; order: 3; }
+  .x-row > :is(b, .x-now) { padding-top: 9px; }
+  .x-row > .x-now { text-align: right; }
+  .x-row.is-months > :is(b, span) { display: none; }
+  .x-row::after { content: none; }
+  .x-market { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; }
+  .x-market > .x-level { grid-column: 1 / -1; order: 3; }
+  .x-market > .x-gap { text-align: right; }
+  .x-market.is-head > span:not(.x-level) { display: none; }
+  html[data-explore] main :is(.source-grid, .api-grid, .limitations, .clock-list, .constellation) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 470px) { .x-told { min-height: 215px; } .x-stage.is-india .x-told { min-height: 210px; } }
+@media (max-width: 415px) { .x-told { min-height: 237px; } .x-stage:is(.is-markets, .is-currencies) .x-told { min-height: 192px; } }
+@media (max-width: 380px) { .x-stage.is-india { --x-room: 1522px; } .x-stage.is-india .x-told { min-height: 235px; } }
+@media (prefers-reduced-motion: reduce) { .x-row::after { content: none; } }
+@media (forced-colors: active) { .x-lane path, .x-keys i { forced-color-adjust: none; } .x-lane::after { background: Highlight; } }
+@media print { .x-does, .x-stops { display: none !important; } }

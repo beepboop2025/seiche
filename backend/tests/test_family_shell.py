@@ -104,6 +104,35 @@ def test_the_shell_constants_match_the_static_page_shell_script():
     assert f"CONTEXT = '{family_shell.CONTEXT}'" in source
 
 
+def test_both_makers_of_pages_bring_the_drawings_with_the_same_lines():
+    """The committed pages get them from scripts/research_shell.py, the pages written at publish time from here."""
+    script = REPO / "scripts" / "research_shell.py"
+    if not script.is_file() or not HEADER_FILE.is_file():
+        pytest.skip("the repository scripts are not part of this install")
+    spec = importlib.util.spec_from_file_location("seiche_research_shell", script)
+    shell = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(shell)
+    assert family_shell.EXPLORE == shell.EXPLORE
+    for what in ("dollars is-some", "dollars is-few", "days"):
+        assert family_shell.room(what) == shell.room(what)
+    # Every file the lines name is one of ours and is in the tree.
+    named = re.findall(r'(?:href|src)="([^"]+)"', family_shell.EXPLORE)
+    assert len(named) == 3
+    for href in named:
+        assert href.startswith("/research-ui/explore/") and (PUBLIC / href.lstrip("/")).is_file(), href
+    # Writing a page's shell again changes nothing, with a drawing, without one, and on the page that has no script.
+    for path in ("/markets/", "/questions/sofr-iorb-spread/", "/agents/quant/", "/money-markets/"):
+        page = (PUBLIC / path.strip("/") / "index.html").read_text(encoding="utf-8")
+        assert shell.unify_html(page, path) == page, path
+
+
+@pytest.mark.parametrize("name", ["methodology.html", "skeptic.html", "ampleness.html", "referee.html"])
+def test_each_generated_page_brings_the_drawings_once(pages, name):
+    page = pages[name]
+    assert page.count(family_shell.EXPLORE) == 1 and page.index(family_shell.EXPLORE) < page.index("</head>"), name
+    assert re.search(r"<html\b[^>]* data-explore>", page), name
+
+
 @pytest.mark.parametrize("name", ["methodology.html", "skeptic.html", "ampleness.html", "referee.html"])
 def test_each_generated_page_meets_the_frontend_family_contract(pages, name):
     """The assertions of familyInterface.test.mjs, one for one."""

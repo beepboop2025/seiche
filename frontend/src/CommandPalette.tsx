@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Command, ENTRIES, parseCode, score } from "./commands";
 
-// The command line (⌘K / Ctrl+K / `/`). Dual grammar: an uppercase function
+// The command line (⌘K / Ctrl+K). Dual grammar: an uppercase function
 // code or `ASOF 2019-09-12` executes directly on Enter; anything else
 // fuzzy-matches the registry. Ported from LiquiLens's palette, Nocturne skin.
 
