@@ -242,7 +242,7 @@ def test_the_currency_page_reads_fields_its_answer_has():
 def test_a_page_loads_nothing_and_writes_words_as_text(uri, tmp_path):
     page = PAGES[uri]
     for risky in ("src=", "href=", "@import", "url(", "fetch(", "XMLHttpRequest", "WebSocket", "EventSource", "import(", "innerHTML",
-                  "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "localStorage", "document.cookie"):
+                  "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "localStorage", "document.cookie", "[data.method]"):
         assert risky not in page, risky
     links = set(re.findall(r"https?://[^\s\"'`<]+", page)) - {"http://www.w3.org/2000/svg"}
     assert links <= {"https://seiche.info/", "https://seiche.info/markets/forex/"}

@@ -5,12 +5,13 @@ const view = document.getElementById("view");
 
 const host = (() => {
   let last = 0;
-  const waiting = new Map(), on = {};
+  const waiting = new Map(), on = new Map();
   const post = (message) => parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
   addEventListener("message", ({ source, data }) => {
     if (source !== parent || !data || data.jsonrpc !== "2.0") return;
     if (data.method) {
-      on[data.method]?.(data.params || {});
+      const act = on.get(data.method);
+      if (typeof act === "function") act(data.params || {});
       if (data.id !== undefined) post({ id: data.id, result: {} });        // a ping or a closing notice wants a reply
     } else if (waiting.has(data.id)) {
       const [done, failed] = waiting.get(data.id);
@@ -68,7 +69,7 @@ const steady = (line, title, text, words) => {
 
 /** Draws each answer the app hands over: draw(answer, what came beside it) returns the parts, or null when there is nothing to draw. */
 function start(name, schema, draw) {
-  host.on["ui/notifications/tool-result"] = (result) => {
+  host.on.set("ui/notifications/tool-result", (result) => {
     let answer = result.structuredContent;
     if (!answer) try { answer = JSON.parse(result.content?.find((part) => part.type === "text")?.text); } catch { answer = null; }
     const block = result._meta?.[KEY];
@@ -77,8 +78,8 @@ function start(name, schema, draw) {
     if (parts) { status.textContent = ""; view.replaceChildren(...parts.filter(Boolean), status); }
     else only("There is no picture for this answer; the text above has what is on file.");
     view.setAttribute("aria-busy", "false");
-  };
-  host.on["ui/notifications/tool-cancelled"] = () => only("The question was stopped before an answer came.");
+  });
+  host.on.set("ui/notifications/tool-cancelled", () => only("The question was stopped before an answer came."));
   host.ask("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name, version: "1.0.0" }, appCapabilities: { availableDisplayModes: ["inline"] } }).then(() => {
     host.tell("ui/notifications/initialized", {});
     let tall = 0;
