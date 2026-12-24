@@ -1,4 +1,6 @@
 # SEICHE
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-beepboop2025-seiche-f83d7e54/badge.svg)](https://www.tensorblock.co/mcp/servers/github-beepboop2025-seiche-f83d7e54)
+
 
 ## Release scope: 28 October 2026
 
