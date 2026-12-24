@@ -380,10 +380,9 @@ def test_non_jsonrpc_is_invalid_request():
     assert resp["error"]["code"] == mcp.INVALID_REQUEST
 
 
-def test_empty_lists_for_unoffered_capabilities():
-    assert mcp.dispatch({"jsonrpc": "2.0", "id": 1, "method": "resources/list"})[
-        "result"
-    ] == {"resources": []}
+def test_resources_are_the_chat_drawings_and_nothing_else():
+    listed = mcp.dispatch({"jsonrpc": "2.0", "id": 1, "method": "resources/list"})["result"]
+    assert [row["uri"] for row in listed["resources"]] == list(mcp.mcp_views.VIEWS)
 
 
 # ---- prompts ----------------------------------------------------------------

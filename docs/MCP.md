@@ -132,7 +132,8 @@ curl https://api.seiche.info/api/v2/gift-city
 `/api/money-markets` is the full seven-section USD desk. The public
 `money_market_context` MCP tool projects that already assembled engine without
 collecting data or performing a full rebuild. It deterministically re-evaluates
-freshness and the regime at request time, then returns no chart history. Its optional `section` is bounded to
+freshness and the regime at request time, then returns no chart history. A chat app that can show a drawing gets
+the published days for it beside the answer (see [Drawings beside an answer](#drawings-beside-an-answer)). Its optional `section` is bounded to
 `summary`, `policy_corridor`, `secured_distributions`, `repo_segments`,
 `unsecured_funding`, `bills_cash_curve`, `liquidity_buffers`, `mmf_plumbing`,
 `sources`, `methodology`, `diagnostics`, `india`, or `all`.
@@ -292,6 +293,28 @@ Every tool returns structured JSON (or markdown, for `desk_brief`) with explicit
 interpretation fields. The money-market tool keeps `plain_language`,
 `quant_read`, regime, strongest signal, countercase, coverage, freshness and
 caveats in every successful projection.
+
+## Drawings beside an answer
+
+A chat app that supports the MCP Apps standard (version 2026-01-26) can show a drawing with two of the answers.
+Everyone else reads the same text as before.
+
+| Drawing | Address | Beside |
+|---|---|---|
+| Dollar funding, day by day: what overnight cash costs, how much changes hands and where cash sits, on one clock | `ui://funding/v1.html` | `money_market_context`, for `summary`, `all` and the seven USD desk sections |
+| One currency pair day by day, and how far its base currency moved against every other one | `ui://currencies/v1.html` | `market_workbench` |
+
+- The tool's `_meta.ui.resourceUri` names the drawing, `resources/list` lists both, and `resources/read` serves each as one
+  self-contained page (`text/html;profile=mcp-app`). A page loads nothing from the network and keeps nothing.
+- The funding answer still carries no chart history. The days its drawing needs (at most 366) are in the result's `_meta`
+  under `info.seiche/view`, which the standard gives to the page and not to the model. They come from the same snapshot as
+  the answer, and only when the public projection serves the whole desk; otherwise the answer goes out without them and the
+  app says there is no picture.
+- The currency drawing uses only what its answer already holds.
+- A day without a published figure stays open. Nothing is filled or carried forward. Bank reserves are published as the
+  average of the seven days that end on a Wednesday, so they cover those seven days.
+- Listing and reading a page are not tool calls, so they spend nothing of the daily allowance.
+- Apps may keep a page by its address: a changed page takes the next version number (`backend/seiche/mcp_views/`).
 
 ## No payment path
 

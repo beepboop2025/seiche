@@ -90,6 +90,7 @@ def surface(request):
         "instructions": initialized.get("instructions") or "",
         "tools": _rpc("tools/list", public, identity)["tools"],
         "prompts": _rpc("prompts/list", public, identity)["prompts"],
+        "resources": _rpc("resources/list", public, identity)["resources"],
     }
 
 
@@ -133,6 +134,8 @@ def _units(surface):
         yield f"tool {tool['name']}", _tool_text(tool)
     for prompt in surface["prompts"]:
         yield f"prompt {prompt['name']}", _prompt_text(prompt)
+    for page in surface["resources"]:
+        yield f"resource {page['uri']}", f"{page['title']}\n{page['description']}"
 
 
 def _names_in(text: str, names) -> list[str]:

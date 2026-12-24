@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seiche: one currency pair, day by day</title>
+<style>
+/*frame.css*/
+.chart{position:relative;height:196px;margin:6px 0 26px 46px;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart path{fill:none;stroke:var(--go);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.chart i{position:absolute;left:0;right:0;height:1px;background:var(--line)}
+.chart i.first{background:none;border-top:1px dashed #5b616b}
+.chart i.now{left:var(--x);right:auto;top:0;bottom:0;width:2px;height:auto;margin-left:-1px;background:var(--ink)}
+.chart i.dot{left:var(--x);right:auto;top:var(--y);width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--go);border:2px solid #000}
+.chart span{position:absolute;font-size:12px;line-height:16px;white-space:nowrap;color:var(--dim)}
+.chart .up{right:calc(100% + 8px);margin-top:-8px;font-variant-numeric:tabular-nums}
+.chart .month{top:calc(100% + 7px);padding-left:5px;border-left:1px solid #51565f;line-height:1.1;font-size:11.5px}
+.stops button{color:#b9bdc4;font-size:12.5px;padding:4px 8px}
+.stops b{color:var(--go);font-weight:600}
+.stops [aria-pressed=true]{color:var(--ink)}
+.others{border-top:1px solid var(--edge);padding-top:14px;display:grid;gap:10px}
+.others p{min-height:20px}
+.swarm{position:relative;height:var(--tall);margin:0 7px;border-bottom:1px solid var(--line)}
+.swarm::before{content:"";position:absolute;top:0;bottom:0;left:0;width:1px;background:#51565f;transform:translateX(var(--nought));transition:transform .45s cubic-bezier(.3,.1,.2,1)}
+.swarm button{position:absolute;left:-6px;top:-6px;width:12px;height:12px;min-height:0;padding:0;border:1.5px solid #000;border-radius:50%;background:var(--even);transform:translate(var(--x),var(--y));transition:transform .45s cubic-bezier(.3,.1,.2,1)}
+.swarm button::after{content:"";position:absolute;inset:-5px}
+.swarm button.own{background:var(--go);z-index:1}
+.swarm button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:0;z-index:2}
+.ends{display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;gap:6px 16px;font-size:12px;color:var(--dim)}
+.ends span:nth-child(2){text-align:center}.ends span:last-child{text-align:right}
+@media (prefers-reduced-motion:reduce){.swarm button,.swarm::before{transition:none}}
+@media (max-width:560px){.chart{height:170px;margin-left:42px}.stops{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px}.stops button{flex:none}.others p{min-height:60px}.ends{grid-template-columns:1fr 1fr}.ends span:nth-child(2){grid-row:2;grid-column:1/-1;text-align:left}}
+</style>
+</head>
+<body>
+<main id="view" aria-busy="true"><p class="note">Waiting for the answer.</p></main>
+<script>
+"use strict";
+// Draws the pair a market_workbench answer holds, and how far the base currency moved against every other one. All figures
+// are the answer's own: one reference rate for each published day, joined by a line that claims nothing about the days between.
+/*frame.js*/
+
+const PERIODS = [1, 5, 20, 60];
+const coin = (code, amount, digits = 4) => { try { return new Intl.NumberFormat("en", { style: "currency", currency: code, currencyDisplay: "name", minimumFractionDigits: 0, ...(amount === 1 ? { maximumFractionDigits: 0 } : { maximumSignificantDigits: digits }) }).format(amount); } catch { return `${amount} ${code}`; } };
+const plural = (code) => coin(code, 2).slice(2), one = (code) => coin(code, 1).slice(2), capital = (words) => words[0].toUpperCase() + words.slice(1);
+const share = (pct) => { const size = Math.abs(pct); return `${size < 0.05 ? "under 0.1" : size.toFixed(1)}%`; };
+const shape = (tag, set) => { const node = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [key, value] of Object.entries(set)) node.setAttribute(key, value); return node; };
+const round = (spread, parts) => { const raw = spread / parts, ten = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 5, 10].map((one) => one * ten).find((one) => one >= raw); };
+
+/** One day in words: the rate, and how far it is from the first day on the line. */
+function wordsOn(days, n, base, quote, stops) {
+  const now = days[n].value, move = (now / days[0].value - 1) * 100, stop = stops.find((each) => each.n === n);
+  const rate = `${coin(base, 1)} buys ${coin(quote, now)}`;
+  return [`${rate}${stop ? stop.why : ""}.`, n === 0 ? "This is where the line starts." : move === 0 ? `As many as on ${dateText(days[0].date)}, where the line starts.`
+    : `${capital(share(move))} ${move > 0 ? "more" : "less"} than on ${dateText(days[0].date)}, where the line starts.`];
+}
+
+/** The highest and lowest day, and the largest step up and down between two published days no more than a week apart. */
+function stopsIn(days) {
+  const found = [], add = (n, label, why) => { if (n > 0 && !found.some((each) => each.n === n)) found.push({ n, label, why }); };
+  const best = (values, better) => values.reduce((at, value, n) => (value !== null && (at < 0 || better(value, values[at])) ? n : at), -1);
+  const values = days.map((day) => day.value), moves = days.map((day, n) => (n && Date.parse(day.date) - Date.parse(days[n - 1].date) <= 7 * 864e5 ? (day.value / days[n - 1].value - 1) * 100 : null));
+  add(best(values, (a, b) => a > b), "Most", ", the most on this line");
+  add(best(values, (a, b) => a < b), "Least", ", the least on this line");
+  const up = best(moves, (a, b) => a > b), down = best(moves, (a, b) => a < b);
+  if (up > 0 && moves[up] > 0) add(up, "Largest rise", `, ${share(moves[up])} more than the published day before`);
+  if (down > 0 && moves[down] < 0) add(down, "Largest fall", `, ${share(moves[down])} less than the published day before`);
+  return found.sort((a, b) => a.n - b.n);
+}
+
+function pair(days, base, quote) {
+  const last = days.length - 1, stops = stopsIn(days), time = (iso) => Date.parse(`${iso}T00:00:00Z`), from = time(days[0].date), long = time(days[last].date) - from;
+  const values = days.map((day) => day.value), low = Math.min(...values), high = Math.max(...values), gap = round((high - low) || high * 0.02, 4);
+  const floor = Math.floor(low / gap) * gap, roof = Math.max(Math.ceil(high / gap) * gap, floor + gap), digits = Math.max(0, -Math.floor(Math.log10(gap)));
+  const x = (n) => ((time(days[n].date) - from) / long) * 100, y = (value) => (1 - (value - floor) / (roof - floor)) * 100;
+  const strong = make("strong"), title = make("b"), text = make("span"), lines = shape("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
+  const chart = make("div", { className: "chart", tabIndex: 0, role: "slider", "aria-label": "Published day", "aria-valuemin": 1, "aria-valuemax": last + 1 });
+  for (let value = floor; value <= roof + gap / 2; value += gap) chart.append(make("i", { style: `top:${y(value)}%` }), make("span", { className: "up", style: `top:${y(value)}%`, textContent: value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }) }));
+  const marks = [], start = new Date(from), many = long > 500 * 864e5;                                   // months for a year or so, years for longer
+  for (let at = new Date(Date.UTC(start.getUTCFullYear(), many ? 12 : start.getUTCMonth() + 1, 1)); at.getTime() < from + long; at = new Date(Date.UTC(at.getUTCFullYear() + (many ? 1 : 0), many ? 0 : at.getUTCMonth() + 1, 1))) marks.push([(at.getTime() - from) / long, many ? String(at.getUTCFullYear()) : MONTHS[at.getUTCMonth()]]);
+  const every = Math.max(1, Math.ceil(marks.length / 8));
+  chart.append(...marks.filter(([at], n) => n % every === 0 && at < 0.95).map(([at, name]) => make("span", { className: "month", style: `left:${at * 100}%`, textContent: name })));
+  lines.append(shape("path", { d: days.map((day, n) => `${n ? "L" : "M"}${x(n).toFixed(3)} ${y(day.value).toFixed(2)}`).join("") }));
+  chart.append(make("i", { className: "first", style: `top:${y(days[0].value)}%` }), lines, make("i", { className: "now" }), make("i", { className: "dot" }));
+  const buttons = stops.map((stop) => { const node = make("button", { type: "button" }, make("b", { textContent: dateText(days[stop.n].date, false) }), ` ${stop.label}`); node.onclick = () => choose(stop.n); return node; });
+  let chosen = last;
+  const show = (n) => {
+    const [a, b] = wordsOn(days, n, base, quote, stops), date = dateText(days[n].date);
+    chart.style.setProperty("--x", `${x(n)}%`); chart.style.setProperty("--y", `${y(days[n].value)}%`);
+    strong.textContent = date; title.textContent = a; text.textContent = b;
+    chart.setAttribute("aria-valuenow", n + 1); chart.setAttribute("aria-valuetext", `${date}. ${a} ${b}`);
+    buttons.forEach((node, i) => node.setAttribute("aria-pressed", String(stops[i].n === n)));
+    return `${date}: ${a} ${b}`;
+  };
+  const choose = (n) => { chosen = Math.max(0, Math.min(last, n)); tellModel(show(chosen)); };
+  const under = (event) => { const box = chart.getBoundingClientRect(), at = ((event.clientX - box.left) / box.width) * 100; if (at < -2 || at > 102) return null;
+    let a = 0, b = last; while (b - a > 1) { const middle = (a + b) >> 1; if (x(middle) <= at) a = middle; else b = middle; } return at - x(a) < x(b) - at ? a : b; };
+  chart.addEventListener("pointermove", (event) => { const n = under(event); if (event.pointerType === "mouse" && !event.buttons) show(n ?? chosen); else if (n !== null) choose(n); });
+  chart.addEventListener("pointerleave", () => show(chosen));
+  chart.addEventListener("pointerdown", (event) => { const n = under(event); if (n !== null) choose(n); });
+  chart.addEventListener("keydown", (event) => {
+    const to = { ArrowLeft: chosen - 1, ArrowDown: chosen - 1, ArrowRight: chosen + 1, ArrowUp: chosen + 1, PageDown: chosen - 20, PageUp: chosen + 20, Home: 0, End: last }[event.key];
+    if (to === undefined) return;
+    event.preventDefault(); choose(to);
+  });
+  const line = make("div", { className: "said" }, strong, make("p", {}, title, text));
+  show(last);
+  steady(line, [strong, title, text], days.map((day, n) => [dateText(day.date), ...wordsOn(days, n, base, quote, stops)]));
+  return [line, chart, make("div", { className: "set stops" }, ...buttons)];
+}
+
+/** Every other currency as one dot, placed by how far the base currency moved against it over the same published days. */
+function others(rows, base, quote) {
+  const held = rows.filter((row) => PERIODS.some((n) => known(row[`change_${n}obs_pct`])));
+  if (held.length < 3) return null;
+  const how = make("span"), rest = make("span"), told = make("p", { "aria-live": "polite" }, how, rest), least = make("span"), most = make("span"), swarm = make("div", { className: "swarm", role: "group", "aria-label": "Every currency by its move" });
+  const dots = held.map((row) => { const code = row.quote_currency, node = make("button", { type: "button", className: code === quote ? "own" : "", tabIndex: -1 }); node.onclick = () => pick(code); node.onpointerenter = (event) => { if (event.pointerType === "mouse") tell(code); }; node.onfocus = () => tell(code); return { code, row, node }; });
+  const ends = make("div", { className: "ends" }, least, make("span", { textContent: `Each dot is one currency. Right of the line ${coin(base, 1)} buys more of it than before.` }), most);
+  let period = 20, chosen = held.some((row) => row.quote_currency === quote) ? quote : held[0].quote_currency, order = [];
+  const pick = (code) => { chosen = code; dots.forEach((dot) => { dot.node.setAttribute("aria-pressed", String(dot.code === code)); dot.node.tabIndex = dot.code === code ? 0 : -1; }); tellModel(tell(code)); };
+  const moved = (dot, n) => dot.row[`change_${n}obs_pct`];
+  const ranked = (n) => dots.filter((dot) => known(moved(dot, n))).sort((a, b) => moved(a, n) - moved(b, n));
+  const say = (code, n, among) => {
+    const dot = dots.find((each) => each.code === code), move = moved(dot, n), place = among.indexOf(dot), last = among.length - 1;
+    if (!known(move)) return [`${capital(one(code))}: no figure for this period.`, ""];
+    return [`${coin(base, 1)} buys ${coin(code, dot.row.value)}, ${move === 0 ? "as many as" : `${share(move)} ${move > 0 ? "more" : "less"} than`} ${n === 1 ? "one published day" : `${n} published days`} earlier.`,
+      last < 1 ? "" : ` The ${one(base)} did ${place === 0 ? `better against all ${last} others` : place === last ? `worse against all ${place} others` : `better against ${last - place} of the others and worse against ${place}`}.`];
+  };
+  const tell = (code) => { [how.textContent, rest.textContent] = say(code, period, order); return told.textContent; };
+  const heap = (n) => {                                        // where each dot goes: one level up for each dot it would touch
+    const among = ranked(n), values = among.map((dot) => moved(dot, n)), low = Math.min(0, ...values), high = Math.max(0, ...values), wide = swarm.clientWidth || 700, x = (value) => ((value - low) / ((high - low) || 1)) * wide, levels = [];
+    const spots = among.map((dot) => {
+      const at = x(moved(dot, n)); let level = 0;
+      while (levels[level] !== undefined && at - levels[level] < 13) level += 1;
+      levels[level] = at;
+      return [dot, at, level];
+    });
+    return { among, spots, nought: x(0), levels: levels.length };
+  };
+  const place = () => {
+    const { among, spots, nought } = heap(period), tall = Math.max(4, ...PERIODS.map((n) => heap(n).levels)) * 13 + 6;    // the same height for every period
+    order = among;
+    swarm.style.setProperty("--tall", `${tall}px`); swarm.style.setProperty("--nought", `${nought}px`);
+    for (const dot of dots) dot.node.hidden = !order.includes(dot);
+    for (const [dot, at, level] of spots) { dot.node.style.setProperty("--x", `${at.toFixed(1)}px`); dot.node.style.setProperty("--y", `${tall - 9 - level * 13}px`); dot.node.setAttribute("aria-label", `${capital(one(dot.code))}, ${moved(dot, period) < 0 ? "down" : "up"} ${share(moved(dot, period))}`); }
+    [least.textContent, most.textContent] = [order[0], order.at(-1)].map((dot) => (dot ? `${capital(one(dot.code))} ${moved(dot, period) < 0 ? "\u2212" : "+"}${share(moved(dot, period))}` : ""));
+    tell(chosen);
+  };
+  const set = make("div", { className: "set", role: "group", "aria-label": "Published days to look back" }, ...PERIODS.map((n) => { const node = make("button", { type: "button", textContent: n === 1 ? "1 day" : `${n} days` }); node.onclick = () => { period = n; [...set.children].forEach((each) => each.setAttribute("aria-pressed", String(each === node))); place(); tellModel(told.textContent); }; node.setAttribute("aria-pressed", String(n === period)); return node; }));
+  swarm.append(...dots.map((dot) => dot.node));
+  swarm.addEventListener("pointerleave", () => tell(chosen));
+  swarm.addEventListener("focusout", () => tell(chosen));
+  swarm.addEventListener("keydown", (event) => {
+    const at = order.findIndex((dot) => dot.code === chosen), to = { ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1, Home: 0, End: order.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault(); const next = order[Math.max(0, Math.min(order.length - 1, to))]; pick(next.code); next.node.focus();
+  });
+  new ResizeObserver(place).observe(swarm);
+  dots.forEach((dot) => { dot.node.setAttribute("aria-pressed", String(dot.code === chosen)); dot.node.tabIndex = dot.code === chosen ? 0 : -1; });
+  place();
+  steady(told, [how, rest], PERIODS.flatMap((n) => { const among = ranked(n); return dots.map((dot) => say(dot.code, n, among)); }));
+  return make("section", { className: "others" }, make("div", { className: "top" }, make("h2", { textContent: `The ${one(base)} against ${held.length} currencies` }), set), told, swarm, ends);
+}
+
+function draw(answer) {
+  const forex = answer.forex, base = forex?.base_currency, quote = forex?.quote_currency;
+  const days = (Array.isArray(forex?.history) ? forex.history : []).filter((day) => known(day?.value) && day.value > 0 && dateText(day.date));
+  if (!base || !quote || days.length < 2) return null;
+  return [make("h1", { textContent: `${capital(one(base))} against ${one(quote)}` }), ...pair(days, base, quote), others(Array.isArray(forex.rows) ? forex.rows : [], base, quote),
+    make("div", { className: "foot" }, make("p", { className: "note", textContent: `${forex.provider === "ecb" ? "Source: European Central Bank reference rates, one for each published day. A pair without the euro is worked out by Seiche from two euro rates of the same day. " : ""}These are reference rates, not quotes to trade at. Research, not advice.` }), link("The currency desk", "https://seiche.info/markets/forex/"))];
+}
+start("seiche-currencies", "seiche.view.currencies.v1", draw);
+</script>
+</body>
+</html>
