@@ -120,7 +120,7 @@ function draw(answer, clock) {
   });
   const line = make("div", { className: "said" }, strong, make("p", {}, title, text), play), sign = (look, words) => make("span", {}, make("i", { className: look }), words);
   show(newest);
-  steady(line, title, text, open.map((n) => wordsOn(clock, n, stops)));
+  steady(line, [strong, title, text], open.map((n) => [dateText(isoOf(n)), ...wordsOn(clock, n, stops)]));
   return [make("h1", { textContent: "Dollar funding, day by day" }), line, board, make("div", { className: "set stops" }, ...buttons),
     make("div", { className: "key" }, sign("cash", "What overnight cash costs"), sign("span", "98 of every 100 dollars"), sign("fed", "What the Fed pays banks"), sign("tight", "Cash costs more than that, or comes from the Fed")),
     make("div", { className: "foot" }, make("p", { className: "note", textContent: "A gap is a day without a published figure, weekends included. Sources: New York Fed (subject to the Terms of Use at newyorkfed.org), Federal Reserve Board and US Treasury. Seiche is independent of them. Research, not advice." }), link("The funding desk", "https://seiche.info/"))];

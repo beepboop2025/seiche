@@ -52,18 +52,18 @@ const tellModel = (text) => {                                // what the person 
   telling = setTimeout(() => host.ask("ui/update-model-context", { content: [{ type: "text", text: `In the Seiche view, the person is looking at ${text}` }] }).catch(() => {}), 700);
 };
 
-/** Holds a line of changing words at the height of its longest ones, so nothing below it moves while the days play. */
-const steady = (line, title, text, words) => {
-  const longest = [...new Set(words.map((pair) => pair.join("\n")))].sort((a, b) => b.length - a.length).slice(0, 8).map((pair) => pair.split("\n"));
+/** Holds a line of changing words at the height of its tallest version, so nothing below it moves. */
+const steady = (line, holders, versions) => {
+  const write = (texts) => holders.forEach((node, i) => { node.textContent = texts[i]; });
   let wide = 0;
   new ResizeObserver(() => {
     if (line.clientWidth === wide) return;
     wide = line.clientWidth;
-    const now = [title.textContent, text.textContent];
+    const now = holders.map((node) => node.textContent);
     line.style.minHeight = "";
-    const tall = longest.map(([a, b]) => { title.textContent = a; text.textContent = b; return line.offsetHeight; });
-    [title.textContent, text.textContent] = now;
-    line.style.minHeight = `${Math.max(...tall)}px`;
+    const tall = versions.map((texts) => { write(texts); return line.getBoundingClientRect().height; });
+    write(now);
+    line.style.minHeight = `${Math.ceil(Math.max(...tall))}px`;
   }).observe(line);
 };
 

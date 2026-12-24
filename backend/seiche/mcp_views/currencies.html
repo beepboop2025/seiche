@@ -106,7 +106,7 @@ function pair(days, base, quote) {
   });
   const line = make("div", { className: "said" }, strong, make("p", {}, title, text));
   show(last);
-  steady(line, title, text, days.map((_, n) => wordsOn(days, n, base, quote, stops)));
+  steady(line, [strong, title, text], days.map((day, n) => [dateText(day.date), ...wordsOn(days, n, base, quote, stops)]));
   return [line, chart, make("div", { className: "set stops" }, ...buttons)];
 }
 
@@ -159,7 +159,7 @@ function others(rows, base, quote) {
   new ResizeObserver(place).observe(swarm);
   dots.forEach((dot) => { dot.node.setAttribute("aria-pressed", String(dot.code === chosen)); dot.node.tabIndex = dot.code === chosen ? 0 : -1; });
   place();
-  steady(told, how, rest, PERIODS.flatMap((n) => { const among = ranked(n); return dots.map((dot) => say(dot.code, n, among)); }));
+  steady(told, [how, rest], PERIODS.flatMap((n) => { const among = ranked(n); return dots.map((dot) => say(dot.code, n, among)); }));
   return make("section", { className: "others" }, make("div", { className: "top" }, make("h2", { textContent: `The ${one(base)} against ${held.length} currencies` }), set), told, swarm, ends);
 }
 
