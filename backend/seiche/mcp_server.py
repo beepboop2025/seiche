@@ -37,6 +37,7 @@ from seiche.config import DATA_DIR
 from seiche import research_network
 from seiche import market_workbench
 from seiche import gift_city
+from seiche import mcp_views
 from seiche.evidence_boundary import historical_evidence as _historical_evidence
 from seiche.engines import money_market as money_market_engine
 from seiche.markets.world import (
@@ -97,6 +98,8 @@ MONEY_MARKET_SELECTORS = (
     "methodology",
     "all",
 )
+# The selectors read from the USD desk; the others have a record of their own.
+USD_DESK_SELECTORS = frozenset({"summary", "all", *MONEY_MARKET_SECTION_IDS})
 # data_health projections: the default summary counts every source and lists
 # only the ones that are not fresh; "full" also returns every provenance row.
 DATA_HEALTH_DETAILS = ("summary", "full")
@@ -4066,6 +4069,7 @@ def _handle_initialize(
             "capabilities": {
                 "tools": {"listChanged": False},
                 "prompts": {"listChanged": False},
+                "resources": {"listChanged": False, "subscribe": False},
             },
             "serverInfo": {
                 "name": SERVER_NAME,
@@ -4099,6 +4103,7 @@ def _handle_tools_list(
                 else {}
             ),
             "annotations": {"title": title, **_tool_annotations(name)},
+            **mcp_views.tool_meta(name),
         }
         for name, (title, desc, schema, _handler, _pub) in _visible_tools(
             public, identity
@@ -4246,7 +4251,46 @@ def _handle_tools_call(
         block = mcp_text_render.result_block(name, payload)
         if block is not None:
             result["content"].append(block)
+        result.update(_beside(name, payload))
     return _result(msg_id, result)
+
+
+# The funding view's days for one completed snapshot. Snapshots never change once
+# published, so its identity and clock are the key; the snapshot itself is not held.
+_view_days: tuple[tuple[int, Any], dict | None] | None = None
+
+
+def _funding_view_days(snapshot: dict) -> dict | None:
+    """The public desk's days under the rights decision the answer had."""
+    global _view_days
+    key = (id(snapshot), snapshot.get("generated_at"))
+    held = _view_days
+    if held is None or held[0] != key:
+        whole = public_rights.desk_proven(snapshot)
+        days = mcp_views.funding_days(public_rights.money_desk(snapshot["engines"]["money_market"])) if whole else None
+        held = _view_days = (key, days)
+    return held[1]
+
+
+def _beside(name: str, payload: dict) -> dict[str, Any]:
+    """The published days the funding view draws, as the result's ``_meta``.
+
+    The standard hands ``_meta`` to the page and keeps it from the model, so
+    the answer still omits chart history. The days come only from the
+    snapshot the answer has just read, still in memory: this never reads the
+    store again. Nothing here can fail an answer.
+    """
+    if name != "money_market_context" or payload.get("selection") not in USD_DESK_SELECTORS:
+        return {}
+    try:
+        snapshot = _cache.get("snap")
+        if not isinstance(snapshot, dict) or snapshot.get("generated_at") != payload.get("snapshot_generated_at"):
+            return {}
+        days = _funding_view_days(snapshot)
+    except Exception as exc:  # an extra for one page; the answer stands without it
+        print(f"mcp view beside {name} left out: {type(exc).__name__}", file=sys.stderr)
+        return {}
+    return {"_meta": {mcp_views.BESIDE: days}} if days else {}
 
 
 def dispatch(
@@ -4289,10 +4333,11 @@ def dispatch(
         return _handle_prompts_list(msg_id, public)
     if method == "prompts/get":
         return _handle_prompts_get(msg_id, params, public)
-    # Politely report empty for capabilities we don't offer, so probing clients
-    # don't choke.
     if method == "resources/list":
-        return _result(msg_id, {"resources": []})
+        return _result(msg_id, {"resources": mcp_views.listed()})
+    if method == "resources/read":
+        found = mcp_views.read(params.get("uri"))
+        return _error(msg_id, INVALID_PARAMS, "resource not found") if found is None else _result(msg_id, found)
     return _error(msg_id, METHOD_NOT_FOUND, f"method not found: {method}")
 
 

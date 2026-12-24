@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seiche: dollar funding, day by day</title>
+<style>
+/*frame.css*/
+.board{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.row{display:grid;grid-template-columns:206px minmax(0,1fr) 88px;align-items:center}
+.row b{font-size:13px;font-weight:500;line-height:1.3}
+.row small{display:block;font-size:11.5px;font-weight:400;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.now{padding-left:14px;font-size:14px;font-weight:500;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums}
+.now.tight{color:var(--tight);font-weight:600}
+.now.none{font-size:12.5px;font-weight:400;color:var(--dim)}
+.plot{position:relative;height:40px;border-bottom:1px solid var(--line)}
+.row.rate .plot{height:104px}.row.gap .plot{height:58px}
+.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.plot path{fill:none;vector-effect:non-scaling-stroke;stroke-width:1.6}
+.plot .span{fill:#2d3442}.plot .fed{stroke:var(--ink)}.plot .cash{stroke:var(--go);stroke-width:2.2}
+.plot .line{stroke:var(--dim)}.plot .nought{stroke:#51565f;stroke-width:1}
+.plot .tight{fill:var(--tight)}.plot .even{fill:#6e7686}
+.plot::after{content:"";position:absolute;top:0;bottom:-1px;width:2px;margin-left:-1px;left:calc((var(--at) + .5)/var(--days)*100%);background:var(--ink)}
+.months .plot{height:30px;border:0;cursor:ew-resize}
+.months .plot::after{top:16px}
+.months span{position:absolute;top:0;padding-left:5px;border-left:1px solid #51565f;font-size:11.5px;line-height:1.1;color:var(--dim)}
+.months u{position:absolute;bottom:2px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--go);text-decoration:none}
+.stops button{color:#b9bdc4;font-size:12.5px;padding:4px 8px}
+.stops b{color:var(--go);font-weight:600}
+.stops [aria-pressed=true]{color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;color:var(--dim)}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{flex:none;width:16px;height:2px;background:var(--ink)}
+.key .cash{height:3px;background:var(--go)}.key .span{height:12px;background:#2d3442}.key .tight{width:12px;height:12px;background:var(--tight)}
+@media (max-width:560px){
+  .row{grid-template-columns:minmax(0,1fr) auto}
+  .row .plot{grid-column:1/-1;grid-row:2;height:30px}
+  .row.rate .plot{height:84px}.row.gap .plot{height:46px}
+  .row>b,.row>.now{padding-top:7px;line-height:20px;align-self:end}
+  .row small{display:none}
+  .months .plot{grid-row:1;height:30px}
+  .months>b,.months>.now{display:none}
+  .stops{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px}
+  .stops button{flex:none}
+}
+</style>
+</head>
+<body>
+<main id="view" aria-busy="true"><p class="note">Waiting for the answer.</p></main>
+<script>
+"use strict";
+// Draws the public funding record beside a dollar section of money_market_context. Each mark is one published figure on its
+// own day. A day without one stays open, weekends included, and nothing is filled in or joined across it.
+/*frame.js*/
+
+/*funding.js*/
+
+const shape = (tag, set) => { const node = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [key, value] of Object.entries(set)) node.setAttribute(key, value); return node; };
+const part = (n, days) => `${+((n / days) * 100).toFixed(3)}%`;
+
+function marksOf(clock, id) {
+  if (id === "rate") { const y = heights(clock.low, clock.high, clock.fed, clock.rate); return [["span", spans(clock.low, clock.high, y)], ["fed", steps(clock.fed, y)], ["cash", steps(clock.rate, y)]]; }
+  if (id === "gap" || id === "backstop" || id === "parked") {
+    const y = heights(clock[id], [0]), nought = ["nought", `M0 ${y(0)}h${clock.days}`];
+    if (id === "gap") return [["even", bars(clock.gap, y, (value) => value < 0)], ["tight", bars(clock.gap, y, (value) => value > 0)], nought];
+    return [[id === "backstop" ? "tight" : "even", bars(clock[id], y)], nought];
+  }
+  return [["line", steps(clock[id], heights(clock[id]))]];
+}
+
+function draw(answer, clock) {
+  if (!clock || !known(clock.days) || !STRIPS.every(([id]) => clock[id]?.length === clock.days)) return null;
+  const { days } = clock, open = clock.rate.flatMap((value, n) => (value === null ? [] : [n])), newest = open.at(-1), stops = stopsIn(clock);
+  const isoOf = (n) => new Date(Date.parse(`${clock.from}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const nearest = (n) => open.reduce((best, day) => (Math.abs(day - n) < Math.abs(best - n) ? day : best));
+  const strong = make("strong"), title = make("b"), text = make("span"), play = make("button", { type: "button", className: "play", textContent: "Play the days" }), axis = [];
+  for (let n = 0; n < days - 8; n += 1) if (isoOf(n).endsWith("-01")) axis.push(make("span", { style: `left:${part(n, days)}`, textContent: MONTHS[Number(isoOf(n).slice(5, 7)) - 1] }));
+  const slider = make("div", { className: "plot", tabIndex: 0, role: "slider", "aria-label": "Day of the published record", "aria-valuemin": 1, "aria-valuemax": open.length },
+    ...axis, ...stops.map((stop) => make("u", { style: `left:${part(stop.n + 0.5, days)}` })));
+  const rows = STRIPS.map(([id, name, code]) => ({ id, name, code, now: make("span", { className: "now" }) }));
+  const board = make("div", { className: "board", "--days": days }, make("div", { className: "row months" }, make("b"), slider, make("span", { className: "now" })),
+    ...rows.map((row) => { const svg = shape("svg", { viewBox: `0 0 ${days} 100`, preserveAspectRatio: "none", "aria-hidden": "true" });
+      svg.append(...marksOf(clock, row.id).map(([look, d]) => shape("path", { class: look, d })));
+      return make("div", { className: `row ${row.id}` }, make("b", {}, row.name, make("small", { textContent: `${row.code}, ${reach(clock, row.id)}` })), make("div", { className: "plot" }, svg), row.now); }));
+  const buttons = stops.map((stop) => { const one = make("button", { type: "button" }, make("b", { textContent: dateText(isoOf(stop.n), false) }), ` ${stop.label}`); one.onclick = () => { halt(); choose(stop.n); }; return one; });
+
+  let chosen = newest, timer = 0;
+  const show = (n) => {
+    const [a, b] = wordsOn(clock, n, stops), date = dateText(isoOf(n));
+    board.style.setProperty("--at", n);
+    strong.textContent = date; title.textContent = a; text.textContent = b;
+    for (const { id, now } of rows) { const [words, look] = figure(clock, id, n); now.textContent = words; now.className = `now ${look}`; }
+    slider.setAttribute("aria-valuenow", open.indexOf(n) + 1); slider.setAttribute("aria-valuetext", `${date}. ${a} ${b}`);
+    buttons.forEach((one, i) => one.setAttribute("aria-pressed", String(stops[i].n === n)));
+    return `${date}: ${a} ${b}`;
+  };
+  const choose = (n, quiet) => { chosen = n; const words = show(n); if (!quiet) tellModel(words); };
+  const halt = () => { clearTimeout(timer); timer = 0; play.textContent = "Play the days"; };
+  const step = (at) => {
+    if (!board.isConnected) return halt();
+    const last = at >= open.length - 1;
+    choose(open[Math.min(at, open.length - 1)], !last);
+    if (last) return halt();
+    timer = setTimeout(step, stops.some((stop) => stop.n === open[at]) ? 2600 : 70, at + 1);
+  };
+  play.onclick = () => { if (timer) return halt(); play.textContent = "Stop"; step(chosen === newest ? 0 : open.indexOf(chosen)); };
+  const under = (event) => { const box = slider.getBoundingClientRect(), at = (event.clientX - box.left) / box.width; return at < 0 || at >= 1 ? null : nearest(Math.floor(at * days)); };
+  // A mouse previews the day under it and goes back to the chosen one. A press, or a finger's drag, chooses.
+  board.addEventListener("pointermove", (event) => {
+    if (timer) return;
+    const n = under(event);
+    if (event.pointerType === "mouse" && !event.buttons) show(n ?? chosen); else if (n !== null) choose(n);
+  });
+  board.addEventListener("pointerleave", () => { if (!timer) show(chosen); });
+  board.addEventListener("pointerdown", (event) => { const n = under(event); if (n === null) return; halt(); choose(n); });
+  slider.addEventListener("keydown", (event) => {
+    const at = open.indexOf(chosen), to = { ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1, PageDown: at - 5, PageUp: at + 5, Home: 0, End: open.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault(); halt(); choose(open[Math.max(0, Math.min(open.length - 1, to))]);
+  });
+  const line = make("div", { className: "said" }, strong, make("p", {}, title, text), play), sign = (look, words) => make("span", {}, make("i", { className: look }), words);
+  show(newest);
+  steady(line, title, text, open.map((n) => wordsOn(clock, n, stops)));
+  return [make("h1", { textContent: "Dollar funding, day by day" }), line, board, make("div", { className: "set stops" }, ...buttons),
+    make("div", { className: "key" }, sign("cash", "What overnight cash costs"), sign("span", "98 of every 100 dollars"), sign("fed", "What the Fed pays banks"), sign("tight", "Cash costs more than that, or comes from the Fed")),
+    make("div", { className: "foot" }, make("p", { className: "note", textContent: "A gap is a day without a published figure, weekends included. Sources: New York Fed (subject to the Terms of Use at newyorkfed.org), Federal Reserve Board and US Treasury. Seiche is independent of them. Research, not advice." }), link("The funding desk", "https://seiche.info/"))];
+}
+start("seiche-funding", "seiche.view.funding.v1", draw);
+</script>
+</body>
+</html>

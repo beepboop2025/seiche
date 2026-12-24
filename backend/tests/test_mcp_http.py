@@ -1037,3 +1037,18 @@ def test_usage_report_reflects_calls(client):
     )
     r = client.get("/mcp/usage")
     assert r.json()["used_today"] == 1
+
+
+def test_chat_drawings_are_served_over_http_and_spend_no_call(client):
+    def result(method, params=None):
+        response = client.post("/mcp", json=_rpc(method, params))
+        assert response.status_code == 200
+        return response.json()["result"]
+
+    used = client.get("/mcp/usage").json()["used_today"]
+    listed = [row["uri"] for row in result("resources/list")["resources"]]
+    assert listed == list(mcp_server.mcp_views.VIEWS)
+    for uri in listed:
+        [page] = result("resources/read", {"uri": uri})["contents"]
+        assert page["uri"] == uri and page["text"].startswith("<!doctype html>")
+    assert client.get("/mcp/usage").json()["used_today"] == used
