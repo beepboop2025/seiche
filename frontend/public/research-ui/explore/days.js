@@ -1,5 +1,5 @@
 // Articles and letters on the days they came out, a row for each month and a square for each piece. The squares are the
-// page's own cards: choosing a kind or typing a word filters the list below as well. The old labels of the daily letters
+// page's own cards: choosing a kind or typing a word filters the list below as well. The old labels of the dated letters
 // are part of a score that is no longer published, so no square and no word here repeats them.
 import { board } from "./board.js";
 import { count, el, longDate, plain, svg } from "./dom.js";
@@ -9,7 +9,7 @@ const SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "O
 export function drawDays(holder, main) {
   const letters = /^\/dispatches\//.test(location.pathname);
   const things = [...main.querySelectorAll(".cards > a.card")].map((node) => ({ node, date: /\d{4}-\d\d-\d\d/.exec(node.querySelector(".date")?.textContent || "")?.[0], name: plain(node.querySelector(".card-title")?.textContent || ""), href: node.getAttribute("href"),
-    kind: letters ? (/-week-ahead$/.test(node.getAttribute("href")) ? "Monday letter" : "daily letter") : /replay|historical/i.test(node.querySelector(".date")?.textContent || "") ? "look back" : "current" })).filter((one) => one.date && one.name).sort((a, b) => a.date.localeCompare(b.date));
+    kind: letters ? (/-week-ahead$/.test(node.getAttribute("href")) ? "Monday letter" : "dated letter") : /replay|historical/i.test(node.querySelector(".date")?.textContent || "") ? "look back" : "current" })).filter((one) => one.date && one.name).sort((a, b) => a.date.localeCompare(b.date));
   if (things.length < 8) return false;
   const months = [...new Set(things.map((one) => one.date.slice(0, 7)))], kinds = [...new Set(things.map((one) => one.kind))].sort((a, b) => things.filter((one) => one.kind === b).length - things.filter((one) => one.kind === a).length), LOOK = [null, "is-other", "is-hollow"];
   board(holder, { things, kinds, title: letters ? `${count(things.length)} letters, day by day` : `${count(things.length)} articles, day by day`, find: letters ? "Find a letter by a word in its title" : "Find an article by a word in its title",
