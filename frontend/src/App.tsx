@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { API_BASE } from "./apiBase";
 import { authHeaders } from "./auth";
 import { BoardWithheldError, refreshBoardSources } from "./boardRequest";
+import { announceBoard } from "./boardFeed";
 import { apiCheckStatus } from "./snapshotStatus";
 import { Any } from "./lib";
 import { AppSkeleton, TabSkeleton } from "./Skeleton";
@@ -190,6 +191,7 @@ function AppInner() {
           if (snapshot.current && Date.parse(data.generated_at) < Date.parse(snapshot.current.generated_at)) return;
           snapshot.current = data;
           setSnap(data); setLive(liveSource); setErr(null); setWithheld(false);
+          announceBoard("ready", data);
         },
       });
       if (epoch !== generation.current || controller.signal.aborted) return;
@@ -204,10 +206,11 @@ function AppInner() {
         snapshot.current = null;
         setSnap(null); setLive(false); setRefreshError(null);
         setWithheld(true); setErr(reason.message);
+        announceBoard("withheld");
         return;
       }
       const message = reason instanceof Error ? reason.message : "The source could not be refreshed.";
-      if (snapshot.current) setRefreshError(message); else setErr(message);
+      if (snapshot.current) setRefreshError(message); else { setErr(message); announceBoard("failed"); }
     } finally {
       if (pending.current === controller) pending.current = null;
     }
