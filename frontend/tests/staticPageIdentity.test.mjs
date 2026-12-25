@@ -69,6 +69,10 @@ for (const [name, source] of pages) {
     for (const fact of ["LIQUILENS PRIVATE LIMITED", "CIN U62011RJ2026PTC116792", "mailto:mrinal@liquilens.in", 'href="/privacy"', 'href="/terms"']) {
       assert.ok(line.includes(fact), fact);
     }
+    // The free channel for dollar funding, the account on X, and the page that lists every account.
+    for (const link of ["https://t.me/USFundingStress", "https://x.com/undertow_seiche", "https://liquilens.in/telegram/"]) {
+      assert.equal(line.split(`href="${link}"`).length - 1, 1, link);
+    }
     // Seiche is free forever: the company line never carries price or access-tier words.
     assert.doesNotMatch(line, /\b(price|pricing|paid|subscribe|subscription|premium|plan)\b/i);
     assert.doesNotMatch(line, /[\u2013\u2014]/);

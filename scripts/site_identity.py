@@ -4,6 +4,8 @@ Two pieces of page chrome, kept here as one source like scripts/research_shell.p
 - the icon trio (favicon.svg, apple-touch-icon.png, manifest.webmanifest);
 - the operator line inside the page footer: LIQUILENS PRIVATE LIMITED, its CIN, a contact
   address and the privacy and terms links. Seiche is free: the line never carries access terms.
+  Above it, FOLLOW names the free Telegram channel for US dollar funding, the account on X and
+  the page that lists every account of the lab.
 
 apply() is idempotent. scripts/build_question_pages.py applies it to the Seiche question pages it
 renders; sync() refreshes the other static pages. Pages written at publish time (articles/,
@@ -29,8 +31,14 @@ ICONS = (
     + ICONS_END
 )
 COMPANY_START, COMPANY_END = "<!-- COMPANY-LINE:START -->", "<!-- COMPANY-LINE:END -->"
+FOLLOW = (
+    '<p class="company-line">Free on Telegram: <a href="https://t.me/USFundingStress">US dollar funding, a card a day '
+    'and every change of state</a> · On X: <a href="https://x.com/undertow_seiche">@undertow_seiche</a> · '
+    '<a href="https://liquilens.in/telegram/">All our accounts</a></p>'
+)
 COMPANY = (
     COMPANY_START
+    + FOLLOW
     + '<p class="company-line">Seiche · LIQUILENS PRIVATE LIMITED · CIN U62011RJ2026PTC116792 · '
     + 'Jaipur, Rajasthan, India · <a href="mailto:mrinal@liquilens.in">mrinal@liquilens.in</a> · '
     + '<a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>'
