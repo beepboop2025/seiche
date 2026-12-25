@@ -22,6 +22,8 @@ these pages sit under Research.
 
 from __future__ import annotations
 
+import html
+import json
 import re
 
 HTML_OPEN = '<html lang="en" class="research-interface" data-product="seiche">'
@@ -34,6 +36,38 @@ STYLE = (
 )
 
 CONTEXT = '<script type="module" src="/research-ui/context.js"></script>'
+
+
+def page_head(title: str, description: str, url: str) -> str:
+    """Name a generated page for a search result, a shared link and a crawler, from one title and one summary."""
+    origin = "https://seiche.info"
+    name, summary, address = (html.escape(text, quote=True) for text in (title, description, url))
+    data = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": f"{url}#page",
+        "url": url,
+        "name": title,
+        "description": description,
+        "inLanguage": "en",
+        "isAccessibleForFree": True,
+        "isPartOf": {"@type": "WebSite", "@id": f"{origin}/#website", "name": "Seiche", "url": f"{origin}/"},
+        "publisher": {"@type": "Organization", "@id": f"{origin}/#organization", "name": "Seiche", "url": f"{origin}/"},
+    }, ensure_ascii=False).replace("</", "<\\/")
+    return f"""<title>{name}</title>
+<meta name="description" content="{summary}">
+<link rel="canonical" href="{address}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seiche">
+<meta property="og:title" content="{name}">
+<meta property="og:description" content="{summary}">
+<meta property="og:url" content="{address}">
+<meta property="og:image" content="{origin}/og2.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{name}">
+<meta name="twitter:description" content="{summary}">
+<meta name="twitter:image" content="{origin}/og2.png">
+<script type="application/ld+json">{data}</script>"""
 
 # The skip link in the header points here; each page puts this id on its first heading.
 SKIP_TARGET = "main"

@@ -150,9 +150,11 @@ def test_page_is_self_contained():
     assert "@import" not in text
     # The family shell is the one thing the page loads: three same-origin stylesheets, the
     # same-origin context module and Seiche's one page-count loader (/seiche-web.js, deferred,
-    # #486). Nothing inline runs, and nothing third-party is fetched.
+    # #486). Nothing inline runs, and nothing third-party is fetched. The first entry is the
+    # page's own structured data for search engines, a data block that no browser executes.
     assets = _loaded_assets(text)
-    assert assets.scripts == [{"src": "/seiche-web.js", "defer": None},
+    assert assets.scripts == [{"type": "application/ld+json"},
+                              {"src": "/seiche-web.js", "defer": None},
                               {"type": "module", "src": "/research-ui/context.js"}]
     assert 'src="http' not in text
     assert assets.stylesheets == [
@@ -364,7 +366,7 @@ def test_write_skeptic_writes_a_page(tmp_path):
     out = skeptic.write_skeptic(_SNAP, tmp_path / "skeptic.html")
     text = out.read_text()
     assert text.startswith("<!doctype html>")
-    assert "<title>Seiche skeptic pack</title>" in text
+    assert f"<title>{skeptic.PAGE_TITLE}</title>" in text
     assert f"skeptic pack {skeptic.SKEPTIC_VERSION}" in text
 
 

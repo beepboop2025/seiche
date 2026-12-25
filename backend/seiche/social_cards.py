@@ -31,7 +31,7 @@ import json
 import math
 import re
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Mapping
@@ -89,6 +89,14 @@ _WITHHELD_SERIES = (
     "rrp_b", "sofr_pct", "srf_accepted_b", "tga_b", "vix",
 )
 _WITHHELD_STATUS = "WITHHELD · RIGHTS RESTRICTED"
+
+# The front page is more than its board. While the board is withheld, a shared link to the site
+# carries the page's own title, description and picture; /views/board/composite/ keeps the
+# withheld card, and no reading appears on either.
+_HOME_IMAGE = f"{SITE}/og2.png"
+_HOME_IMAGE_ALT = (
+    "Seiche: dollar funding and money-market research, free, with source dates and coverage gaps."
+)
 
 _STATUS_COLORS = {
     "observed": (111, 226, 185),
@@ -592,6 +600,18 @@ def _ellipsize(
     return text.rstrip() + "…"
 
 
+def _value_font(draw: ImageDraw.ImageDraw, value: str, max_width: int) -> ImageFont.ImageFont:
+    """The largest size at which no word of the primary reading is cut short."""
+
+    sizes = (68, 43, 30) if len(value) <= 8 else (43, 30) if len(value) <= 18 else (30,)
+    words = value.split() or [value]
+    for size in sizes:
+        font = _font(size)
+        if max(_text_width(draw, word, font) for word in words) <= max_width:
+            return font
+    return _font(sizes[-1])
+
+
 def _rounded_panel(
     draw: ImageDraw.ImageDraw,
     box: tuple[int, int, int, int],
@@ -692,7 +712,7 @@ def render_card(spec: CardSpec) -> bytes:
     _rounded_panel(draw, (796, 163, 1152, 353), fill=(12, 14, 25), outline=(48, 51, 72))
     draw.text((824, 188), "CURRENT READING", font=_font(12), fill=(119, 125, 149))
     primary = _clean(spec.value, "—")
-    value_font = _font(68 if len(primary) <= 8 else 43 if len(primary) <= 18 else 30)
+    value_font = _value_font(draw, primary, 300)
     value_lines = _wrap(draw, primary, value_font, 300, 2)
     value_y = 220
     for line in value_lines:
@@ -799,10 +819,15 @@ def _emit_image(site_dir: Path, spec: CardSpec) -> tuple[str, Path, str]:
 
 
 def _meta_tags(
-    spec: CardSpec, image_url: str, *, og_type: str = "website"
+    spec: CardSpec,
+    image_url: str,
+    *,
+    og_type: str = "website",
+    image_alt: str | None = None,
 ) -> list[tuple[str, str, str]]:
     description = _clean(spec.description)[:300]
     title = _clean(spec.title)[:140]
+    alt = image_alt or spec.image_alt
     return [
         ("property", "og:type", og_type),
         ("property", "og:site_name", "Seiche"),
@@ -815,12 +840,12 @@ def _meta_tags(
         ("property", "og:image:type", "image/png"),
         ("property", "og:image:width", str(WIDTH)),
         ("property", "og:image:height", str(HEIGHT)),
-        ("property", "og:image:alt", spec.image_alt),
+        ("property", "og:image:alt", alt),
         ("name", "twitter:card", "summary_large_image"),
         ("name", "twitter:title", title),
         ("name", "twitter:description", description),
         ("name", "twitter:image", image_url),
-        ("name", "twitter:image:alt", spec.image_alt),
+        ("name", "twitter:image:alt", alt),
     ]
 
 
@@ -836,11 +861,13 @@ def patch_page_metadata(
     *,
     og_type: str = "website",
     patch_jsonld_image: bool = False,
+    image_alt: str | None = None,
 ) -> str:
     """Replace every social field as one idempotent, reviewable block."""
 
+    fields = _meta_tags(spec, image_url, og_type=og_type, image_alt=image_alt)
     document = _SOCIAL_META_BLOCK.sub("", document)
-    for attribute, key, _value in _meta_tags(spec, image_url, og_type=og_type):
+    for attribute, key, _value in fields:
         pattern = re.compile(
             r"\s*<meta\b(?=[^>]*\b"
             + re.escape(attribute)
@@ -862,7 +889,7 @@ def patch_page_metadata(
         document = document.replace("</head>", canonical_tag + "\n</head>", 1)
 
     tags = []
-    for attribute, key, value in _meta_tags(spec, image_url, og_type=og_type):
+    for attribute, key, value in fields:
         tags.append(
             f'<meta {attribute}="{html.escape(key, quote=True)}" '
             f'content="{html.escape(value, quote=True)}">'
@@ -881,6 +908,22 @@ def patch_page_metadata(
             document,
         )
     return document
+
+
+def _patch_front_page(document: str, spec: CardSpec, image_url: str) -> str:
+    """Give the front page the board's card, or its own introduction while the board is withheld."""
+
+    head = document.partition("</head>")[0]
+    title = re.search(r"<title>([^<]+)</title>", head)
+    summary = re.search(r'<meta name="description" content="([^"]+)"', head)
+    if spec.status != _WITHHELD_STATUS or not title or not summary:
+        return patch_page_metadata(document, spec, image_url)
+    introduction = replace(
+        spec, title=html.unescape(title[1]), description=html.unescape(summary[1])
+    )
+    return patch_page_metadata(
+        document, introduction, _HOME_IMAGE, image_alt=_HOME_IMAGE_ALT
+    )
 
 
 def _view_page(spec: CardSpec, image_url: str, *, open_url: str) -> str:
@@ -1591,7 +1634,7 @@ def refresh_root(site_dir: Path) -> dict[str, Any]:
 
     root_spec = _board_spec(snapshot, canonical_url=f"{SITE}/", identifier="home")
     root_image, root_file, root_digest = _emit_image(site_dir, root_spec)
-    after = patch_page_metadata(before, root_spec, root_image)
+    after = _patch_front_page(before, root_spec, root_image)
     if before.partition("</head>")[2] != after.partition("</head>")[2]:
         raise SystemExit("social cards root refresh changed the document body")
     if (
@@ -1646,7 +1689,7 @@ def build(site_dir: Path) -> dict[str, Any]:
 
     root_image, _root_file, root_digest = _emit_image(site_dir, root_spec)
     root_path.write_text(
-        patch_page_metadata(root_path.read_text(), root_spec, root_image)
+        _patch_front_page(root_path.read_text(), root_spec, root_image)
     )
     manifest_entries.append(
         {**asdict(root_spec), "image": root_image, "sha256_prefix": root_digest}

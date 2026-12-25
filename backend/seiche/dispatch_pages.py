@@ -3,7 +3,8 @@
 The SPA renders dispatches at #dispatches/{slug}, which search engines cannot
 index as separate pages. This module renders every dispatch to a standalone
 HTML page with its own URL, canonical tag and Article JSON-LD, plus an archive
-index page, and regenerates sitemap.xml so each letter is a first-class URL:
+index page, and regenerates sitemap.xml. A letter that mostly repeats earlier
+letters keeps its page but asks not to be indexed, and the sitemap leaves it out:
 
   frontend/public/dispatches/{slug}.html     one page per letter
   frontend/public/dispatches/index.html      the archive
@@ -495,7 +496,50 @@ def _page(
 """
 
 
-def render_letter_page(meta: dict, free_md: str, desk_md: str | None) -> str:
+def _letter_snippet(date: str, summary: str, limit: int = 160) -> str:
+    """The letter's summary as a search result shows it.
+
+    Two letters can carry the same reading, so the date leads. A long summary ends at one
+    of its own clauses, never inside a figure; one without a clause to end at stays whole.
+    """
+    day = _iso_date(date)
+    lead = f"{int(day[8:])} {dt.date.fromisoformat(day):%B %Y}: " if day else ""
+    text = lead + summary.strip()
+    if len(text) <= limit:
+        return text
+    cut = max(text.rfind("; ", len(lead), limit), text.rfind(". ", len(lead), limit))
+    return text[:cut] + "." if cut > 0 else text
+
+
+# A letter follows a fixed form, so most of its sentences already stand in an
+# earlier letter beside other figures. Search engines treat such pages as copies
+# and judge the whole site by them. A letter in which less than a fifth of the
+# wording is new therefore asks not to be indexed. It stays online, in the
+# archive and in the feeds. Figures are not wording, and only earlier letters
+# count, so the answer for a published letter does not change later.
+NEW_WORDING_FLOOR = 0.2
+_RUN_OF_WORDS = 6
+
+
+def _wording(text: str) -> set[tuple[str, ...]]:
+    """Every run of six words in a row in a text, figures left out."""
+    words = re.findall(r"[a-z]+", text.lower())
+    return {
+        tuple(words[i : i + _RUN_OF_WORDS])
+        for i in range(len(words) - _RUN_OF_WORDS + 1)
+    }
+
+
+def repeats_earlier_letters(
+    wording: set[tuple[str, ...]], earlier: set[tuple[str, ...]]
+) -> bool:
+    """True when less than a fifth of a letter's wording is new."""
+    return len(wording - earlier) < NEW_WORDING_FLOOR * len(wording)
+
+
+def render_letter_page(
+    meta: dict, free_md: str, desk_md: str | None, *, repeated: bool = False
+) -> str:
     slug = meta["slug"]
     date = meta["date"]
     tag = meta.get("tag", "")
@@ -531,12 +575,13 @@ def render_letter_page(meta: dict, free_md: str, desk_md: str | None) -> str:
     )
     return _page(
         title=f"{meta['title']} · Seiche dispatch {date}",
-        description=meta["summary"],
+        description=_letter_snippet(date, meta["summary"]),
         canonical_path=path,
         jsonld=jsonld,
         body=inner,
         extra_head=(
-            f'<meta property="article:published_time" content="{_esc(date)}">\n'
+            ('<meta name="robots" content="noindex, follow">\n' if repeated else "")
+            + f'<meta property="article:published_time" content="{_esc(date)}">\n'
             f'<link rel="alternate" type="text/markdown" href="/dispatches/{_esc(slug)}.md" title="This letter as markdown">\n'
             '<link rel="alternate" type="application/atom+xml" href="/dispatches/feed.xml" title="Seiche dispatches">\n'
         ),
@@ -1103,6 +1148,8 @@ def render_sitemap(
             f"    <changefreq>{freq}</changefreq>\n    <priority>{prio}</priority>\n  </url>"
         )
     for e in entries:
+        if declares_noindex(_page_source(public, dispatch_path(e["slug"]))):
+            continue
         rows.append(
             f"  <url>\n    <loc>{SITE}{dispatch_path(e['slug'])}</loc>\n"
             f"    <lastmod>{e['date']}</lastmod>\n"
@@ -1140,7 +1187,8 @@ def build_all(repo_root: Path | None = None) -> list[str]:
     written: list[str] = []
     bodies: dict[str, str] = {}  # slug -> rendered letter HTML (for the feed)
     texts: dict[str, str] = {}  # slug -> full letter markdown (for llms-full)
-    for e in entries:
+    earlier: set[tuple[str, ...]] = set()  # the wording of every earlier letter
+    for e in reversed(entries):  # oldest first
         slug = e["slug"]
         md_path = free_dir / f"{slug}.md"
         if not md_path.exists():
@@ -1153,14 +1201,17 @@ def build_all(repo_root: Path | None = None) -> list[str]:
             desk_path = paid_dir / f"{slug}.paid.md"
         if any(m in free_md for m in MARKERS) and desk_path.exists():
             desk_md = desk_path.read_text()
-        out = free_dir / f"{slug}.html"
-        out.write_text(render_letter_page(e, free_md, desk_md))
-        written.append(str(out))
         clean = _strip_markers(free_md).strip()
+        texts[slug] = clean + (("\n\n" + desk_md.strip()) if desk_md else "")
+        wording = _wording(texts[slug])
+        repeated = repeats_earlier_letters(wording, earlier)
+        earlier |= wording
+        out = free_dir / f"{slug}.html"
+        out.write_text(render_letter_page(e, free_md, desk_md, repeated=repeated))
+        written.append(str(out))
         bodies[slug] = md_to_html(clean) + (
             "\n" + md_to_html(desk_md.strip()) if desk_md else ""
         )
-        texts[slug] = clean + (("\n\n" + desk_md.strip()) if desk_md else "")
 
     archive = free_dir / "index.html"
     archive.write_text(render_archive(entries))

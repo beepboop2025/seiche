@@ -55,6 +55,11 @@ DEFAULT_SNAPSHOT = REPO_ROOT / "frontend" / "public" / "data" / "overview.json"
 DEFAULT_API = "https://api.seiche.info"
 
 AMPLENESS_URL = f"{SITE}/ampleness"
+PAGE_TITLE = "Are bank reserves still ample? The ampleness check | Seiche"
+PAGE_SUMMARY = (
+    "Reserves against GDP, the reserve demand kink, SOFR and EFFR against IORB, standing repo, "
+    "discount window and ON RRP, each with a threshold and a verdict."
+)
 SKEPTIC_URL = f"{SITE}/skeptic"
 
 # The page version is the date of the newest changelog entry, so the version
@@ -1315,9 +1320,7 @@ def render_ampleness_html(snap: dict) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Seiche ampleness check</title>
-<meta name="description" content="Are reserves still ample? The indicator set the Fed's own framing rests on, assembled from the live board: reserves and their share of GDP, the fitted reserve demand kink and the NY Fed's RDE print, SOFR and EFFR against IORB, the share of repo printing above the ceiling, SRF and discount window take-up, the ON RRP buffer, and the projected kink crossing dates. Each with a threshold, a verdict, and what 2018-19 says that level meant.">
-<link rel="canonical" href="{AMPLENESS_URL}">
+{family_shell.page_head(PAGE_TITLE, PAGE_SUMMARY, AMPLENESS_URL)}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 {family_shell.STYLE}{family_shell.WEB}<style>{_CSS}{_EXTRA_CSS}</style>
 </head>

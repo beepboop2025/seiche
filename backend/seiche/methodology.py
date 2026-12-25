@@ -33,6 +33,11 @@ DEFAULT_OUT = REPO_ROOT / "frontend" / "public" / "methodology.html"
 
 SITE = "https://seiche.info"
 METHODOLOGY_URL = f"{SITE}/methodology"
+PAGE_TITLE = "How Seiche measures dollar funding stress: methodology"
+PAGE_SUMMARY = (
+    "Composite weights, point-in-time rules, the PROOF scoreboard, the reserve-demand kink "
+    "and one section per engine. Versioned, with citations and a changelog."
+)
 REPO_URL = "https://github.com/beepboop2025/seiche"
 
 # The methodology version is the date of the newest changelog entry, so the
@@ -384,9 +389,7 @@ def render_methodology_html(board_version: str | None = None) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Seiche methodology</title>
-<meta name="description" content="How Seiche computes its funding stress reading: composite weights, point-in-time rules, the PROOF scoreboard, the reserve-demand kink, and one subsection per engine. Versioned, with citations and a changelog.">
-<link rel="canonical" href="{METHODOLOGY_URL}">
+{family_shell.page_head(PAGE_TITLE, PAGE_SUMMARY, METHODOLOGY_URL)}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 {family_shell.STYLE}{family_shell.WEB}<style>{_CSS}</style>
 </head>

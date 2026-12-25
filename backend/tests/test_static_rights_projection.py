@@ -236,8 +236,24 @@ def test_no_withheld_value_reaches_any_link_card(tmp_path, fake_snap):
                for kind in ("board", "series", "tab") for view in by_kind[kind])
     assert sorted(view["identifier"] for view in by_kind["series"]) == sorted(
         identifier.replace("_", "-") for identifier in social_cards._WITHHELD_SERIES)
-    meta = re.search(r'<meta property="og:title" content="([^"]+)">', files["index.html"])
-    assert meta and meta.group(1) == "Dollar funding board withheld"
+
+    def preview(name: str, key: str) -> str:
+        values = re.findall(rf'<meta (?:property|name)="{key}" content="([^"]*)">', files[name])
+        assert len(values) == 1, (name, key)
+        return values[0]
+
+    # The front page is the site, so its preview uses the page's own title, summary and picture.
+    shell = SHELL.read_text()
+    title = re.search(r"<title>([^<]+)</title>", shell)[1]
+    summary = re.search(r'<meta name="description" content="([^"]+)"', shell)[1]
+    for prefix in ("og", "twitter"):
+        assert preview("index.html", f"{prefix}:title") == title
+        assert preview("index.html", f"{prefix}:description") == summary
+        assert preview("index.html", f"{prefix}:image") == "https://seiche.info/og2.png"
+        assert "withheld" not in preview("index.html", f"{prefix}:image:alt").lower()
+    # The board's own view still says that the board is withheld.
+    assert preview("views/board/composite/index.html", "og:title") == "Dollar funding board withheld"
+    assert "/share/cards/board/composite." in preview("views/board/composite/index.html", "og:image")
 
 
 def _open_routes(monkeypatch) -> None:
