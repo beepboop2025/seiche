@@ -16,7 +16,7 @@ const HOLDS: Partial<Record<TerminalTab, string>> = {
   POSITIONING: "Who holds leveraged Treasury positions, how crowded they are, and what dealers carry.",
   RESONANCE: "Whether the same calendar dates move overnight rates more than they used to.",
   "TIME MACHINE": "Choose a date and rebuild the board from observations dated on or before it.",
-  PROOF: "What the historical diagnostic can show, and what it cannot.",
+  PROOF: "What the historical diagnostic can show, and a sealed ledger you can check yourself.",
   REFEREE: "Three well-known claims about global liquidity, tested on data anyone can check.",
   ACCOUNT: "The research needs no account. Signing in is for alerts by e-mail.",
 };

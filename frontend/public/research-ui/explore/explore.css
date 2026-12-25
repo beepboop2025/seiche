@@ -86,7 +86,7 @@ html[data-explore] .x-chips .is-clear { border-color: transparent; color: var(--
 .x-plot canvas { display: block; width: 100%; cursor: pointer; touch-action: pan-y; }
 .x-plot svg, .x-strips svg { display: block; max-width: 100%; touch-action: pan-y; }
 .x-plot svg.is-over { cursor: pointer; }
-.x-foot { max-width: 100ch; margin: 14px 0 0; color: var(--research-muted); font-size: 12.5px; line-height: 1.6; }
+.x-foot { max-width: 66ch; margin: 14px 0 0; color: var(--research-muted); font-size: 12.5px; line-height: 1.6; }
 .x-table { margin: 14px 0 0; }
 .x-table summary { min-height: 32px; color: var(--research-muted); font-size: 13px; font-weight: 400; cursor: pointer; }
 html[data-explore] .x-table table { width: auto; min-width: min(420px, 100%); margin-top: 8px; border-collapse: collapse; font-size: 13.5px; }
@@ -113,6 +113,13 @@ html[data-explore] .x-table :is(th, td) { padding: 7px 26px 7px 0; border-bottom
 .x-today { fill: none; stroke: var(--research-text); stroke-dasharray: 3 4; }
 .x-span path { fill: none; stroke: #5c6675; stroke-width: 3; }
 .x-span circle { fill: var(--research-text); }
+/* A drawing with more rows than a window holds: what is said of a row stays in view, on a phone without the heading. */
+@media (min-width: 900px) { .x-stage.is-long > .x-head { position: sticky; top: 51px; z-index: 2; padding-bottom: 12px; background: #000; } }
+@media (max-width: 899px) {
+  .x-stage.is-long > .x-head { display: contents; }
+  .x-stage.is-long > .x-head .x-read { position: sticky; top: 51px; z-index: 2; margin: 0 0 14px; padding: 12px 0; background: #000; }
+}
+.x-span path.is-open { stroke-dasharray: 2 4; }
 .x-span { cursor: pointer; }
 .x-span.is-on path { stroke: var(--x-lit); }
 .x-span.is-on circle { fill: var(--x-lit); }
@@ -225,6 +232,7 @@ html[data-explore] .x-parts button[aria-current] { color: var(--research-text); 
 html[data-explore] .x-tabs .x-open { flex: 0 0 auto; color: var(--research-muted); font-size: 13px; }
 :is(.x-open, .research-search) kbd { display: inline-block; min-width: 18px; margin-left: 7px; padding: 1px 5px; border: 1px solid #393f48; border-radius: 3px; font: 11px/1.4 var(--research-code, monospace); text-align: center; }
 @media (hover: none) { :is(.x-open, .research-search) kbd { display: none; } }
+@media (max-width: 411.98px) { .research-search kbd { display: none; } }
 
 /* the search box */
 .x-find { width: min(700px, calc(100vw - 24px)); max-width: none; max-height: min(76vh, 720px); margin: 11vh auto auto; padding: 0; overflow: hidden; border: 1px solid #393f48; border-radius: 8px; background: var(--research-surface); box-shadow: 0 40px 120px #000; }

@@ -90,7 +90,7 @@ export async function drawMarkets(holder) {
       gap.replaceChildren(...(one.gap ? [el("b", { class: one.gap.value > .05 ? "is-over" : null, text: signedPoints(one.gap.value) }), el("small", { text: `${called(one.bank)}${one.gap.on === one.night?.on ? "" : `, ${brief(one.gap.on, false)}`}` })] : [el("small", { text: one.night ? "No rate to compare with" : "No overnight rate shown" })]));
       past.replaceChildren(...(one.past ? [meter(one.past.value), el("small", { text: `${lower(one.past.value)} of days in ${spell(one.past.window)} were lower` })] : []));
       row.setAttribute("aria-label", `${one.name}. ${sentence(one)} Press to open its history.`);
-      const tell = () => read.replaceChildren(...told(one));
+      const tell = () => { read.setAttribute("aria-live", "off"); read.replaceChildren(...told(one)); };
       row.addEventListener("pointerenter", tell);
       row.addEventListener("focus", tell);
       row.addEventListener("click", () => { shells.forEach((other) => other.row.setAttribute("aria-pressed", String(other.row === row))); open(one); });

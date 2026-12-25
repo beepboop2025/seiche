@@ -42,6 +42,7 @@ export async function drawCurrencies(holder, { base = "USD", quote = "INR" } = {
     // Until the new answer is here nothing is counted from the old one, which belongs to another currency.
     answer = null;
     silent(holder, false);
+    said.setAttribute("aria-live", "polite");
     said.textContent = "Asking the record for the reference rates.";
     try { const got = await ask(path(base, quote)); if (mine !== turn) return; answer = got; } catch (error) { if (mine === turn) { silent(holder, true); said.replaceChildren(why(error), " ", again(load)); } return; }
     const rows = answer.forex.rows, last = rows.map((row) => row.as_of).filter(Boolean).sort().at(-1);
@@ -70,7 +71,7 @@ export async function drawCurrencies(holder, { base = "USD", quote = "INR" } = {
         svg("path", { class: "x-grid", d: `M${mid.toFixed(1)} ${y}v${step}` }),
         svg("rect", { class: value < 0 ? "x-rain is-short" : "x-rain", x: (value < 0 ? mid - long : mid).toFixed(1), y: y + 8, width: long.toFixed(1), height: 11, rx: 1.5 }),
         svg("text", { class: "x-num", x: x0 + wide1 - 66, y: y + 18, "text-anchor": "end" }, signedShare(value)), svg("text", { x: x0 + wide1, y: y + 18, "text-anchor": "end" }, amount(row.value)));
-      const tell = () => said.replaceChildren(el("b", { text: first }), ` ${then}`), open = () => { quote = code; plot.querySelectorAll(".x-fxrow").forEach((other) => other.classList.toggle("is-on", other === mark)); choose(); };
+      const tell = () => { said.setAttribute("aria-live", "off"); said.replaceChildren(el("b", { text: first }), ` ${then}`); }, open = () => { quote = code; plot.querySelectorAll(".x-fxrow").forEach((other) => other.classList.toggle("is-on", other === mark)); choose(); };
       mark.addEventListener("pointerenter", tell);
       mark.addEventListener("focus", tell);
       mark.addEventListener("click", open);

@@ -1,6 +1,6 @@
 // Six government yield curves as their publishers print them: what each maturity yields now and what it yielded on an
 // earlier day. Only published maturities are drawn; between two of them the line is a guide for the eye, not a figure.
-import { choices, el, longDate, onWidth, svg } from "./dom.js";
+import { choices, el, longDate, onWidth, spoken, svg } from "./dom.js";
 import { again, ask, credits, percent, points, signedPoints, silent, why } from "./rates.js";
 import { dayOf, isoOf, termsOf } from "./strips.js";
 
@@ -71,10 +71,11 @@ export async function drawCurve(holder) {
         svg("circle", { class: "x-point", cx: at.toFixed(1), cy: y(node.value).toFixed(1), r: 5 }));
       return one;
     });
-    const face = svg("svg", { width, height: tall, viewBox: `0 0 ${width} ${tall}`, role: "img", tabindex: "0", "aria-label": `${shown.label}, ${longDate(shown.asof)}. ${nodes.length} maturities. The arrow keys move through them.` }, grid, ticks,
+    const face = svg("svg", { width, height: tall, viewBox: `0 0 ${width} ${tall}`, tabindex: "0", "aria-label": `${shown.label}, ${longDate(shown.asof)}. ${nodes.length} maturities. The arrow keys move through them.` }, grid, ticks,
       svg("path", { class: "x-then", d: track((node) => node.comparison?.value) || "M0 0" }), svg("path", { class: "x-now-line", d: track((node) => node.value) }), marks);
     const pick = (i) => { on = i; marks.forEach((mark, k) => mark.classList.toggle("is-on", k === i)); tell(i); };
     const under = (event) => { const at = event.clientX - face.getBoundingClientRect().left; return nodes.reduce((best, _, i) => (Math.abs(x(years[i]) - at) < Math.abs(x(years[best]) - at) ? i : best), 0); };
+    spoken(face, read);
     face.addEventListener("pointermove", (event) => { const i = under(event); if (i !== on) pick(i); });
     face.addEventListener("pointerdown", (event) => pick(under(event)));
     face.addEventListener("pointerleave", (event) => { if (event.pointerType !== "touch") pick(null); });

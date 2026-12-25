@@ -1,14 +1,14 @@
 // Shared with liquilens.in: change it there, then run scripts/sync_explore.py.
 // One square for each named thing, with a search box, kinds to choose from and one line that reads what is pointed at.
 // Every drawing made of squares uses it; the caller gives the things and says where each square goes.
-import { choices, count, el, onWidth, still, svg } from "./dom.js";
+import { choices, count, el, onWidth, spoken, still, svg } from "./dom.js";
 
 export const wide = (name) => name[0].toUpperCase() + name.slice(1);
 
 // lay(width, square) returns the drawing's other parts and its height, and calls square(thing, props) for each one.
 export function board(holder, { things, title, foot, idle, say, find, lay, kinds = [], filtered = () => {} }) {
   let words = [], only = "all", on = null, width = 0;
-  const marks = [], read = el("p", { class: "x-read", "aria-live": "polite" }), face = svg("svg", { role: "img", tabindex: "0", "aria-label": `${title}. ${count(things.length)} squares. The arrow keys move through them and Enter opens one.` });
+  const marks = [], read = el("p", { class: "x-read", "aria-live": "polite" }), face = svg("svg", { tabindex: "0", "aria-label": `${title}. ${count(things.length)} squares. The arrow keys move through them and Enter opens one.` });
   const fits = (thing) => (only === "all" || thing.kind === only) && words.every((word) => thing.name.toLowerCase().includes(word)), asked = () => words.length > 0 || only !== "all";
   const tell = (thing) => {
     if (thing) { read.replaceChildren(...say(thing)); return; }
@@ -24,6 +24,7 @@ export function board(holder, { things, title, foot, idle, say, find, lay, kinds
     el("div", { class: "x-plot" }, face), el("p", { class: "x-foot", text: foot }));
   holder.classList.add("is-drawn");
   still(read, [idle, ...things.map(say)]);
+  spoken(face, read);
   const pick = (i) => { if (on !== null) marks[on]?.mark.classList.remove("is-on"); on = i; if (i === null) return tell(null); marks[i].mark.classList.add("is-on"); tell(marks[i].thing); };
   const open = (thing) => { if (thing.href) { location.assign(thing.href); return; } const folded = thing.node.closest("details"); if (folded) folded.open = true; thing.node.scrollIntoView({ block: "center" }); };
   const at = (event) => { const i = event.target.dataset?.i; return i === undefined ? null : +i; };

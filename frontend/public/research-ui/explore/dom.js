@@ -141,6 +141,26 @@ export function land(node) {
   release = quit;
 }
 
+// Words that follow a hand are read aloud while the hand is on the keys, not for every movement of a mouse.
+export function aloud(face, words) {
+  for (const kind of ["pointerover", "pointermove"]) face.addEventListener(kind, () => words.setAttribute("aria-live", "off"), { capture: true });
+  face.addEventListener("keydown", () => words.setAttribute("aria-live", "polite"), { capture: true });
+}
+// A drawing that is walked with the arrow keys says so to a screen reader, which then leaves those keys to it.
+export function spoken(face, words) {
+  face.setAttribute("role", "application");
+  face.setAttribute("aria-roledescription", "drawing");
+  aloud(face, words);
+}
+// A drawing made of rows: the arrow keys go one row further, Home and End to the first and the last, Enter opens the row that is read.
+export function stepping(face, { many, at, pick, open = () => {}, leave = () => {} }) {
+  face.addEventListener("keydown", (event) => {
+    const from = at(), last = many() - 1, by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    const to = by ? (from < 0 ? (by > 0 ? 0 : last) : Math.max(0, Math.min(last, from + by))) : { Home: 0, End: last }[event.key];
+    if (to !== undefined) { event.preventDefault(); pick(to); } else if (event.key === "Enter" && from >= 0) open(from); else if (event.key === "Escape") leave();
+  });
+}
+
 export function choices(label, options, chosen, pick) {
   const group = el("div", { class: "x-choices", role: "group", "aria-label": label });
   const buttons = options.map(([key, name]) => el("button", {

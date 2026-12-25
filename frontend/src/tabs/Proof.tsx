@@ -210,10 +210,13 @@ export default function Proof({ snap }: { snap: Any }) {
           <h2>Proof: historical diagnostic withheld</h2>
           <div className="faults">{missing(bt.reason ?? "the required evidence contract was not satisfied")}</div>
           <div className="sub">
-            Seiche fails closed here: final/current-vintage construction-PIT inputs do not qualify as
-            validated-backtest evidence without a complete ALFRED or as-published capture manifest.
+            There is a second reason. The test would run on today's revised figures, not on the figures
+            as they were first printed, and without a complete set of first prints it does not count as
+            a validated test. So Seiche shows no result here.
           </div>
         </div>
+        {/* The ledger holds fingerprints, no readings: it stays open while the diagnostic is withheld. */}
+        <Notary />
       </div>
     );
   }
@@ -224,7 +227,7 @@ export default function Proof({ snap }: { snap: Any }) {
     <div className="grid">
       {/* PROOF asks to be believed; the notary is how a stranger checks
           instead of believing. It belongs on this page, not a footnote. */}
-      <Notary snap={snap} />
+      <Notary />
       <div className="card span12">
         <h2>The historical diagnostic and its claim boundary</h2>
         <div className="sub">

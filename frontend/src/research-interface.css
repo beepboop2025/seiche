@@ -193,3 +193,28 @@ html.research-interface .research-app h1 { font-family: var(--research-display);
   .research-app .card table.mini { display: block; overflow-x: auto; scrollbar-width: thin; }
   .research-app .card table.mini td:first-child { min-width: 88px; }
 }
+
+/* The sealed ledger by day (cards/LedgerDays.tsx) and the card around it. The sentence keeps the room of its longest version. */
+.research-app .ledger { margin: 14px 0 18px; }
+.research-app .ledger-read { display: grid; max-width: 78ch; margin: 0 0 14px; color: var(--research-text); font: 15px/1.55 var(--research-font); }
+.research-app .ledger-read > * { grid-area: 1 / 1; }
+.research-app .ledger-room { visibility: hidden; }
+.research-app .ledger-key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 12px; padding: 0; color: var(--research-text-secondary); font-size: 13px; list-style: none; }
+.research-app .ledger-key i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: var(--research-reference); }
+.research-app .ledger-key i.is-outside { background: var(--research-accent); }
+.research-app .ledger-plot svg { display: block; cursor: crosshair; touch-action: pan-y; }
+.research-app .ledger-plot path { fill: none; stroke: var(--research-line); }
+.research-app .ledger-plot .is-chained { stroke: var(--research-reference); }
+.research-app .ledger-plot .is-outside { stroke: var(--research-accent); }
+.research-app .ledger-plot .is-read { stroke: var(--research-text); }
+.research-app .ledger-plot text { fill: var(--research-muted); font: 12px var(--research-font); }
+.research-app .ledger-caption { padding: 14px 0 4px; color: var(--research-text-secondary); font-size: 13px; text-align: left; }
+.research-app .ledger-table td { white-space: nowrap; }
+.research-app .ledger-table td + td { padding-left: 14px; }
+.research-app .ledger-table th + th { padding-left: 14px; }
+.research-app .ledger-copy { min-width: 72px; min-height: 30px; padding: 4px 12px; border: 1px solid var(--research-line-strong); border-radius: var(--research-radius-control); background: none; color: var(--research-text-secondary); font: 12px var(--research-font); cursor: pointer; }
+.research-app .ledger-copy:hover { color: var(--research-text); }
+.research-app .ledger-part { margin: 26px 0 4px; color: var(--research-text); font: var(--research-weight-medium) 15px/1.4 var(--research-font); }
+.research-app .ledger-limits { display: grid; gap: 8px; max-width: 78ch; margin: 8px 0 0; padding: 0 0 0 18px; color: var(--research-text-secondary); font-size: 13px; line-height: 1.6; }
+.research-app .ledger-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 4px; font-size: 13px; }
+.research-app .ledger-links a { padding: 4px 0; color: var(--research-accent); }

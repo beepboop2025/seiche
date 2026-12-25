@@ -1,6 +1,6 @@
 // Shared with liquilens.in: change it there, then run scripts/sync_explore.py.
 // Every date the page prints, on one line. A mark is a date; its words are the page's own sentence around it.
-import { day, el, goTo, longDate, onWidth, still, svg } from "./dom.js";
+import { aloud, day, el, goTo, longDate, onWidth, still, svg } from "./dom.js";
 
 const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const SHORT = LONG.map((name) => name.slice(0, 3));
@@ -25,7 +25,7 @@ function said(block, printed) {
     return [first, head && `${head.textContent.trim()} ${printed}`].filter(Boolean).join(": ");
   }
   if (block.tagName === "DD") return `${block.previousElementSibling?.textContent.trim() || ""}: ${block.innerText.trim()}`.slice(0, 300);
-  const text = (block.innerText ?? block.textContent).replace(/\s+/g, " ").trim(), parts = text.split(/(?<=[.!?])\s+(?=[A-Z"])/);
+  const text = (block.innerText ?? block.textContent).replace(/\s+/g, " ").trim(), parts = text.replace(/([.!?]) (?=[A-Z"])/g, "$1\n").split("\n");
   return (parts.find((part) => part.includes(printed)) || text).slice(0, 300);
 }
 
@@ -53,7 +53,17 @@ export function drawClock(main, place, title = "Every date on this page") {
   const holder = el("section", { class: "section x-clock" }, el("h2", { text: title }), plot, read);
   let chosen = list.findLastIndex((one) => one.iso <= now);
   if (chosen < 0) chosen = 0;
-  const marks = list.map((one, i) => el("button", { type: "button", tabindex: i === chosen ? "0" : "-1", class: one.iso > now ? "is-ahead" : null, "aria-label": longDate(one.iso), onclick: () => { pick(i); goTo(list[i].places[0].block); }, onpointerenter: () => pick(i), onfocus: () => pick(i) }));
+  // A mouse has read the date before it presses, and the press leads on to the place. A finger's first touch is the reading: it stays
+  // on the line, and the words under it lead on. A tap beside a mark takes the nearest one.
+  let hand = "", spots = [], base = 0;
+  plot.addEventListener("pointerdown", (event) => { hand = event.pointerType; });
+  plot.addEventListener("click", (event) => {
+    if (event.target.closest("button")) return;
+    const box = plot.getBoundingClientRect(), away = spots.map((spot) => Math.hypot(spot.at - event.clientX + box.left, base - spot.level * 14 - event.clientY + box.top)), least = Math.min(...away);
+    if (least <= 24) pick(away.indexOf(least));
+  });
+  aloud(plot, read);
+  const marks = list.map((one, i) => el("button", { type: "button", tabindex: i === chosen ? "0" : "-1", class: one.iso > now ? "is-ahead" : null, "aria-label": longDate(one.iso), onclick: (event) => { pick(i); if (hand !== "touch" || event.detail === 0) goTo(list[i].places[0].block); }, onpointerenter: () => pick(i), onfocus: () => pick(i) }));
   const told = (one) => [el("b", { text: longDate(one.iso) + (one.iso > now ? ", still ahead" : "") }), " ", one.places[0].text, " ",
     el("button", { type: "button", class: "x-link", text: one.places.length > 1 ? `Show it on the page (${one.places.length} places)` : "Show it on the page", onclick: () => goTo(one.places[0].block) })];
   function pick(i) {
@@ -75,14 +85,15 @@ export function drawClock(main, place, title = "Every date on this page") {
     const first = day(list[0].iso), last = day(list.at(-1).iso), room = 14, span = Math.max(1, last - first);
     const x = (iso) => room + (day(iso) - first) / span * (width - 2 * room);
     const taken = [];                                   // marks that would touch stand on one another
-    const spots = list.map((one) => {
+    spots = list.map((one) => {
       const at = x(one.iso);
       let level = 0;
       while (taken.some((other) => other.level === level && Math.abs(other.at - at) < 13)) level += 1;
       taken.push({ at, level });
       return { at, level };
     });
-    const tall = 58 + Math.max(...spots.map((s) => s.level)) * 14, base = tall - 30;
+    const tall = 58 + Math.max(...spots.map((s) => s.level)) * 14;
+    base = tall - 30;
     plot.style.setProperty("height", `${tall}px`);
     face.setAttribute("viewBox", `0 0 ${width} ${tall}`);
     face.setAttribute("width", width);
