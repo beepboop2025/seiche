@@ -66,6 +66,32 @@ RESEARCH_HEADER = re.compile(
 )
 
 
+# The small line many pages used to put over a heading. A page opens with what it is about: the heading stands first
+# and the line follows it, written as a sentence. pages.css gives `.x-under` one look on every page.
+CAPTION = re.compile(
+    r'<(p|div|span)\b[^>]*\bclass="(?:eyebrow|kicker|label|network-kicker)"[^>]*>'
+    r"((?:(?!</?(?:p|div|h[1-6]|section|header)\b).)*)</\1>\s*(<(h[12])\b.*?</\4>)",
+    re.S,
+)
+
+
+def under_headline(source: str) -> str:
+    """Move the small line over a heading under it; what the heading says already is not said twice."""
+
+    def words(markup: str) -> set[str]:
+        return set(re.findall(r"\w+", re.sub(r"<[^>]+>", " ", markup).lower()))
+
+    def swapped(match: re.Match) -> str:
+        line, heading = match[2].strip(), match[3]
+        parts = [part for part in re.split(r"\s+[/\u00b7]\s+", line) if not words(part) <= words(heading)]
+        if not parts:
+            return heading
+        line = ", ".join(parts)
+        return f'{heading}<p class="x-under">{line[:1].upper()}{line[1:]}</p>'
+
+    return CAPTION.sub(swapped, source)
+
+
 def attach_context(source: str) -> str:
     return source if CONTEXT in source else source.replace("</body>", CONTEXT + "</body>", 1)
 
@@ -146,6 +172,8 @@ def unify_html(source: str, path: str) -> str:
     if re.search(r'http-equiv=["\']refresh', source, re.I):
         return source
     path = urlsplit(path).path or "/"
+    if path not in OWN_APP:
+        source = under_headline(source)
     header = research_header(path)
     if RESEARCH_HEADER.search(source):
         source = RESEARCH_HEADER.sub(lambda _: header, source, count=1)

@@ -85,7 +85,7 @@ export function fundingSpecs(models: Map<string, EconomicSeries>, days: number |
 }
 
 export function mountFundingAnalytics(target: HTMLElement, snapshot: () => unknown = () => undefined): () => void {
-  const view = dashboard(target, {eyebrow: 'SEICHE / FUNDING OBSERVATORY', title: 'Follow the pressure through the system.', description: 'From the overnight corridor to reserves, Treasury cash and money-fund repo. Ten analytical views preserve the clocks and definitions behind the funding picture.'});
+  const view = dashboard(target, {eyebrow: 'Funding observatory', title: 'Follow the pressure through the system.', description: 'From the overnight corridor to reserves, Treasury cash and money-fund repo. Ten analytical views preserve the clocks and definitions behind the funding picture.'});
   let models = publishedFundingModels(snapshot()), days: number | null = 365, request: AbortController | null = null, disposed = false;
   // The headline cards read direct atlas rows only; until the first read settles they say so.
   let cardSource: AtlasRead = {status: 'loading'};

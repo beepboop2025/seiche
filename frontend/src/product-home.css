@@ -113,7 +113,7 @@ html[data-surface="desk"] { --bg:var(--research-surface); --panel:var(--research
   .funding-flow svg { width:160%; max-width:none; margin-left:-30%; }
   .funding-flow__controls { gap:0; margin:0 10px; }
   .funding-flow__controls button { font-size:12px; padding:9px 11px; }
-  .funding-flow figcaption { font-size:10px; gap:8px; }
+  .funding-flow figcaption { font-size:12px; gap:8px; }
   .product-section { margin-left:24px; margin-right:24px; padding:70px 0; }
   .product-home h2 { font-size:39px; letter-spacing:-1.5px; }
   .product-section__intro { display:block; }
@@ -134,4 +134,4 @@ html[data-surface="desk"] { --bg:var(--research-surface); --panel:var(--research
 }
 @media(prefers-reduced-motion:reduce) { .flow-current { animation:none; } .flow-channel,.product-button { transition:none; } }
 
-.research-company{padding-top:42px;padding-bottom:26px;border-bottom:1px solid var(--research-line)}.research-company>div{max-width:960px}.research-company__eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--research-accent)}.research-company h1{font-size:clamp(30px,4vw,46px);font-weight:500;letter-spacing:-1.3px;line-height:1.15;margin:18px 0}.research-company p{color:var(--research-muted);line-height:1.65;font-size:16px}.research-company a{color:var(--research-accent);text-underline-offset:3px}.research-company__connection{margin-top:24px}.research-company .research-company__legal{font-size:12px;max-width:900px}.research-company strong{color:var(--research-text);font-weight:500}@media(max-width:640px){.research-company{padding-top:26px;padding-bottom:18px}.research-company p{font-size:14px}}
+.research-company{padding-top:42px;padding-bottom:26px;border-bottom:1px solid var(--research-line)}.research-company>div{max-width:960px}.research-company__eyebrow{font-size:12px;letter-spacing:0;color:var(--research-accent)}.research-company h1{font-size:clamp(30px,4vw,46px);font-weight:500;letter-spacing:-1.3px;line-height:1.15;margin:18px 0}.research-company p{color:var(--research-muted);line-height:1.65;font-size:16px}.research-company a{color:var(--research-accent);text-underline-offset:3px}.research-company__connection{margin-top:24px}.research-company .research-company__legal{font-size:12px;max-width:900px}.research-company strong{color:var(--research-text);font-weight:500}@media(max-width:640px){.research-company{padding-top:26px;padding-bottom:18px}.research-company p{font-size:14px}}

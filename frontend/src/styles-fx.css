@@ -16,8 +16,8 @@
 /* ---- shared readout line under interactive SVGs (hover answers the hand) -- */
 .fx-readout {
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.02em;
+  font-size: 12px;
+  letter-spacing: 0;
   color: var(--faint);
   min-height: 14px;            /* holds the row so hover never shifts layout */
   margin-top: 6px;
@@ -29,9 +29,9 @@
 .fx-hydromap { display: block; width: 100%; height: auto; }
 .fx-nodelabel {
   font-family: var(--display);
-  font-size: 9.5px;
+  font-size: 12px;
   fill: var(--faint);
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }
 .fx-node { cursor: crosshair; }
 .fx-edge { cursor: crosshair; }
@@ -39,9 +39,8 @@
 /* ---- Spillover gauge + directional bars ------------------------------------*/
 .fx-gauge-cap {
   font-family: var(--display);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
   fill: var(--ghost);
 }
 .fx-bars { display: grid; gap: 5px; margin-top: 10px; }
@@ -50,12 +49,12 @@
   grid-template-columns: 92px 1fr 74px;
   gap: 8px;
   align-items: center;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--dim);
 }
 .fx-barrow .node {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -85,7 +84,7 @@
 }
 .fx-barrow .nums {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--faint);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -119,10 +118,9 @@
 .fx-chip:hover { border-color: var(--panel-edge-2); transform: translateY(-1px); }
 .fx-chip .k {
   font-family: var(--display);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--faint);
 }
 .fx-chip .v {
@@ -135,7 +133,7 @@
 }
 .fx-chip .s {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
   color: var(--ghost);
   margin-top: 3px;
   font-variant-numeric: tabular-nums;
@@ -170,32 +168,8 @@
     to { opacity: 1; transform: none; }
   }
 
-  /* the swell band breathes faintly and a light sweep crosses it */
-  .fx-band { animation: fx-bandpulse 5.2s var(--ease) infinite alternate; }
-  @keyframes fx-bandpulse {
-    from { opacity: 0.08; }
-    to { opacity: 0.16; }
-  }
-  .fx-shine { animation: fx-sweepx 4.6s linear infinite; }
-  @keyframes fx-sweepx {
-    from { transform: translateX(0); }
-    to { transform: translateX(1200px); }
-  }
-
-  /* calendar markers bob at staggered phases (delay set inline) */
-  .fx-bob { animation: fx-bob 3.4s ease-in-out infinite; }
-  @keyframes fx-bob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
-  }
-
-  /* the today cursor breathes; a slow radar sweep scans the horizon */
-  .fx-tl-cursor { animation: fx-cursor 2.6s var(--ease) infinite alternate; }
-  @keyframes fx-cursor {
-    from { opacity: 0.45; }
-    to { opacity: 1; }
-  }
-  .fx-tl-sweep { animation: fx-sweepx 11s linear infinite; }
+  /* the band and its shine stand still: nothing on a chart moves without a reader's hand */
+  .fx-shine, .fx-tl-sweep { display: none; }
 
   /* hydrophone pulses fade in once the loop is live (JS drives position) */
   .fx-pulse { transition: opacity 0.4s var(--ease); }

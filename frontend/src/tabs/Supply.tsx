@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { P } from "../palette";
 import Chart from "../Chart";
-import { Any, fmt, Method, Roll } from "../lib";
+import { Any, fmt, Method, Roll, missing } from "../lib";
 
 /* ---------------------------------------------------------------------------
    SUPPLY: who is funding the Treasury, and at what cost.
@@ -22,7 +22,7 @@ function Dark({ title, span, reason }: { title: string; span: number; reason?: s
   return (
     <div className={`card span${span}`}>
       <h2>{title}</h2>
-      <div className="faults">unavailable: {reason ?? "engine dark"}</div>
+      <div className="faults">{missing(reason ?? "engine dark")}</div>
     </div>
   );
 }

@@ -90,7 +90,7 @@ function TankGeometry({ structure, live, stressReference }: { structure: Any; li
 function FleetGeometry() {
   return (
     <div className="os-fleet" role="img" aria-label="A cargo-based benchmark connected to multiple seaborne loading programmes and routes">
-      {["BFOET", "WTI MIDLAND", "OPEN WATER"].map((label, index) => (
+      {["BFOET", "WTI Midland", "Open water"].map((label, index) => (
         <div className="os-fleet__lane" key={label}>
           <span>{label}</span>
           <i className={`os-ship os-ship--${index + 1}`} aria-hidden="true"><b /></i>
@@ -113,8 +113,8 @@ function DeliveryGeometry({ structure, live, stressReference }: { structure: Any
     <div className="os-geometry">
       <article className="os-geometry__side os-geometry__side--wti">
         <div className="os-geometry__head">
-          <div><span>WTI / INLAND DELIVERY</span><h3>A claim on a place</h3></div>
-          <Evidence>WEEKLY OBSERVED</Evidence>
+          <div><h3>A claim on a place</h3><p className="x-under">WTI, inland delivery</p></div>
+          <Evidence>Weekly observed</Evidence>
         </div>
         <TankGeometry structure={structure?.cushing} live={live?.cushing} stressReference={stressReference} />
         <dl>
@@ -125,13 +125,13 @@ function DeliveryGeometry({ structure, live, stressReference }: { structure: Any
       </article>
 
       <div className="os-geometry__hinge" aria-hidden="true">
-        <span>DELIVERY<br />GEOMETRY</span><i>≠</i>
+        <span>Delivery<br />Geometry</span><i>≠</i>
       </div>
 
       <article className="os-geometry__side os-geometry__side--brent">
         <div className="os-geometry__head">
-          <div><span>BRENT / WATERBORNE COMPLEX</span><h3>A claim on a cargo market</h3></div>
-          <Evidence tone="reference">CONTRACT DESIGN</Evidence>
+          <div><h3>A claim on a cargo market</h3><p className="x-under">Brent, waterborne complex</p></div>
+          <Evidence tone="reference">Contract design</Evidence>
         </div>
         <FleetGeometry />
         <dl>
@@ -151,10 +151,10 @@ function ChokepointBars({ data }: { data: Any }) {
     <article className="os-chokepoints">
       <div className="os-panel-head">
         <div>
-          <span>PHYSICAL FLOW CONTROL</span>
           <h3>Where barrels had to pass</h3>
+          <p className="x-under">Physical flow control</p>
         </div>
-        <div className="os-panel-head__right"><Evidence>QUARTERLY ESTIMATE</Evidence><small>released {data?.release_date}</small></div>
+        <div className="os-panel-head__right"><Evidence>Quarterly estimate</Evidence><small>released {data?.release_date}</small></div>
       </div>
       <div className="os-choke-legend"><span><i className="prior" />4Q25</span><span><i className="current" />1Q26</span><b>million bbl / day</b></div>
       <div className="os-choke-chart" role="img" aria-label="EIA estimated oil flows through world chokepoints in fourth-quarter 2025 and first-quarter 2026">
@@ -169,7 +169,7 @@ function ChokepointBars({ data }: { data: Any }) {
         ))}
       </div>
       <div className="os-uncertainty">
-        <Evidence tone="warning">NO LIVE TRANSIT CLAIM</Evidence>
+        <Evidence tone="warning">No live transit claim</Evidence>
         <p>{data?.quality_note}. Values can overlap across routes, so they must not be added together.</p>
       </div>
       <details className="os-data-table">
@@ -186,8 +186,8 @@ function ChokepointBars({ data }: { data: Any }) {
 function Transmission({ items }: { items: string[] }) {
   return (
     <div className="os-transmission">
-      <div className="os-transmission__label"><span>TRANSMISSION ORDER</span><strong>Constraint becomes price</strong></div>
-      <ol>{items.map((item, index) => <li key={item}><span>{String(index + 1).padStart(2, "0")}</span><strong>{item}</strong>{index < items.length - 1 && <i aria-hidden="true">→</i>}</li>)}</ol>
+      <div className="os-transmission__label"><span>Transmission order</span><strong>Constraint becomes price</strong></div>
+      <ol>{items.map((item, index) => <li key={item}><span>{index + 1}</span><strong>{item}</strong>{index < items.length - 1 && <i aria-hidden="true">→</i>}</li>)}</ol>
     </div>
   );
 }
@@ -195,8 +195,8 @@ function Transmission({ items }: { items: string[] }) {
 function ControlStack({ rows }: { rows: Any[] }) {
   return (
     <article className="os-control-stack">
-      <div className="os-panel-head"><div><span>CONTROL STACK</span><h3>Different clocks, different power</h3></div><Evidence tone="interpretive">ANALYTICAL ORDER</Evidence></div>
-      <ol>{rows.map((row, index) => <li key={row.layer}><span>{String(index + 1).padStart(2, "0")}</span><div><strong>{row.layer}</strong><p>{row.nodes}</p></div><small>{row.status}</small></li>)}</ol>
+      <div className="os-panel-head"><div><h3>Different clocks, different power</h3><p className="x-under">Control stack</p></div><Evidence tone="interpretive">Analytical order</Evidence></div>
+      <ol>{rows.map((row, index) => <li key={row.layer}><span>{index + 1}</span><div><strong>{row.layer}</strong><p>{row.nodes}</p></div><small>{row.status}</small></li>)}</ol>
       <p className="os-panel-note">This is a transmission taxonomy, not a measured league table. Cushing can dominate WTI basis while remaining downstream of a global freight shock.</p>
     </article>
   );
@@ -205,9 +205,9 @@ function ControlStack({ rows }: { rows: Any[] }) {
 function HubTaxonomy({ rows }: { rows: Any[] }) {
   return (
     <article className="os-hubs">
-      <div className="os-panel-head"><div><span>COMPARABLE HUBS</span><h3>Classify by constraint</h3></div><Evidence tone="interpretive">STRUCTURE</Evidence></div>
-      <div className="os-hub-list">{rows.map((row, index) => <div key={row.type}>
-        <span>{String(index + 1).padStart(2, "0")}</span><h4>{row.type}</h4><strong>{row.examples.join(" · ")}</strong><p>{row.mechanism}</p>
+      <div className="os-panel-head"><div><h3>Classify by constraint</h3><p className="x-under">Comparable hubs</p></div><Evidence tone="interpretive">Structure</Evidence></div>
+      <div className="os-hub-list">{rows.map((row) => <div key={row.type}>
+        <h4>{row.type}</h4><strong>{row.examples.join(" · ")}</strong><p>{row.mechanism}</p>
       </div>)}</div>
       <p className="os-panel-note">Waterborne benchmarks are not squeeze-proof; their release valve is broader. Inland delivery concentrates the constraint in fewer tanks and pipes.</p>
     </article>
@@ -219,7 +219,7 @@ function IndiaLedger({ data }: { data: Any }) {
   const prior = Number(data?.prior_non_hormuz_crude_routing_pct) || 0;
   return (
     <article className="os-india">
-      <div className="os-panel-head"><div><span>INDIA / EXPOSURE LEDGER</span><h3>Time bought, dependence retained</h3></div><Evidence tone="reference">OFFICIAL RELEASES</Evidence></div>
+      <div className="os-panel-head"><div><h3>Time bought, dependence retained</h3><p className="x-under">India, exposure ledger</p></div><Evidence tone="reference">Official releases</Evidence></div>
       <div className="os-india-route">
         <div><span>crude routed outside Hormuz</span><strong>{fmt(prior, 0)}% <i>→</i> {fmt(current, 0)}%</strong></div>
         <div className="os-india-route__track" aria-label={`Non-Hormuz crude routing increased from ${prior} to ${current} percent`}><i style={{ width: `${prior}%` }} /><b style={{ width: `${current}%` }} /></div>
@@ -230,7 +230,7 @@ function IndiaLedger({ data }: { data: Any }) {
         <div><strong>{fmt(data?.strategic_inventory_m_bbl, 0)}m</strong><span>estimated strategic barrels</span><small>{data?.strategic_inventory_period}</small></div>
         <div><strong>₹{fmt(data?.excise_cut_inr_per_litre, 0)}</strong><span>excise cut / litre</span></div>
       </div>
-      <div className="os-india-project"><span>CAPACITY IN THE PIPELINE</span><strong>{fmt(data?.mangaluru_expansion_mmt, 2)} MMT</strong><p>{data?.mangaluru_expansion_status}</p></div>
+      <div className="os-india-project"><span>Capacity in the pipeline</span><strong>{fmt(data?.mangaluru_expansion_mmt, 2)} MMT</strong><p>{data?.mangaluru_expansion_status}</p></div>
       <blockquote>{data?.verdict}</blockquote>
       <div className="os-link-pair"><SourceLink href={SOURCES.india}>PIB route response</SourceLink><SourceLink href={SOURCES.indiaDependence}>PIB import dependence</SourceLink><SourceLink href={SOURCES.isprl}>ISPRL annual report</SourceLink></div>
     </article>
@@ -238,7 +238,7 @@ function IndiaLedger({ data }: { data: Any }) {
 }
 
 function Principles({ rows }: { rows: string[] }) {
-  return <div className="os-principles"><span>THREE THINGS TO CARRY FORWARD</span><ol>{rows.map((row, index) => <li key={row}><b>{index + 1}</b><p>{row}</p></li>)}</ol></div>;
+  return <div className="os-principles"><span>Three things to carry forward</span><ol>{rows.map((row, index) => <li key={row}><b>{index + 1}</b><p>{row}</p></li>)}</ol></div>;
 }
 
 export default function OilStructure({ engine }: { engine: Any }) {
@@ -255,7 +255,7 @@ export default function OilStructure({ engine }: { engine: Any }) {
   return (
     <section className="oil-structure" aria-labelledby="oil-structure-title">
       <header className="os-header">
-        <div><span className="oil-kicker oil-kicker--observed">MARKET STRUCTURE · EVIDENCE-GRADED</span><h2 id="oil-structure-title">The barrel has an address.<br /><em>The benchmark has an architecture.</em></h2></div>
+        <div><h2 id="oil-structure-title">The barrel has an address.<br /><em>The benchmark has an architecture.</em></h2><p className="x-under">Market structure, graded by evidence</p></div>
         <p>Cushing explains WTI deliverability. Chokepoints, freight and cargo programmes explain how a physical disruption reaches the world price, and then the money market.</p>
       </header>
 
@@ -263,12 +263,12 @@ export default function OilStructure({ engine }: { engine: Any }) {
 
       <div className="os-chart-grid">
         <article className="os-chart-panel">
-          <div className="os-panel-head"><div><span>CUSHING / WEEKLY</span><h3>Stocks against a stress reference</h3></div><div className="os-panel-head__metric"><strong>{fmt(cushing.stocks_m_bbl, 3)}m bbl</strong><small>{signed(cushing.change_8w_m_bbl, 3, "m")} over 8 weeks</small></div></div>
+          <div className="os-panel-head"><div><h3>Stocks against a stress reference</h3><p className="x-under">Cushing, weekly</p></div><div className="os-panel-head__metric"><strong>{fmt(cushing.stocks_m_bbl, 3)}m bbl</strong><small>{signed(cushing.change_8w_m_bbl, 3, "m")} over 8 weeks</small></div></div>
           <Chart rows={charts.cushing_inventory?.rows ?? []} series={CUSHING_SERIES} height={250} yLabel="commercial crude stocks · million barrels" refLine={{ value: stressReferenceValue, color: C.refinery, label: stressReferenceLabel }} source="U.S. EIA · W_EPC0_SAX_YCUOK_MBBL" asOf={cushing.asof} note={`${fmt(stressReferenceValue, 0)}m is a stress reference, not a universal pumpability floor. EIA says tank-bottom operability varies by facility and pipeline system.`} />
-          <div className="os-chart-foot"><Evidence>OBSERVED</Evidence><Evidence tone="reference">CAPACITY AS OF 2024-03-31</Evidence><SourceLink href={SOURCES.tankBottoms}>EIA tank-bottom note</SourceLink></div>
+          <div className="os-chart-foot"><Evidence>Observed</Evidence><Evidence tone="reference">Capacity as of 2024-03-31</Evidence><SourceLink href={SOURCES.tankBottoms}>EIA tank-bottom note</SourceLink></div>
         </article>
         <article className="os-chart-panel">
-          <div className="os-panel-head"><div><span>BENCHMARK BASIS / DAILY</span><h3>When WTI outruns Brent</h3></div><div className="os-panel-head__metric"><strong>{signed(spread.brent_minus_wti_usd_per_bbl, 2)}</strong><small>Brent − WTI · USD/bbl</small></div></div>
+          <div className="os-panel-head"><div><h3>When WTI outruns Brent</h3><p className="x-under">Benchmark basis, daily</p></div><div className="os-panel-head__metric"><strong>{signed(spread.brent_minus_wti_usd_per_bbl, 2)}</strong><small>Brent − WTI · USD/bbl</small></div></div>
           <Chart rows={charts.brent_wti_spread?.rows ?? []} series={SPREAD_SERIES} height={250} yLabel="Brent minus WTI · USD per barrel" refLine={ZERO_LINE} source="EIA spot benchmarks via FRED · DCOILBRENTEU − DCOILWTICO" asOf={spread.asof} note="Below zero means WTI traded above Brent on the same observation date. This is spot basis, not a futures time-spread." />
           <div className="os-spread-read"><strong>{spread.negative_days_last_60_observations ?? "Unavailable"}</strong><span>negative observations in the latest 60</span><small>5-observation average {signed(spread.average_5d_usd_per_bbl, 2)}</small></div>
         </article>
@@ -284,9 +284,9 @@ export default function OilStructure({ engine }: { engine: Any }) {
       </div>
 
       <div className="os-capacity-ledger">
-        <div><Evidence tone="reference">LAST OFFICIAL</Evidence><strong>{fmt(structure.cushing?.working_capacity_m_bbl, 3)}m bbl</strong><span>Cushing working capacity · {structure.cushing?.capacity_asof}</span></div>
-        <div><Evidence tone="reference">LAST OFFICIAL</Evidence><strong>{fmt(structure.cushing?.net_available_shell_capacity_m_bbl, 3)}m bbl</strong><span>net available shell capacity · report discontinued</span></div>
-        <div><Evidence tone="warning">REFERENCE</Evidence><strong>{fmt(stressReferenceValue, 0)}m bbl</strong><span>visible stress line · not a universal tank bottom</span></div>
+        <div><Evidence tone="reference">Last official</Evidence><strong>{fmt(structure.cushing?.working_capacity_m_bbl, 3)}m bbl</strong><span>Cushing working capacity · {structure.cushing?.capacity_asof}</span></div>
+        <div><Evidence tone="reference">Last official</Evidence><strong>{fmt(structure.cushing?.net_available_shell_capacity_m_bbl, 3)}m bbl</strong><span>net available shell capacity · report discontinued</span></div>
+        <div><Evidence tone="warning">Reference</Evidence><strong>{fmt(stressReferenceValue, 0)}m bbl</strong><span>visible stress line · not a universal tank bottom</span></div>
         <SourceLink href={SOURCES.capacity}>EIA capacity workbook</SourceLink>
       </div>
 

@@ -222,7 +222,6 @@ function renderMatrix(spec: ChartSpec, readout: HTMLElement) {
 export function chartCard(spec: ChartSpec): HTMLElement {
   const card = el('article', undefined, 'ac-card'); card.id = spec.id; card.dataset.chart = spec.kind || 'line';
   const header = el('header', undefined, 'ac-card-head'), text = el('div');
-  text.append(el('span', `${spec.number} / ${spec.kind === 'matrix' ? 'MATRIX' : spec.kind === 'scatter' ? 'RELATIONSHIP' : spec.kind === 'waterfall' ? 'RECONCILIATION' : spec.kind === 'bar' ? 'COMPARISON' : spec.xType === 'date' ? 'TIME SERIES' : 'CURVE'}`, 'ac-eyebrow'));
   const heading = el('h3', spec.title); heading.id = `${spec.id}-heading`; card.setAttribute('aria-labelledby', heading.id);
   text.append(heading, el('p', spec.description, 'ac-description')); header.append(text);
   const expand = el('button', '↗', 'ac-expand'); expand.type = 'button'; expand.setAttribute('aria-label', `Expand ${spec.title}`); header.append(expand); card.append(header);
@@ -280,7 +279,7 @@ export function chartCard(spec: ChartSpec): HTMLElement {
 export function dashboard(target: HTMLElement, options: {eyebrow: string; title: string; description: string}) {
   target.className = 'ac-dashboard';
   const header = el('header', undefined, 'ac-dashboard-head'), copy = el('div');
-  copy.append(el('p', options.eyebrow, 'ac-eyebrow'), el('h2', options.title), el('p', options.description, 'ac-intro'));
+  copy.append(el('h2', options.title), el('p', options.eyebrow, 'x-under'), el('p', options.description, 'ac-intro'));
   const status = el('p', 'Loading dated observations…', 'ac-status'); status.setAttribute('role', 'status');
   header.append(copy, status);
   const controls = el('div', undefined, 'ac-controls'), stats = el('div', undefined, 'ac-stats'), grid = el('div', undefined, 'ac-grid');

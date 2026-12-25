@@ -70,8 +70,8 @@ export default function Research() {
 
   return <div className="grid" aria-busy={loading}>
     <section className="card span12">
-      <div className="sub">CONNECTED RESEARCH</div>
       <h1>Follow the evidence.</h1>
+      <p className="x-under">Connected research</p>
       <p>Start with Palimpsest’s source record. Examine funding conditions in Seiche, then follow the relevant institution, liquidity or global-data research.</p>
       <label htmlFor="research-topic">Research topic </label>
       <select id="research-topic" value={query.topic} onChange={event => move(event.target.value as Topic)}>

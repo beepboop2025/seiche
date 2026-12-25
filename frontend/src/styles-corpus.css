@@ -54,8 +54,8 @@
   z-index: -1;
   color: color-mix(in srgb, var(--research-accent) 28%, transparent);
   font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: .18em;
+  font-size: 12px;
+  letter-spacing: 0;
   transform: rotate(90deg);
 }
 
@@ -68,9 +68,8 @@
 .corpus-footer > span {
   color: var(--accent-soft);
   font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .corpus-hero h1 {
@@ -114,7 +113,7 @@
   color: var(--accent-bright);
   background: color-mix(in srgb, var(--research-accent) 7%, transparent);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12px;
   text-decoration: none;
   cursor: pointer;
 }
@@ -152,7 +151,7 @@
   border-left: 1px solid var(--corpus-line);
   color: var(--corpus-dim);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -177,15 +176,15 @@
   border-radius: var(--r-md);
   background: color-mix(in srgb, var(--research-warn) 6%, transparent);
   color: var(--corpus-dim);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.65;
 }
 
 .corpus-boundary b {
   color: var(--erosion);
   font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: .09em;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .corpus-boundary code,
@@ -243,7 +242,7 @@
 
 .corpus-kpis small {
   color: var(--corpus-faint);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -318,9 +317,8 @@
   gap: 6px;
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .corpus-panel__head select,
@@ -334,7 +332,7 @@
   color: var(--corpus-ink);
   background: var(--research-raised);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .corpus-dataset-controls {
@@ -353,7 +351,7 @@
   padding: 20px 0;
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .corpus-table-wrap {
@@ -372,7 +370,7 @@
   width: 100%;
   min-width: 990px;
   border-collapse: collapse;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -424,7 +422,7 @@
 .corpus-exports code {
   color: var(--corpus-ink);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12px;
 }
 
 .corpus-table span,
@@ -465,7 +463,7 @@
 .corpus-rights dd {
   margin: 0;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .corpus-rights dt { color: var(--corpus-faint); }
@@ -482,9 +480,8 @@
   color: var(--corpus-dim);
   background: color-mix(in srgb, var(--research-text) 2%, transparent);
   font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .corpus-status--observed {
@@ -519,7 +516,7 @@
   margin-top: 14px;
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .corpus-lazy-inventory {
@@ -537,21 +534,21 @@
 .corpus-lazy-inventory p {
   max-width: 650px;
   color: var(--corpus-faint);
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
 .corpus-page-error {
   margin-top: 10px !important;
   color: var(--stress);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .bis-empty {
   padding: 18px 0 2px;
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .bis-explorer {
@@ -574,7 +571,7 @@
   max-width: 680px;
   margin-top: 8px;
   color: var(--corpus-dim);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -583,7 +580,7 @@
   gap: 5px;
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
   text-align: right;
 }
 
@@ -608,9 +605,8 @@
   gap: 7px;
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: .09em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .bis-flow-rail input,
@@ -623,7 +619,7 @@
   color: var(--corpus-ink);
   background: var(--research-raised);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .bis-domain-tabs {
@@ -641,7 +637,7 @@
   color: var(--corpus-faint);
   background: transparent;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -723,20 +719,19 @@
 .bis-reading-sheet__title span {
   color: var(--corpus-sounding);
   font-family: var(--mono);
-  font-size: 7px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .bis-flow-list button code {
   color: var(--corpus-calm);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .bis-flow-list button strong {
   font-family: var(--sans);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 560;
   line-height: 1.35;
 }
@@ -744,13 +739,13 @@
 .bis-flow-list button small {
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .bis-flow-list > p {
   padding: 16px 8px;
   color: var(--corpus-faint);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .bis-reading-sheet {
@@ -778,14 +773,14 @@
 .bis-reading-sheet__title p {
   margin-top: 8px;
   color: var(--corpus-faint);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .bis-reading-sheet__title > a,
 .bis-rights-strip a {
   color: var(--corpus-calm);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -796,7 +791,7 @@
   border-left: 2px solid var(--erosion);
   color: var(--corpus-dim);
   background: color-mix(in srgb, var(--research-warn) 5.5%, transparent);
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -817,7 +812,7 @@
   border-bottom: 1px solid var(--corpus-line);
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .bis-rights-strip code { color: var(--corpus-ink); }
@@ -834,7 +829,7 @@
   color: var(--corpus-faint);
   background: color-mix(in srgb, var(--research-accent) 2.5%, transparent);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -875,7 +870,7 @@
 .bis-revision-transect small {
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .bis-revision-transect strong {
@@ -892,7 +887,7 @@
 
 .bis-row-search small {
   color: var(--corpus-faint);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -905,7 +900,7 @@
   display: block;
   margin: 5px 0 9px;
   color: var(--corpus-dim);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.4;
 }
 .bis-record-table td > small,
@@ -944,14 +939,14 @@
 .bis-dimensions dt {
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .bis-dimensions dd {
   min-width: 0;
   margin: 0;
   color: var(--corpus-dim);
-  font-size: 7.5px;
+  font-size: 12px;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -959,13 +954,13 @@
   display: block;
   margin-top: 2px;
   color: var(--corpus-sounding);
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .bis-observation-table td:nth-child(2) > strong {
   color: var(--corpus-ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
 }
 
@@ -1010,7 +1005,7 @@
 .corpus-exports p,
 .corpus-exports small {
   color: var(--corpus-faint);
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -1029,14 +1024,13 @@
 .corpus-flow-grid dt {
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 8px;
-  text-transform: uppercase;
+  font-size: 12px;
 }
 
 .corpus-flow-grid dd {
   margin: 3px 0 0;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .corpus-split {
@@ -1074,13 +1068,13 @@
 
 .corpus-market-grid li span {
   color: var(--corpus-faint);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .corpus-exports article strong {
   color: var(--accent-soft);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1091,7 +1085,7 @@
   justify-content: space-between;
   padding: 15px 2px;
   color: var(--corpus-faint);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .corpus-footer p {
@@ -1126,9 +1120,8 @@
 .engine-evidence-sheet__meta > div > span {
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 7.5px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 .engine-index-strip code,
 .engine-index-strip time,
@@ -1136,7 +1129,7 @@
   min-width: 0;
   color: var(--corpus-dim);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 
@@ -1162,7 +1155,7 @@
 .engine-object-table th > button small {
   color: var(--corpus-sounding);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .engine-rights {
@@ -1173,9 +1166,8 @@
 .engine-rights > strong {
   color: var(--accent-soft);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
 }
 
 .engine-rights > div {
@@ -1189,8 +1181,7 @@
   border: 1px solid var(--corpus-line);
   border-radius: 2px;
   font-family: var(--mono);
-  font-size: 7px;
-  text-transform: uppercase;
+  font-size: 12px;
 }
 
 .engine-rights .is-allowed {
@@ -1207,7 +1198,7 @@
 .engine-rights > small {
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 7.5px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 
@@ -1233,8 +1224,8 @@
 .engine-evidence-sheet > header span {
   color: var(--corpus-sounding);
   font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: .13em;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .engine-evidence-sheet h3 {
@@ -1254,7 +1245,7 @@
   color: var(--corpus-dim);
   background: color-mix(in srgb, var(--research-text) 2.5%, transparent);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -1274,7 +1265,7 @@
   justify-items: end;
   color: var(--corpus-dim);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .engine-identity {
@@ -1292,15 +1283,14 @@
 .engine-identity dt {
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 7.5px;
-  text-transform: uppercase;
+  font-size: 12px;
 }
 
 .engine-identity dd {
   min-width: 0;
   margin: 0;
   color: var(--corpus-dim);
-  font-size: 8px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 
@@ -1327,7 +1317,7 @@
 }
 .engine-detail-grid small {
   color: var(--corpus-faint);
-  font-size: 8.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -1338,7 +1328,7 @@
   align-items: center;
   color: var(--corpus-faint);
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 12px;
 }
 
 .engine-detail-links a { color: var(--corpus-calm); }
@@ -1367,8 +1357,8 @@
 }
 
 .engine-profile dl > div { display: flex; gap: 6px; }
-.engine-profile dt { color: var(--corpus-faint); font-family: var(--mono); font-size: 7.5px; }
-.engine-profile dd { margin: 0; color: var(--corpus-dim); font-family: var(--mono); font-size: 8px; }
+.engine-profile dt { color: var(--corpus-faint); font-family: var(--mono); font-size: 12px; }
+.engine-profile dd { margin: 0; color: var(--corpus-dim); font-family: var(--mono); font-size: 12px; }
 
 .engine-profile__header,
 .engine-profile__sample {
@@ -1387,7 +1377,7 @@
 .engine-profile__sample > span { grid-column: 1 / -1; }
 .engine-profile code {
   color: var(--corpus-calm);
-  font-size: 8px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 
@@ -1397,7 +1387,7 @@
   border: 1px solid var(--corpus-line);
   color: var(--corpus-faint);
   background: color-mix(in srgb, var(--research-text) 1.8%, transparent);
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.6;
 }
 

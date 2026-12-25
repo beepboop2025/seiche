@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import Chart, { type ChartSeries } from "../Chart";
 import { Any, Fault, fmt } from "../lib";
+import ScreenHead from "../ScreenHead";
 import { worldMarketSharePath } from "../shareRoutes";
 import "../styles-estuary.css";
 
@@ -97,8 +98,8 @@ function PassageMap({ passage }: { passage: Any }) {
     <section className="est-passage" aria-labelledby="est-passage-title">
       <div className="est-section-head">
         <div>
-          <span className="est-kicker">SEICHE DIFFERENTIATOR · DISCOVERY → HOLDOUT</span>
           <h2 id="est-passage-title">The Passage</h2>
+          <p className="x-under">From discovery to holdout</p>
         </div>
         <p>What moved upstream, where it historically landed, how long it took, and whether the relationship survived data it never saw.</p>
       </div>
@@ -110,17 +111,17 @@ function PassageMap({ passage }: { passage: Any }) {
       {edges.length ? (
         <>
           <div className="est-passage__readout" aria-live="polite">
-            <div><span>ACTIVE PASSAGE</span><strong>{selected.source} → {selected.target}</strong></div>
+            <div><span>Active passage</span><strong>{selected.source} → {selected.target}</strong></div>
             <div><span>DISCOVERY r</span><strong>{signed(selected.corr_discovery, 2)}</strong></div>
             <div><span>UNTOUCHED HOLDOUT r</span><strong className={selected.status}>{signed(selected.corr_holdout, 2)}</strong></div>
-            <div><span>DELAY</span><strong>{selected.lag_bd}bd</strong></div>
+            <div><span>Delay</span><strong>{selected.lag_bd}bd</strong></div>
             <div><span>HOLDOUT n</span><strong>{selected.n_holdout}</strong></div>
-            <div><span>VERDICT</span><strong className={selected.status}>{String(selected.status).replace("_", " ")}</strong></div>
+            <div><span>Verdict</span><strong className={selected.status}>{String(selected.status).replace("_", " ")}</strong></div>
           </div>
           <div className="est-passage__plot">
             <svg viewBox={`0 0 1000 ${geometry.height}`} role="group" aria-label="FX and energy lead-lag evidence map into money-market funding spreads">
-              <text x="28" y="20" className="est-passage__axis">UPSTREAM CASH PRESSURE</text>
-              <text x="972" y="20" textAnchor="end" className="est-passage__axis">PRICE OF CASH</text>
+              <text x="28" y="20" className="est-passage__axis">Upstream cash pressure</text>
+              <text x="972" y="20" textAnchor="end" className="est-passage__axis">Price of cash</text>
               {geometry.targets.map((target) => {
                 const y = geometry.targetY.get(target) ?? 0;
                 return (
@@ -193,7 +194,7 @@ function FxLedger({ data }: { data: Any }) {
   return (
     <section className="est-ledger" aria-labelledby="est-fx-title">
       <div className="est-section-head">
-        <div><span className="est-kicker est-kicker--fx">DAILY · FEDERAL RESERVE H.10</span><h2 id="est-fx-title">The dollar pressure book</h2></div>
+        <div><h2 id="est-fx-title">The dollar pressure book</h2><p className="x-under">Daily, from the Federal Reserve's H.10</p></div>
         <div className="est-segmented" aria-label="Filter currencies">
           {["ALL", "AFE", "EM"].map((option) => <button key={option} className={filter === option ? "active" : ""} onClick={() => setFilter(option)}>{option}</button>)}
         </div>
@@ -226,7 +227,7 @@ function MaterialsBook({ data }: { data: Any }) {
   return (
     <section className="est-materials" aria-labelledby="est-materials-title">
       <div className="est-section-head">
-        <div><span className="est-kicker est-kicker--materials">DAILY ENERGY · MONTHLY IMF BREADTH</span><h2 id="est-materials-title">The physical cash book</h2></div>
+        <div><h2 id="est-materials-title">The physical cash book</h2><p className="x-under">Daily energy prices and the IMF's monthly breadth</p></div>
         <p>Both tails matter: higher prices tie up working capital; lower prices can hit collateral and variation margin.</p>
       </div>
       <div className="est-category-rail">
@@ -252,19 +253,19 @@ function MaterialsBook({ data }: { data: Any }) {
 
 function AnalogLedger({ data }: { data: Any }) {
   if (!data?.ok) return (
-    <section className="est-analogs"><div className="est-section-head"><div><span className="est-kicker">WHAT HAPPENED NEXT</span><h2>Cross-market analogs</h2></div></div><div className="est-empty">{data?.reason ?? "No analog ledger yet."}</div></section>
+    <section className="est-analogs"><div className="est-section-head"><div><h2>Cross-market analogs</h2><p className="x-under">What happened next</p></div></div><div className="est-empty">{data?.reason ?? "No analog ledger yet."}</div></section>
   );
   return (
     <section className="est-analogs" aria-labelledby="est-analogs-title">
       <div className="est-section-head">
-        <div><span className="est-kicker">WHAT HAPPENED NEXT · DE-CLUSTERED</span><h2 id="est-analogs-title">Cross-market analogs</h2></div>
+        <div><h2 id="est-analogs-title">Cross-market analogs</h2><p className="x-under">What happened next, de-clustered</p></div>
         <p>Prior daily states that looked like today before the funding outcome was revealed.</p>
       </div>
       <div className="est-analog-headline">
         <div><span>EVENT WITHIN {data.horizon_bd}bd</span><strong>{fmt(data.event_rate_pct, 1)}%</strong><small>Wilson 95% {data.event_rate_ci95_pct?.[0]} to {data.event_rate_ci95_pct?.[1]}%</small></div>
-        <div><span>UNCONDITIONAL RATE</span><strong>{fmt(data.base_rate_pct, 1)}%</strong><small>{data.base_trials} non-overlapping trials</small></div>
-        <div><span>LIFT</span><strong>{data.lift == null ? "Unavailable" : `${fmt(data.lift, 2)}×`}</strong><small>threshold ≥ {data.event_threshold_bp}bp widening</small></div>
-        <div><span>NEIGHBORS</span><strong>{data.k}</strong><small>minimum 28 calendar days apart</small></div>
+        <div><span>Unconditional rate</span><strong>{fmt(data.base_rate_pct, 1)}%</strong><small>{data.base_trials} non-overlapping trials</small></div>
+        <div><span>Lift</span><strong>{data.lift == null ? "Unavailable" : `${fmt(data.lift, 2)}×`}</strong><small>threshold ≥ {data.event_threshold_bp}bp widening</small></div>
+        <div><span>Neighbors</span><strong>{data.k}</strong><small>minimum 28 calendar days apart</small></div>
       </div>
       <div className="est-table-scroll">
         <table className="est-analog-table">
@@ -341,12 +342,12 @@ function CashConversionLab({ engine }: { engine: Any }) {
   return (
     <section className="est-lab" aria-labelledby="est-lab-title">
       <div className="est-section-head">
-        <div><span className="est-kicker est-kicker--lab">EDITABLE IDENTITIES · NOT OBSERVED EXPOSURES</span><h2 id="est-lab-title">Cash-conversion lab</h2></div>
+        <div><h2 id="est-lab-title">Cash-conversion lab</h2><p className="x-under">Editable identities, not observed exposures</p></div>
         <p>Turn a market move into the cash questions a treasury desk actually has to fund.</p>
       </div>
       <div className="est-lab__layout">
         <aside className="est-lab__controls">
-          <div className="est-lab__control-head"><strong>ASSUMPTIONS</strong><button onClick={() => setS(defaults)}>RESET TO LIVE DEFAULTS</button></div>
+          <div className="est-lab__control-head"><strong>Assumptions</strong><button onClick={() => setS(defaults)}>Reset to live defaults</button></div>
           <h3>FX settlement</h3>
           <Slider label="daily gross obligations" value={s.fxObligations} min={0.5} max={50} step={0.5} display={`$${fmt(s.fxObligations, 1)}bn`} onChange={set("fxObligations")} />
           <Slider label="gross bilateral share" value={s.grossBilateral} min={0} max={30} step={1} display={`${fmt(s.grossBilateral, 0)}%`} onChange={set("grossBilateral")} />
@@ -361,7 +362,7 @@ function CashConversionLab({ engine }: { engine: Any }) {
         </aside>
         <div className="est-lab__results">
           <article className="est-lab__fx">
-            <header><span>01 · FX SETTLEMENT WATERFALL</span><h3>Principal at risk is not the same as replacement cost.</h3></header>
+            <header><h3>Principal at risk is not the same as replacement cost.</h3><p className="x-under">FX settlement waterfall</p></header>
             <div className="est-equation"><span>{compactUsd(out.fxGross)}<small>gross obligations</small></span><i>×</i><span>{fmt(s.grossBilateral, 0)}%<small>without PvP</small></span><i>=</i><strong>{compactUsd(out.principal)}<small>principal exposed</small></strong></div>
             <div className="est-output-grid">
               <div><span>principal without PvP</span><strong>{compactUsd(out.principal)}</strong><small>liquidity / principal exposure; not an expected loss</small></div>
@@ -370,7 +371,7 @@ function CashConversionLab({ engine }: { engine: Any }) {
             <p>The BIS structural share supplies the starting point. Your book, netting, cut-off misses and currency eligibility determine the real number.</p>
           </article>
           <article className="est-lab__materials">
-            <header><span>02 · PHYSICAL CASH WATERFALL</span><h3>{s.materialMove >= 0 ? "Price up: more cash trapped in the same inventory." : "Price down: collateral and hedges ask for cash."}</h3></header>
+            <header><h3>{s.materialMove >= 0 ? "Price up: more cash trapped in the same inventory." : "Price down: collateral and hedges ask for cash."}</h3><p className="x-under">Physical cash waterfall</p></header>
             <div className="est-output-grid est-output-grid--four">
               <div><span>{materialChannel}</span><strong>{compactUsd(out.inventoryMove)}</strong><small>{fmt(Math.abs(s.materialMove), 0)}% of financed inventory</small></div>
               <div><span>hedge margin</span><strong>{compactUsd(out.hedgeMargin)}</strong><small>{fmt(s.hedgeRatio, 0)}% hedged · simplified one-for-one move</small></div>
@@ -390,17 +391,17 @@ function DollarSystem({ data, structure }: { data: Any; structure: Any }) {
   return (
     <section className="est-system" aria-labelledby="est-system-title">
       <div className="est-section-head">
-        <div><span className="est-kicker">BACKSTOPS + SETTLEMENT</span><h2 id="est-system-title">The pipes behind the quotes</h2></div>
+        <div><h2 id="est-system-title">The pipes behind the quotes</h2><p className="x-under">Backstops and settlement</p></div>
         <p>Spot is only the surface. Dollar access, settlement method and offshore liabilities determine whether a move becomes a cash event.</p>
       </div>
       <div className="est-system__metrics">
-        <div><span>SWAP LINES</span><strong>{data?.swap_lines?.outstanding_usd_m == null ? "Unavailable" : `$${fmt(data.swap_lines.outstanding_usd_m, 0)}M`}</strong><small>13w {signed(data?.swap_lines?.change_13w_usd_m, 0, "M")} · {data?.swap_lines?.asof}</small></div>
-        <div><span>FIMA REPO</span><strong>{data?.fima_repo?.outstanding_usd_m == null ? "Unavailable" : `$${fmt(data.fima_repo.outstanding_usd_m, 0)}M`}</strong><small>foreign officials borrowing dollars · {data?.fima_repo?.asof}</small></div>
-        <div><span>FOREIGN-OFFICIAL RRP</span><strong>{data?.foreign_official_rrp?.outstanding_usd_b == null ? "Unavailable" : `$${fmt(data.foreign_official_rrp.outstanding_usd_b, 1)}B`}</strong><small>13w {signed(data?.foreign_official_rrp?.change_13w_usd_b, 1, "B")} · {data?.foreign_official_rrp?.asof}</small></div>
-        <div><span>OFFSHORE USD CREDIT</span><strong>{data?.offshore_dollar_credit?.outstanding_usd_t == null ? "Unavailable" : `$${fmt(data.offshore_dollar_credit.outstanding_usd_t, 2)}T`}</strong><small>{data?.offshore_dollar_credit?.asof} · quarterly / lagged</small></div>
+        <div><span>Swap lines</span><strong>{data?.swap_lines?.outstanding_usd_m == null ? "Unavailable" : `$${fmt(data.swap_lines.outstanding_usd_m, 0)}M`}</strong><small>13w {signed(data?.swap_lines?.change_13w_usd_m, 0, "M")} · {data?.swap_lines?.asof}</small></div>
+        <div><span>FIMA repo</span><strong>{data?.fima_repo?.outstanding_usd_m == null ? "Unavailable" : `$${fmt(data.fima_repo.outstanding_usd_m, 0)}M`}</strong><small>foreign officials borrowing dollars · {data?.fima_repo?.asof}</small></div>
+        <div><span>Foreign-official RRP</span><strong>{data?.foreign_official_rrp?.outstanding_usd_b == null ? "Unavailable" : `$${fmt(data.foreign_official_rrp.outstanding_usd_b, 1)}B`}</strong><small>13w {signed(data?.foreign_official_rrp?.change_13w_usd_b, 1, "B")} · {data?.foreign_official_rrp?.asof}</small></div>
+        <div><span>Offshore USD credit</span><strong>{data?.offshore_dollar_credit?.outstanding_usd_t == null ? "Unavailable" : `$${fmt(data.offshore_dollar_credit.outstanding_usd_t, 2)}T`}</strong><small>{data?.offshore_dollar_credit?.asof} · quarterly / lagged</small></div>
       </div>
       <div className="est-settlement">
-        <div className="est-settlement__headline"><span>APRIL 2025 STRUCTURAL BENCHMARK</span><strong>{fmt(structure?.gross_obligations_usd_t_per_day, 1)}T</strong><small>USD gross FX obligations settled per day</small></div>
+        <div className="est-settlement__headline"><span>April 2025 structural benchmark</span><strong>{fmt(structure?.gross_obligations_usd_t_per_day, 1)}T</strong><small>USD gross FX obligations settled per day</small></div>
         <div className="est-settlement__bar" aria-label="FX settlement method shares">
           <i className="pvp" style={{ width: `${structure?.pvp_share_pct ?? 0}%` }}><span>PvP {fmt(structure?.pvp_share_pct, 0)}%</span></i>
           <i className="net" style={{ width: `${structure?.pre_settlement_netting_share_pct ?? 0}%` }}><span>netting {fmt(structure?.pre_settlement_netting_share_pct, 0)}%</span></i>
@@ -415,7 +416,7 @@ function DollarSystem({ data, structure }: { data: Any; structure: Any }) {
 
 export default function Estuary({ snap }: { snap: Any }) {
   const e = snap.engines?.estuary ?? {};
-  if (!e.ok) return <div className="grid"><Fault name="The Estuary" reason={e.reason} span={12} /></div>;
+  if (!e.ok) return <><ScreenHead tab="FX×MATERIALS" /><div className="grid"><Fault name="The Estuary" reason={e.reason} span={12} /></div></>;
   const h = e.headline ?? {};
   const charts = e.charts ?? {};
   const pressureRows = (charts.daily_gap?.rows ?? []).map((row: Any[]) => [row[0], row[1], row[2]]);
@@ -425,14 +426,14 @@ export default function Estuary({ snap }: { snap: Any }) {
     <div className="est-page">
       <section className="est-hero" aria-labelledby="est-title">
         <div className="est-hero__copy">
-          <span className="est-kicker">FX × MATERIALS × MONEY MARKETS</span>
           <h1 id="est-title">The Estuary.</h1>
+          <p className="x-under">FX, materials and money markets</p>
           <p>Where exchange-rate settlement, physical inventory and the price of cash become one balance-sheet problem.</p>
           <div className="est-hero__regime"><i className={pressureTone(h.transmission_gap != null ? h.transmission_gap + 50 : null)} />{h.regime}</div>
           <blockquote>{h.verdict}</blockquote>
         </div>
         <div className="est-hero__gap">
-          <span>THE PASSAGE GAP</span>
+          <span>The passage gap</span>
           <strong className={Number(h.transmission_gap) >= 10 ? "open" : Number(h.transmission_gap) <= -10 ? "reverse" : "sync"}>{signed(h.transmission_gap, 1)}</strong>
           <div className="est-hero__equation"><span>{fmt(h.upstream_pressure, 1)}<small>upstream pressure</small></span><i>−</i><span>{fmt(h.funding_priced, 1)}<small>funding priced</small></span></div>
           <p>Positive means FX/material cash pressure is running ahead of SOFR and CP. Context score, never a composite input.</p>
@@ -442,8 +443,8 @@ export default function Estuary({ snap }: { snap: Any }) {
 
       <section className="est-pressure" aria-label="Estuary pressure decomposition">
         <ScoreLine label="FX PRESSURE" value={h.fx_pressure} tone="fx" note="broad + EM dollar · pair depreciation · realized vol" />
-        <ScoreLine label="MATERIALS PRESSURE" value={h.materials_pressure} tone="materials" note="energy · industrial metals · grains · broad index" />
-        <ScoreLine label="FUNDING PRICED" value={h.funding_priced} tone="funding" note="SOFR−IORB · financial and nonfinancial CP−bill" />
+        <ScoreLine label="Pressure from materials" value={h.materials_pressure} tone="materials" note="energy · industrial metals · grains · broad index" />
+        <ScoreLine label="What funding already prices" value={h.funding_priced} tone="funding" note="SOFR−IORB · financial and nonfinancial CP−bill" />
       </section>
 
       <PassageMap passage={e.passage} />
@@ -451,12 +452,12 @@ export default function Estuary({ snap }: { snap: Any }) {
       <MaterialsBook data={e.materials} />
 
       <section className="est-tape" aria-labelledby="est-tape-title">
-        <div className="est-section-head"><div><span className="est-kicker">OBSERVED TAPE</span><h2 id="est-tape-title">Four views, four honest clocks</h2></div><p>Each chart stays in one interpretable unit. Monthly physical breadth never masquerades as a daily print.</p></div>
+        <div className="est-section-head"><div><h2 id="est-tape-title">Four views, four honest clocks</h2><p className="x-under">The observed tape</p></div><p>Each chart stays in one interpretable unit. Monthly physical breadth never masquerades as a daily print.</p></div>
         <div className="est-chart-grid">
-          <article><header><h3>Dollar regimes</h3><span>DAILY</span></header><Chart rows={charts.dollar?.rows ?? []} series={DOLLAR_SERIES} height={230} yLabel="Fed dollar indexes · Jan 2006 = 100" source="Federal Reserve H.10 via FRED" asOf={e.fx?.broad?.asof} note="A rise means a stronger dollar against the relevant trade-weighted currency set." sharePath={worldMarketSharePath("forex")} /></article>
-          <article><header><h3>Physical-market breadth</h3><span>MONTHLY COMPARISON</span></header><Chart rows={charts.materials?.rows ?? []} series={MATERIAL_SERIES} height={230} yLabel="each series indexed to 100 in-window" source="EIA + IMF via FRED" note="Daily energy is sampled to month-end to compare with monthly IMF benchmarks. This chart is not the daily Passage." /></article>
-          <article><header><h3>Funding landing zones</h3><span>DAILY</span></header><Chart rows={charts.funding?.rows ?? []} series={FUNDING_SERIES} height={230} yLabel="spread · basis points" source="NY Fed + Federal Reserve via FRED" note="CP uses 3m AA commercial paper minus 3m Treasury on actual CP print dates." sharePath={worldMarketSharePath("money-markets")} /></article>
-          <article><header><h3>Daily upstream vs funding</h3><span>DAILY PROXY</span></header><Chart rows={pressureRows} series={PRESSURE_SERIES} height={230} yLabel="pressure percentile · 0 to 100" source="Seiche from H.10 / EIA / Fed" note={charts.daily_gap?.note} /></article>
+          <article><header><h3>Dollar regimes</h3><span>Daily</span></header><Chart rows={charts.dollar?.rows ?? []} series={DOLLAR_SERIES} height={230} yLabel="Fed dollar indexes · Jan 2006 = 100" source="Federal Reserve H.10 via FRED" asOf={e.fx?.broad?.asof} note="A rise means a stronger dollar against the relevant trade-weighted currency set." sharePath={worldMarketSharePath("forex")} /></article>
+          <article><header><h3>Physical-market breadth</h3><span>Monthly comparison</span></header><Chart rows={charts.materials?.rows ?? []} series={MATERIAL_SERIES} height={230} yLabel="each series indexed to 100 in-window" source="EIA + IMF via FRED" note="Daily energy is sampled to month-end to compare with monthly IMF benchmarks. This chart is not the daily Passage." /></article>
+          <article><header><h3>Funding landing zones</h3><span>Daily</span></header><Chart rows={charts.funding?.rows ?? []} series={FUNDING_SERIES} height={230} yLabel="spread · basis points" source="NY Fed + Federal Reserve via FRED" note="CP uses 3m AA commercial paper minus 3m Treasury on actual CP print dates." sharePath={worldMarketSharePath("money-markets")} /></article>
+          <article><header><h3>Daily upstream vs funding</h3><span>Daily proxy</span></header><Chart rows={pressureRows} series={PRESSURE_SERIES} height={230} yLabel="pressure percentile · 0 to 100" source="Seiche from H.10 / EIA / Fed" note={charts.daily_gap?.note} /></article>
           <article className="wide"><header><h3>The daily gap</h3><span>UPSTREAM − FUNDING</span></header><Chart rows={gapRows} series={GAP_SERIES} height={210} yLabel="passage gap · points" refLine={{ value: 0, color: C.muted, label: "in sync" }} source="Seiche daily proxy" note="Positive = upstream ahead; negative = funding ahead. The headline also carries slower monthly materials breadth and can differ." /></article>
         </div>
       </section>
@@ -466,7 +467,7 @@ export default function Estuary({ snap }: { snap: Any }) {
       <CashConversionLab engine={e} />
 
       <section className="est-scope" aria-labelledby="est-scope-title">
-        <div className="est-section-head"><div><span className="est-kicker">NO SILENT GAPS</span><h2 id="est-scope-title">Coverage and competence boundary</h2></div><p>A blank live basis curve is more honest than a stale or licensed series presented as public.</p></div>
+        <div className="est-section-head"><div><h2 id="est-scope-title">Coverage and competence boundary</h2><p className="x-under">No silent gaps</p></div><p>A blank live basis curve is more honest than a stale or licensed series presented as public.</p></div>
         <div className="est-table-scroll">
           <table className="est-scope-table"><thead><tr><th>aspect</th><th>FX</th><th>materials</th><th>status</th></tr></thead><tbody>{(e.coverage_matrix ?? []).map((row: Any) => <tr key={row.aspect}><td>{row.aspect}</td><td>{row.fx}</td><td>{row.materials}</td><td><span className={row.status}>{String(row.status).replace("_", " ")}</span></td></tr>)}</tbody></table>
         </div>

@@ -165,7 +165,7 @@ function DistrictEvidence({ view, select, onData }: { view: GeographyView; selec
 }
 
 function PrintBrief({ data, view, displayed }: { data: Evidence; view: GeographyView; displayed: DisplayedImagery | null }) {
-  return <article className="geo-print-brief"><header><p>Seiche / LiquiLens public-source research</p><h1>{data.name}</h1><p>Geography research brief / response dated {data.generated}</p></header>
+  return <article className="geo-print-brief"><header><h1>{data.name}</h1><p className="x-under">Public-source research from Seiche and LiquiLens</p><p>Geography research brief / response dated {data.generated}</p></header>
     <p>Selection: {data.id}. Districts included: {data.districts.length} of {data.total}; page offset {data.offset}. {data.total > data.districts.length ? 'This is a partial page, not the full footprint.' : ''}</p>
     <p>Imagery: {displayed ? `NASA GIBS Terra MODIS true colour, ${displayed.before} and ${displayed.after}. Extent: ${displayed.box.join(', ')}.` : 'Images were not displayed successfully for this view.'} Image and measurement dates are independent.</p>
     {data.districts.map(d => <section key={d.id}><h2>{d.name}, {d.state}</h2><table><thead><tr><th>Observation</th><th>Value</th><th>Date / period</th><th>Source / context</th></tr></thead><tbody>{d.metrics.map(m => <tr key={m.label}><th>{m.label}</th><td>{m.value}</td><td>{m.date}</td><td>{m.detail}</td></tr>)}</tbody></table><p>Declared drought years: {d.drought === null ? 'Not available' : d.drought.join(', ') || 'None listed in source'}. {d.droughtSource}</p></section>)}

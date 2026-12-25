@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { P } from "../palette";
 import Chart from "../Chart";
-import { Any, fmt, Method, Roll } from "../lib";
+import { Any, fmt, Method, Roll, missing } from "../lib";
 
 /* ---------------------------------------------------------------------------
    SCARCITY: the reserve demand curve, the Fed comparison, the runway and the
@@ -53,7 +53,7 @@ function KinkCard({ k }: { k: Any }) {
       <div className="card span6">
         <h2>Reserve Demand Curve</h2>
         <div className="sub">the hinge: where the funding spread stops ignoring reserves and starts pricing scarcity</div>
-        <div className="faults">unavailable: {k?.reason ?? "no kink fit"}</div>
+        <div className="faults">{missing(k?.reason ?? "no kink fit")}</div>
       </div>
     );
   }
@@ -185,7 +185,7 @@ function FedComparisonCard({ n }: { n: Any }) {
       <div className="card span6">
         <h2>The Fed Comparison: Reserve Demand Elasticity</h2>
         <div className="sub">our continuous fit against the NY Fed's own monthly RDE print</div>
-        <div className="faults">unavailable: {n?.reason ?? "no comparison"}</div>
+        <div className="faults">{missing(n?.reason ?? "no comparison")}</div>
       </div>
     );
   }
@@ -350,7 +350,7 @@ function RunwayCard({ r }: { r: Any }) {
       <div className="card span12">
         <h2>Reserve Runway</h2>
         <div className="sub">thirteen weeks of reserve arithmetic under three stated scenarios</div>
-        <div className="faults">unavailable: {r?.reason ?? "no projection"}</div>
+        <div className="faults">{missing(r?.reason ?? "no projection")}</div>
       </div>
     );
   }
@@ -477,7 +477,7 @@ function LedgerCard({ l }: { l: Any }) {
         <div className="sub">
           the H.4.1 identity: Fed assets = currency + reserves + TGA + ON RRP + foreign RRP + residual
         </div>
-        <div className="faults">unavailable: {l?.reason ?? "the ledger engine is not in this snapshot"}</div>
+        <div className="faults">{missing(l?.reason ?? "the ledger engine is not in this snapshot")}</div>
       </div>
     );
   }

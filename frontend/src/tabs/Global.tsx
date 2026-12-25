@@ -59,7 +59,7 @@ function HarborsCard({ h }: { h: Any }) {
                   : ""}
               </div>
             )}
-            <div className="asof" style={{ color: P.ghost, fontSize: 10 }}>
+            <div className="asof" style={{ color: P.ghost, fontSize: 12 }}>
               {b.rate?.asof ?? b.fx?.asof} · {b.cadence}
             </div>
           </div>
@@ -117,7 +117,7 @@ function MooringsCard({ m }: { m: Any }) {
           </div>
         </div>
         <div className="basin">
-          <div className="name">24/7 CANARY (BTC)</div>
+          <div className="name">24/7 canary (BTC)</div>
           <div className="rate">${fmt(c.btc_last, 0)}</div>
           <div className="z" style={{ color: Math.abs(c.btc_rv10_z ?? 0) >= 1.5 ? P.strain : P.faint }}>
             rv10 {fmt(c.btc_rv10_pct, 0)}% (z {fmt(c.btc_rv10_z, 2)}) · max wknd move {fmt(c.max_weekend_move_4w_pct, 1)}%
@@ -220,7 +220,7 @@ function FarBasinCard({ f }: { f: Any }) {
   const order: [string, Any][] = [["fear", ch.fear], ["n_new", ch.n_new], ["gfi", ch.gfi]];
   return (
     <div className="card span12">
-      <h2>Far Basin: Palimpsest ★</h2>
+      <h2>Far Basin: Palimpsest</h2>
       <div className="sub">
         the policy-fear channel: what the Chinese state rushes to delete, read as a confession;
         censorship intensity from palimpsest.info, a signal no market data vendor carries · asof {f.asof}
@@ -234,12 +234,12 @@ function FarBasinCard({ f }: { f: Any }) {
               <div className="z" style={{ color: (c.chg_vs_prior10 ?? 0) > 0 ? P.strain : P.faint }}>
                 {c.chg_vs_prior10 != null ? `${c.chg_vs_prior10 > 0 ? "+" : ""}${fmt(c.chg_vs_prior10, 2)} vs prior 10` : c.unit} · {c.n_obs} obs
               </div>
-              <div className="asof" style={{ color: P.ghost, fontSize: 10 }}>{c.asof}</div>
+              <div className="asof" style={{ color: P.ghost, fontSize: 12 }}>{c.asof}</div>
             </div>
           ) : null
         )}
         <div className="basin">
-          <div className="name">MODEL STATUS</div>
+          <div className="name">Model status</div>
           <div className="rate" style={{ color: st.backtestable ? P.calm : P.strain, fontSize: 14 }}>
             {st.backtestable ? "CLEARED" : "QUARANTINED"}
           </div>
@@ -351,7 +351,7 @@ function StraitCard({ headline, tails, harbors }: { headline: Any; tails: Any; h
       </div>
       <div className="basingrid">
         <div className={`basin ${dialHot ? "hot" : ""}`}>
-          <div className="name">US · THE DIAL</div>
+          <div className="name">US, the dial</div>
           <div className="rate" style={{ color: dialHot ? P.strain : undefined }}>
             {dialBp == null ? "Unavailable" : `${dialBp > 0 ? "+" : ""}${fmt(dialBp, 0)}bp`}
           </div>
@@ -361,12 +361,12 @@ function StraitCard({ headline, tails, harbors }: { headline: Any; tails: Any; h
           <div className="z" style={{ color: P.ghost }}>
             SOFR {fmt(headline?.sofr_pct?.value, 2)}% · IORB {fmt(headline?.iorb_pct?.value, 2)}%
           </div>
-          <div className="asof" style={{ color: P.ghost, fontSize: 10 }}>
+          <div className="asof" style={{ color: P.ghost, fontSize: 12 }}>
             {headline?.sofr_pct?.asof ?? ""} · daily
           </div>
         </div>
         <div className={`basin ${(india?.stress ?? 0) >= 80 ? "hot" : ""}`}>
-          <div className="name">INDIA · THE WATER LINE</div>
+          <div className="name">India, the water line</div>
           <div className="rate">{india?.rate ? `${fmt(india.rate.last_pct, 2)}%` : "Unavailable"}</div>
           <div className="z" style={{ color: P.faint }}>
             {india?.rate?.label ?? "rate pending"}
@@ -381,7 +381,7 @@ function StraitCard({ headline, tails, harbors }: { headline: Any; tails: Any; h
                 : ""}
             </div>
           )}
-          <div className="asof" style={{ color: P.ghost, fontSize: 10 }}>
+          <div className="asof" style={{ color: P.ghost, fontSize: 12 }}>
             {india?.rate?.asof ?? fx?.asof ?? ""} · {india?.cadence ?? ""}
           </div>
         </div>
@@ -434,7 +434,7 @@ export default function Global({ snap }: { snap: Any }) {
               <div className="z" style={{ color: Math.abs(b.z) >= 1.5 ? P.strain : P.faint }}>
                 z {fmt(b.z, 2)} · {b.anchor}
               </div>
-              <div className="asof" style={{ color: P.ghost, fontSize: 10 }}>{b.asof}</div>
+              <div className="asof" style={{ color: P.ghost, fontSize: 12 }}>{b.asof}</div>
             </div>
           ))}
           <div className="basin">
@@ -445,7 +445,7 @@ export default function Global({ snap }: { snap: Any }) {
             </div>
           </div>
           <div className="basin">
-            <div className="name">FOREIGN OFFICIAL RRP</div>
+            <div className="name">Foreign official RRP</div>
             <div className="rate">${fmt(ch.foreign_rrp_b, 0)}B</div>
             <div className="z" style={{ color: (ch.foreign_rrp_chg_13w_b ?? 0) < -50 ? P.strain : P.faint }}>
               Δ13w {fmt(ch.foreign_rrp_chg_13w_b, 0)}B · the offshore dollar pool

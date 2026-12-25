@@ -96,13 +96,13 @@ function Cmd({ label, note, text }: { label: string; note: string; text: string 
   return (
     <div style={{ marginTop: 12 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 11, color: "var(--accent-bright)" }}>{label}</span>
+        <span style={{ fontSize: 12, color: "var(--accent-bright)" }}>{label}</span>
         <Copy text={text} />
       </div>
       <div className="dimsmall" style={{ margin: "3px 0 4px" }}>{note}</div>
       <pre
         style={{
-          fontFamily: "var(--mono)", fontSize: 10.5, lineHeight: 1.55, margin: 0,
+          fontFamily: "var(--mono)", fontSize: 12.5, lineHeight: 1.55, margin: 0,
           padding: "10px 12px", background: "var(--panel-2)",
           border: "1px solid var(--panel-edge)", borderRadius: 8,
           overflowX: "auto", color: "var(--text)", whiteSpace: "pre",

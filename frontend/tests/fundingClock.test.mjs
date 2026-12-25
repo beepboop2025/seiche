@@ -165,6 +165,6 @@ test("the page says the same before and after the app loads", async () => {
   const words = (html) => html.replace(/<br ?\/>/g, " ").replace(/<[^>]+>/g, "|").replace(/\{[^}]*\}/g, "").split("|").map((part) => part.trim()).filter(Boolean);
   const hero = (source, start) => { const from = source.indexOf(start); return words(source.slice(from, source.indexOf("</div>", source.indexOf("audience-access", from)))); };
   const shell = hero(await read("../index.html"), '<div class="fc-intro">'), app = hero(await read("../src/Site.tsx"), '<div className="fc-intro">');
-  assert.ok(shell.length >= 6, shell.join(" / "));
+  assert.ok(shell.length >= 5, shell.join(" / "));
   assert.deepEqual(shell, app);
 });

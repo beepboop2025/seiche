@@ -230,8 +230,8 @@ export default function BisFlowExplorer({ flows, knowledgeTime, generatedAt }: P
     <section className="corpus-panel bis-explorer" aria-labelledby="bis-observations-title">
       <header className="corpus-panel__head bis-explorer__head">
         <div>
-          <span>BULK CAPITAL + MONEY MARKET RECORDS</span>
           <h2 id="bis-observations-title">BIS full-record soundings</h2>
+          <p className="x-under">Bulk capital + money market records</p>
           <p>Inspect normalized series identities, dimensions, values, revisions, source attribution, and all evidence clocks.</p>
         </div>
         <div className="bis-explorer__clocks">
@@ -291,7 +291,7 @@ export default function BisFlowExplorer({ flows, knowledgeTime, generatedAt }: P
 
           {selectedFlow?.cautions?.map((caution) => <p className="bis-caution" key={caution}>Caution: {caution}</p>)}
           {state.status === "loading" && <p className="corpus-loading">Opening immutable full-record shards…</p>}
-          {state.status === "error" && <div className="bis-unavailable" role="status"><strong>UNAVAILABLE</strong><p>{state.message}. No empty or zero series was substituted.</p></div>}
+          {state.status === "error" && <div className="bis-unavailable" role="status"><strong>Unavailable</strong><p>{state.message}. No empty or zero series was substituted.</p></div>}
           {state.status === "ready" && (
             <>
               <div className="bis-rights-strip">
@@ -325,7 +325,7 @@ export default function BisFlowExplorer({ flows, knowledgeTime, generatedAt }: P
 
               {bulkUnavailable && (
                 <div className="bis-unavailable" role="status">
-                  <strong>NO BULK SNAPSHOT</strong>
+                  <strong>No bulk snapshot</strong>
                   <p>
                     <code>{state.page.flow_id}</code> is registered as {flowAvailabilityLabel(selectedFlow?.availability)}.
                     Its records browser returned an unavailable state with no bulk-served snapshot; count 0 is not a zero market observation.

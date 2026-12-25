@@ -294,7 +294,7 @@ function SonarCard({ e }: { e: Any }) {
   if (!e?.ok) return <Fault name="SONAR" reason={"sweep unavailable"} span={12} />;
   return (
     <div className="card span12">
-      <h2>SONAR</h2>
+      <h2>Sonar</h2>
       <div className="sub">
         daily anomaly sweep across every series: {e.n_flagged} of {e.n_scanned} flagged beyond ±2.5 robust z
         {e.n_stale ? `, ${e.n_stale} held back as too old to have moved` : ""}
@@ -386,6 +386,7 @@ function HydrophoneMap({ e, m, sonar }: { e: Any; m: Any; sonar: Any }) {
   const pulseRefs = useRef<(SVGCircleElement | null)[]>([]);
   const lenRef = useRef<number[]>([]);
   const [readout, setReadout] = useState<string>("");
+  const [playing, setPlaying] = useState(false);
 
   const edges: Any[] = useMemo(
     () =>
@@ -470,22 +471,31 @@ function HydrophoneMap({ e, m, sonar }: { e: Any; m: Any; sonar: Any }) {
   );
   const maxCoupling = Math.max(...coupling, 1e-9);
 
-  // pulse loop — direct DOM mutation, one dot per edge, traversal = lag × 1.4s
+  // standing still, each dot sits near the pipe that follows, so the direction shows without motion
+  const place = (at: (i: number) => number) => {
+    for (let i = 0; i < edgeGeom.length; i++) {
+      const path = pathRefs.current[i], dot = pulseRefs.current[i];
+      if (!path || !dot) continue;
+      if (lenRef.current[i] == null) lenRef.current[i] = path.getTotalLength();
+      const pt = path.getPointAtLength(at(i) * lenRef.current[i]);
+      dot.setAttribute("cx", String(pt.x));
+      dot.setAttribute("cy", String(pt.y));
+    }
+  };
+  useEffect(() => {
+    lenRef.current = [];
+    if (!playing) place(() => 0.8);
+  }, [edgeGeom, playing]);
+
+  // played: one dot per edge, one crossing takes the measured lag times 1.4 s
   useAnimFrame(
     (t) => {
-      for (let i = 0; i < edgeGeom.length; i++) {
-        const path = pathRefs.current[i], dot = pulseRefs.current[i];
-        if (!path || !dot) continue;
-        if (lenRef.current[i] == null) lenRef.current[i] = path.getTotalLength();
-        const lag = Math.max(1, Number(edgeGeom[i].ed.lag_d) || 1);
-        const dur = lag * 1400;
-        const p = ((t + i * 617) % dur) / dur; // desync phases per edge
-        const pt = path.getPointAtLength(p * lenRef.current[i]);
-        dot.setAttribute("cx", String(pt.x));
-        dot.setAttribute("cy", String(pt.y));
-      }
+      place((i) => {
+        const dur = Math.max(1, Number(edgeGeom[i].ed.lag_d) || 1) * 1400;
+        return ((t + i * 617) % dur) / dur; // desync phases per edge
+      });
     },
-    !rm && edgeGeom.length > 0,
+    playing && !rm && edgeGeom.length > 0,
     wrapRef,
   );
 
@@ -514,8 +524,7 @@ function HydrophoneMap({ e, m, sonar }: { e: Any; m: Any; sonar: Any }) {
             <title>{`${ed.lead} leads ${ed.follows} by ${ed.lag_d}d (r ${fmt(ed.corr, 2)})`}</title>
           </path>
         ))}
-        {!rm &&
-          edgeGeom.map(({ ed }, i) => (
+        {edgeGeom.map(({ ed }, i) => (
             <circle
               key={`p${i}`}
               ref={(el) => {
@@ -526,7 +535,7 @@ function HydrophoneMap({ e, m, sonar }: { e: Any; m: Any; sonar: Any }) {
               fill={ed.corr >= 0 ? P.accentBright : P.slate}
               opacity={0.9}
             />
-          ))}
+        ))}
         {pos.map((p, i) => {
           const zz = zByPipe[p.name];
           const az = zz ? Math.abs(zz.z) : 0;
@@ -573,11 +582,16 @@ function HydrophoneMap({ e, m, sonar }: { e: Any; m: Any; sonar: Any }) {
       <div className="fx-readout">
         {readout || (
           <>
-            ring = current coupling · node size = |Δz| where SONAR scans the pipe · solid edge = positive r,
-            dashed = negative · one pulse traversal = lag × 1.4s{rm ? " · motion off (reduced-motion)" : ""}
+            Each dot stands near the pipe that follows. The ring shows current coupling, a larger pipe a larger daily move
+            (where the scan covers it). A solid line is a positive correlation, a dashed one negative.
           </>
         )}
       </div>
+      {!rm && edges.length > 0 && (
+        <button type="button" className="rw-button" aria-pressed={playing} onClick={() => setPlaying((on) => !on)}>
+          {playing ? "Stop the crossing" : "Play the crossing"}
+        </button>
+      )}
       {edges.length === 0 && <div className="allclear">▮ no edges above threshold: pipes decoupled</div>}
     </div>
   );
@@ -589,8 +603,8 @@ function HydrophoneMapCard({ e, m, sonar }: { e: Any; m: Any; sonar: Any }) {
     <div className="card span7">
       <h2>Hydrophone Map</h2>
       <div className="sub">
-        the lead-lag table drawn as the network it is: pulses ride each edge from the pipe that leads
-        to the pipe that follows, at a speed scaled to the measured lag; the map reorganizing is itself a signal
+        The lead-lag table drawn as the network it is: each line runs from the pipe that leads to the pipe
+        that follows. Play it and a dot crosses each line at a speed scaled to the measured lag.
       </div>
       <HydrophoneMap e={e} m={m} sonar={sonar} />
       <Method>{e.method}</Method>
@@ -641,7 +655,7 @@ function SpilloverCard({ e }: { e: Any }) {
             <div style={{ fontFamily: "var(--mono)", fontSize: 26, fontWeight: 500, color: tone, fontVariantNumeric: "tabular-nums" }}>
               <Roll v={total} d={0} />
             </div>
-            <div style={{ fontSize: 9, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ghost)" }}>
+            <div style={{ fontSize: 12, color: "var(--ghost)" }}>
               total / 100
             </div>
           </div>
@@ -657,7 +671,7 @@ function SpilloverCard({ e }: { e: Any }) {
       <div className="fx-bars">
         <div className="fx-barrow" style={{ color: "var(--ghost)" }}>
           <span className="node" style={{ color: "var(--ghost)" }}>node</span>
-          <span style={{ fontSize: 9, textAlign: "center" }}>← sink · NET · source →</span>
+          <span style={{ fontSize: 12, textAlign: "center" }}>← sink · NET · source →</span>
           <span className="nums">net · to/from</span>
         </div>
         {dir.map((d) => {

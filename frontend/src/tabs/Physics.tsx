@@ -30,18 +30,18 @@ function XYChart({
       {yticks.map((t, i) => (
         <g key={`y${i}`}>
           <line x1={padL} x2={W - padR} y1={Y(t)} y2={Y(t)} stroke="rgba(233,233,237,0.07)" />
-          <text x={padL - 6} y={Y(t) + 3} fill={P.faint} fontSize={10} textAnchor="end"
+          <text x={padL - 6} y={Y(t) + 3} fill={P.faint} fontSize={11.5} textAnchor="end"
             fontFamily="Inter, sans-serif">{t.toFixed(Math.abs(yspan) < 5 ? 1 : 0)}</text>
         </g>
       ))}
       {xticks.map((t, i) => (
-        <text key={`x${i}`} x={X(t)} y={H - 8} fill={P.faint} fontSize={10} textAnchor="middle"
+        <text key={`x${i}`} x={X(t)} y={H - 8} fill={P.faint} fontSize={11.5} textAnchor="middle"
           fontFamily="Inter, sans-serif">{t.toFixed(Math.abs(xspan) < 5 ? 1 : 0)}</text>
       ))}
       {vline && vline.x >= xmin && vline.x <= xmax && (
         <g>
           <line x1={X(vline.x)} x2={X(vline.x)} y1={padT} y2={H - padB} stroke={vline.color} strokeDasharray="4 4" />
-          <text x={X(vline.x) + 4} y={padT + 10} fill={vline.color} fontSize={10}
+          <text x={X(vline.x) + 4} y={padT + 10} fill={vline.color} fontSize={11.5}
             fontFamily="Inter, sans-serif">{vline.label}</text>
         </g>
       )}
@@ -49,12 +49,12 @@ function XYChart({
       {(markers ?? []).map((m, i) => (
         <g key={`m${i}`}>
           <circle cx={X(m.x)} cy={Y(m.y)} r={4} fill={m.color} />
-          <text x={X(m.x) + 6} y={Y(m.y) - 6} fill={m.color} fontSize={10}
+          <text x={X(m.x) + 6} y={Y(m.y) - 6} fill={m.color} fontSize={11.5}
             fontFamily="Inter, sans-serif">{m.label}</text>
         </g>
       ))}
       {yLabel && (
-        <text x={12} y={padT + 10} fill={P.faint} fontSize={10} fontFamily="Inter, sans-serif">{yLabel}</text>
+        <text x={12} y={padT + 10} fill={P.faint} fontSize={11.5} fontFamily="Inter, sans-serif">{yLabel}</text>
       )}
     </svg>
   );

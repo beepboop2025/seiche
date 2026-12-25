@@ -677,8 +677,8 @@ function SectionHead({ eyebrow, title, note, titleId }: { eyebrow: string; title
   return (
     <header className="mm-section-head">
       <div>
-        <span>{eyebrow}</span>
         <h2 id={titleId}>{title}</h2>
+        <p className="x-under">{eyebrow}</p>
       </div>
       {note && <p>{note}</p>}
     </header>
@@ -715,7 +715,7 @@ function ClearingLadder({ market }: { market: MoneyMarket }) {
   return (
     <figure className="mm-ladder" aria-labelledby="mm-ladder-caption">
       <figcaption id="mm-ladder-caption">
-        <span>CLEARING LADDER / OWN HISTORY</span>
+        <span>Clearing ladder, own history</span>
         <strong>{contextBenchmark?.label || "Local benchmark unavailable"}</strong>
         <small>
           Vertical position is this benchmark’s own-history percentile, never a cross-currency rate scale.
@@ -740,17 +740,17 @@ function ClearingLadder({ market }: { market: MoneyMarket }) {
         </div>
         <div className="mm-ladder__readout">
           <div>
-            <span>LOCAL PRINT</span>
-            <strong>{isPublicValue(benchmark) ? fmt(benchmark?.value, benchmark?.unit) : derivedOnly ? "WITHHELD" : "unavailable"}</strong>
+            <span>Local print</span>
+            <strong>{isPublicValue(benchmark) ? fmt(benchmark?.value, benchmark?.unit) : derivedOnly ? "Withheld" : "unavailable"}</strong>
             <small>{shortDate(contextBenchmark?.asof)} · {formatCadence(contextBenchmark?.cadence)}</small>
           </div>
           <div>
-            <span>POLICY ANCHOR</span>
+            <span>Policy anchor</span>
             <strong>{isPublicValue(anchor) ? fmt(anchor?.value, anchor?.unit) : "unavailable"}</strong>
             <small>{anchor?.label || "compatible anchor not available"}</small>
           </div>
           <div>
-            <span>SAME-DATE GAP</span>
+            <span>Same-date gap</span>
             <strong>{isPublicValue(spread) ? fmt(spread?.value, spread?.unit, true) : "unavailable"}</strong>
             <small>{spread?.alignment || "no compatible same-date intersection"}</small>
           </div>
@@ -1024,7 +1024,7 @@ function PressureSonar({
   return (
     <figure className="mm-sonar" aria-labelledby="mm-sonar-title">
       <figcaption>
-        <div><span>GLOBAL CASH SONAR</span><h2 id="mm-sonar-title">Pressure against evidence coverage</h2></div>
+        <div><h2 id="mm-sonar-title">Pressure against evidence coverage</h2><p className="x-under">Global cash sonar</p></div>
         <p>Higher means dearer cash versus that market’s own history. Farther right means more of its declared instrument set is public.</p>
       </figcaption>
       <div className="mm-sonar__body">
@@ -1071,7 +1071,7 @@ function PressureSonar({
             return (
               <li key={market.market_id}>
                 <button type="button" onClick={() => onOpen(market.market_id)}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <span>{index + 1}</span>
                   <b>{market.currency}</b>
                   <i>{percentile === null ? "Unavailable" : "p" + percentile.toFixed(1)}</i>
                   <small>{pressureLabel(percentile)}</small>
@@ -1089,7 +1089,7 @@ function PressureSonar({
 function CoverageLanes({ markets }: { markets: MoneyMarket[] }) {
   return (
     <section className="mm-lanes" aria-labelledby="mm-lanes-title">
-      <header><span>EVIDENCE DEPTH</span><h2 id="mm-lanes-title">What Seiche can actually see</h2></header>
+      <header><h2 id="mm-lanes-title">What Seiche can actually see</h2><p className="x-under">Evidence depth</p></header>
       <div>
         {markets.map((market) => {
           const total = Math.max(market.coverage.declared_instruments || market.metrics.length, 1);
@@ -1230,7 +1230,7 @@ export function HarborPressure({
     .sort((left, right) => (finite(right.stress) || 0) - (finite(left.stress) || 0));
   return (
     <section className="mm-harbor-pressure" aria-labelledby="mm-harbor-pressure-title">
-      <header><span>TRANSMISSION CHECK</span><h2 id="mm-harbor-pressure-title">Local tightening, FX and volatility</h2></header>
+      <header><h2 id="mm-harbor-pressure-title">Local tightening, FX and volatility</h2><p className="x-under">Transmission check</p></header>
       {harbors.length > 0 ? (
         <div>
           {harbors.map((harbor) => {
@@ -1300,7 +1300,7 @@ function DistributionPlot({ metric }: { metric: MoneyMarketMetric | null | undef
   const latestX = 34 + (latest - low) / span * 532;
   return (
     <figure className="mm-distribution" aria-labelledby="mm-distribution-title">
-      <figcaption><span>EMPIRICAL SHAPE</span><h3 id="mm-distribution-title">Where the current print sits</h3><p>{values.length} public native observations; bars count observations, not probability.</p></figcaption>
+      <figcaption><h3 id="mm-distribution-title">Where the current print sits</h3><p className="x-under">Empirical shape</p><p>{values.length} public native observations; bars count observations, not probability.</p></figcaption>
       <svg viewBox="0 0 600 210" role="img" aria-label={`${metric?.label || "Benchmark"} distribution from ${fmt(low, metric?.unit)} to ${fmt(high, metric?.unit)}; latest ${fmt(latest, metric?.unit)}`}>
         <line x1="34" y1="176" x2="566" y2="176" className="mm-distribution__axis" />
         {bins.map((count, index) => {
@@ -1309,7 +1309,7 @@ function DistributionPlot({ metric }: { metric: MoneyMarketMetric | null | undef
           return <rect key={index} x={36 + index * (532 / binCount)} y={176 - height} width={width} height={height} rx="2" className="mm-distribution__bar" />;
         })}
         <line x1={latestX} y1="30" x2={latestX} y2="183" className="mm-distribution__latest" />
-        <text x={latestX} y="20" textAnchor="middle" className="mm-distribution__label">LATEST</text>
+        <text x={latestX} y="20" textAnchor="middle" className="mm-distribution__label">Latest</text>
         <text x="34" y="202" className="mm-distribution__tick">{fmt(low, metric?.unit)}</text>
         <text x="566" y="202" textAnchor="end" className="mm-distribution__tick">{fmt(high, metric?.unit)}</text>
       </svg>
@@ -1321,7 +1321,7 @@ function MomentumTable({ market }: { market: MoneyMarket }) {
   const rows = market.metrics.filter((metric) => mayShowStatistics(metric));
   return (
     <div className="mm-momentum">
-      <header><span>MULTI-HORIZON READ</span><h3>Level, movement and instability</h3></header>
+      <header><h3>Level, movement and instability</h3><p className="x-under">Multi-horizon read</p></header>
       <div className="mm-table-wrap">
         <table className="mm-table">
           <caption>Momentum and distribution diagnostics for {market.display_name}</caption>
@@ -1383,20 +1383,20 @@ export function ChinaDesk({
     <div className="mm-china-desk">
       <section className="mm-china-thesis">
         <div>
-          <span>CHINA CASH / SEICHE SPECIAL SITUATION</span>
           <h2>China is a three-valve system.</h2>
+          <p className="x-under">China's cash market</p>
           <p>Read unsecured cash, secured funding and the currency together. No one line is allowed to impersonate the whole market.</p>
         </div>
         <div className="mm-china-thesis__mark" aria-hidden="true"><i /><i /><i /><b>CNY</b></div>
       </section>
 
       <section className="mm-china-pulse" aria-label="Latest China money-market readings">
-        <article><span>UNSECURED CASH</span><strong>{isPublicValue(unsecuredRate) ? fmt(unsecuredRate?.value, unsecuredRate?.unit) : "WITHHELD"}</strong><p>{unsecuredRate?.label || "SHIBOR overnight"}</p><small>{statusLabel(unsecuredRate)}</small></article>
-        <article><span>SECURED 7-DAY FIXING</span><strong>{isPublicValue(securedRate) ? fmt(securedRate?.value, securedRate?.unit) : "WITHHELD"}</strong><p>{securedRate?.label || "FDR007"}</p><small>{statusLabel(securedRate)}</small></article>
-        <article><span>RATE EVIDENCE</span><strong>{[unsecuredRate, securedRate].filter((metric) => (metric?.availability || "").toUpperCase() === "RESTRICTED").length} / 2</strong><p>fixings rights-restricted</p><small>metadata only · never treated as calm</small></article>
+        <article><span>Unsecured cash</span><strong>{isPublicValue(unsecuredRate) ? fmt(unsecuredRate?.value, unsecuredRate?.unit) : "Withheld"}</strong><p>{unsecuredRate?.label || "SHIBOR overnight"}</p><small>{statusLabel(unsecuredRate)}</small></article>
+        <article><span>Secured 7-day fixing</span><strong>{isPublicValue(securedRate) ? fmt(securedRate?.value, securedRate?.unit) : "Withheld"}</strong><p>{securedRate?.label || "FDR007"}</p><small>{statusLabel(securedRate)}</small></article>
+        <article><span>Rate evidence</span><strong>{[unsecuredRate, securedRate].filter((metric) => (metric?.availability || "").toUpperCase() === "RESTRICTED").length} / 2</strong><p>fixings rights-restricted</p><small>metadata only · never treated as calm</small></article>
         <article>
-          <span>CNY / 60 ECB OBSERVATIONS</span>
-          <strong>{cny ? (cny.change60 === null ? "n/a" : signedPercent(cny.change60)) : references.status === "error" ? "UNAVAILABLE" : "LOADING"}</strong>
+          <span>CNY, 60 ECB observations</span>
+          <strong>{cny ? (cny.change60 === null ? "n/a" : signedPercent(cny.change60)) : references.status === "error" ? "Unavailable" : "Loading"}</strong>
           <p>{cny
             ? `${cny.value.toFixed(4)} CNY per USD on ${cny.asof}; ${cny.vol20 === null ? "20-observation volatility unavailable" : cny.vol20.toFixed(2) + "% annualized volatility over the last 20 observations"}`
             : cnyGap.title}</p>
@@ -1404,20 +1404,20 @@ export function ChinaDesk({
             ? `ECB reference · ${cny.status}${cny.change60From ? ` · since ${cny.change60From}` : ""}`
             : "no direction inferred from a missing series"}</small>
         </article>
-        <article><span>COMPOSITE PRESSURE</span><strong>WITHHELD</strong><p>rights-cleared projection pending</p><small>no legacy rate blend reused</small></article>
+        <article><span>Composite pressure</span><strong>Withheld</strong><p>rights-cleared projection pending</p><small>no legacy rate blend reused</small></article>
       </section>
 
       <div className="mm-china-chart-grid">
         <article className="mm-analysis-panel mm-analysis-panel--wide">
-          <header><span>VALVE 01 / COMPOSITE PRESSURE</span><h3>A score needs a rights-cleared rate leg</h3><p>The legacy Harbor blend can incorporate restricted CFETS changes. Seiche does not reuse that blend here; this slot remains empty until the server publishes an approved projection.</p></header>
+          <header><h3>A score needs a rights-cleared rate leg</h3><p className="x-under">Valve 1, composite pressure</p><p>The legacy Harbor blend can incorporate restricted CFETS changes. Seiche does not reuse that blend here; this slot remains empty until the server publishes an approved projection.</p></header>
           <div className="mm-china-pressure-plot is-missing" role="img" aria-label={`China composite pressure is not published; canonical public raw coverage is ${canonicalCoverage.toFixed(0)} percent`}>
-            <div className="mm-china-pressure-plot__scale"><i /><em className="at-25">25</em><em className="at-50">50</em><em className="at-75">75</em><strong>NOT PUBLISHED</strong></div>
-            <div className="mm-china-pressure-plot__coverage"><span>CANONICAL RAW COVERAGE</span><i><b style={{ width: canonicalCoverage + "%" }} /></i><strong>{canonicalCoverage.toFixed(0)}%</strong></div>
+            <div className="mm-china-pressure-plot__scale"><i /><em className="at-25">25</em><em className="at-50">50</em><em className="at-75">75</em><strong>Not published</strong></div>
+            <div className="mm-china-pressure-plot__coverage"><span>Canonical raw coverage</span><i><b style={{ width: canonicalCoverage + "%" }} /></i><strong>{canonicalCoverage.toFixed(0)}%</strong></div>
             <p>Restricted evidence is not converted into an apparently calm score. The CNY valve below remains available because it comes from a separate public series.</p>
           </div>
         </article>
         <article className="mm-analysis-panel">
-          <header><span>VALVE 02 / CURRENCY</span><h3>The currency pressure release</h3><p>ECB reference rate for CNY per US dollar, crossed through the euro on shared dates. Up means a weaker renminbi.</p></header>
+          <header><h3>The currency pressure release</h3><p className="x-under">Valve 2, the currency</p><p>ECB reference rate for CNY per US dollar, crossed through the euro on shared dates. Up means a weaker renminbi.</p></header>
           {cny && cny.history.length >= 2
             ? <Chart rows={cny.history} series={[{ label: "CNY per USD, ECB reference", color: P.erosion }]} height={230} yLabel="CNY per USD" source="ECB euro reference rates; USD/CNY cross by Seiche" asOf={cny.asof} note={`${cny.history.length} ECB observations from ${cny.history[0][0]} to ${cny.asof}; reference rates, not executable quotes or the PBoC central parity`} />
             : <div className="mm-chart-gap mm-chart-gap--compact">
@@ -1427,7 +1427,7 @@ export function ChinaDesk({
             </div>}
         </article>
         <article className="mm-analysis-panel">
-          <header><span>VALVE 03 / EVIDENCE RIGHTS</span><h3>The canonical China pack stays deliberately sparse</h3><p>Availability is a data fact. Restricted or missing instruments cannot be turned into a calm reading.</p></header>
+          <header><h3>The canonical China pack stays deliberately sparse</h3><p className="x-under">Valve 3, the right to show it</p><p>Availability is a data fact. Restricted or missing instruments cannot be turned into a calm reading.</p></header>
           <div className="mm-rights-map" aria-label="China canonical instrument availability">
             {(market?.metrics || []).map((metric) => <div key={metric.id}><b>{metric.label}</b><i className={`is-${(metric.availability || "unavailable").toLowerCase()}`} /><span>{statusLabel(metric)}</span></div>)}
             {(market?.metrics.length || 0) === 0 && <p>No canonical China instrument register reached this snapshot.</p>}
@@ -1436,21 +1436,21 @@ export function ChinaDesk({
       </div>
 
       <section className="mm-china-interpretation">
-        <article><span>01 / PRICE</span><h3>Is unsecured cash repricing?</h3><p>{isPublicValue(unsecuredRate) ? `${unsecuredRate?.label || "The unsecured fixing"} is public in the canonical pack; its native changes appear in the Market Lab.` : "The exact fixing and its rate changes stay withheld under the canonical source terms, so Seiche leaves the direction open."}</p></article>
-        <article><span>02 / COLLATERAL</span><h3>Does secured funding confirm it?</h3><p>{isPublicValue(securedRate) ? "The FDR007 fixing is public, but it still cannot be subtracted from a different-tenor unsecured contract as if the two matched." : "FDR007, a fixing calculated from underlying DR007 transactions, is registered as secured seven-day evidence, but its exact quote is rights-restricted. Missing confirmation is shown as missing, not as an easy collateral market."}</p></article>
-        <article><span>03 / EXTERNAL VALVE</span><h3>Is pressure escaping through CNY?</h3><p>{cny && cny.change60 !== null
+        <article><h3>Is unsecured cash repricing?</h3><p className="x-under">Price</p><p>{isPublicValue(unsecuredRate) ? `${unsecuredRate?.label || "The unsecured fixing"} is public in the canonical pack; its native changes appear in the Market Lab.` : "The exact fixing and its rate changes stay withheld under the canonical source terms, so Seiche leaves the direction open."}</p></article>
+        <article><h3>Does secured funding confirm it?</h3><p className="x-under">Collateral</p><p>{isPublicValue(securedRate) ? "The FDR007 fixing is public, but it still cannot be subtracted from a different-tenor unsecured contract as if the two matched." : "FDR007, a fixing calculated from underlying DR007 transactions, is registered as secured seven-day evidence, but its exact quote is rights-restricted. Missing confirmation is shown as missing, not as an easy collateral market."}</p></article>
+        <article><h3>Is pressure escaping through CNY?</h3><p className="x-under">The outside valve</p><p>{cny && cny.change60 !== null
           ? `USD/CNY moved ${signedPercent(cny.change60)} over the last 60 ECB observations${cny.change60From ? ` (${cny.change60From} to ${cny.asof})` : ""}, so ${renminbiMove(cny.change60)}. `
             + (cny.vol20 === null
               ? "Volatility over the last 20 observations is unavailable. "
               : `Annualized volatility over the last 20 observations${cny.window20From ? ` (from ${cny.window20From})` : ""} is ${cny.vol20.toFixed(2)}%. `)
             + "A reference-rate move is context, not a stress score."
           : "The ECB currency leg is unavailable, so Seiche leaves the direction open."}</p></article>
-        <article className="mm-counter"><span>COUNTERCASE</span><h3>Policy and calendar can dominate.</h3><p>Tax dates, holiday liquidity operations, reserve requirements and benchmark changes can move one valve without producing broad funding stress.</p></article>
+        <article className="mm-counter"><h3>Policy and calendar can dominate.</h3><p className="x-under">Countercase</p><p>Tax dates, holiday liquidity operations, reserve requirements and benchmark changes can move one valve without producing broad funding stress.</p></article>
       </section>
 
       {market && (
         <section className="mm-china-atlas">
-          <div><span>CANONICAL CNY PACK</span><h3>{market.display_name}</h3><p>{market.plain_language || "The canonical pack is still building a rights-cleared history."}</p></div>
+          <div><h3>{market.display_name}</h3><p className="x-under">Canonical CNY pack</p><p>{market.plain_language || "The canonical pack is still building a rights-cleared history."}</p></div>
           <div><strong>{benchmarkPercentile(market) === null ? "rank pending" : "p" + benchmarkPercentile(market)?.toFixed(1)}</strong><small>{fmt(market.coverage.coverage_pct, "%")} public raw coverage</small><button type="button" onClick={onOpenLab}>Open the CNY market lab →</button></div>
         </section>
       )}
@@ -1492,32 +1492,32 @@ function UsdDesk({ engine }: { engine: UsdMoneyMarketEngine }) {
   return (
     <section className="mm-usd-desk" aria-labelledby="mm-usd-heading">
       <SectionHead
-        eyebrow="USD MICROSTRUCTURE / OVERVIEW ENGINE"
+        eyebrow="The dollar market, instrument by instrument"
         title="Inside the dollar clearing stack"
         note="Descriptive context only: the regime uses a family-wise-adjusted rank; stale cards and slow policy-driven liquidity stocks stay visible but cannot set it."
         titleId="mm-usd-heading"
       />
       <div className="mm-usd-status">
         <div>
-          <span>DESCRIPTIVE REGIME</span>
+          <span>Descriptive regime</span>
           <strong>{regimeState}</strong>
           <small>{regimeNote}</small>
         </div>
         <div>
-          <span>METRIC COVERAGE</span>
+          <span>Metric coverage</span>
           <strong>{fmt(engine.coverage?.coverage_pct, "%")}</strong>
           <small>{engine.coverage?.available_metrics ?? "Unavailable"} / {engine.coverage?.total_metrics ?? "Unavailable"} cards available</small>
         </div>
         <div>
-          <span>DESK CLOCK</span>
+          <span>Desk clock</span>
           <strong>{shortDate(deskAsOf)}</strong>
           <small>evidence through · {evaluationAsOf ? `evaluated on ${shortDate(evaluationAsOf)}` : "evaluation date not supplied"}</small>
         </div>
       </div>
       <div className="mm-read-grid mm-read-grid--compact">
-        <article><span>IN SIMPLE LANGUAGE</span><p>{engine.plain_language || "No plain-language reading is available."}</p></article>
-        <article><span>QUANT READ</span><p>{engine.quant_read || "No scaled reading is available."}</p></article>
-        <article className="mm-counter"><span>COUNTERCASE</span><p>{counter || "No independent counterweight has enough history."}</p></article>
+        <article><span>In simple language</span><p>{engine.plain_language || "No plain-language reading is available."}</p></article>
+        <article><span>Quant read</span><p>{engine.quant_read || "No scaled reading is available."}</p></article>
+        <article className="mm-counter"><span>Countercase</span><p>{counter || "No independent counterweight has enough history."}</p></article>
       </div>
       <nav className="mm-section-tabs" aria-label="USD money-market sections">
         {engine.sections.map((item) => (
@@ -1635,25 +1635,25 @@ export function UsdAtlasDesk({
       {head}
       <div className="mm-usd-status">
         <div>
-          <span>DESCRIPTIVE REGIME</span>
+          <span>Descriptive regime</span>
           <strong>{regime.state}</strong>
           <small>{regime.note}</small>
         </div>
         <div>
-          <span>PUBLIC COVERAGE</span>
+          <span>Public coverage</span>
           <strong>{desk.publicCount} / {desk.declaredCount}</strong>
           <small>declared US instruments with a public dated value; {desk.gaps.length} listed below as withheld or unavailable</small>
         </div>
         <div>
-          <span>LATEST OBSERVATION</span>
+          <span>Latest observation</span>
           <strong>{desk.latestObservation || "not published"}</strong>
           <small>each row keeps its own date · atlas assembled {shortDate(generatedAt)} UTC</small>
         </div>
       </div>
       <div className="mm-read-grid mm-read-grid--compact">
-        <article><span>IN SIMPLE LANGUAGE</span><p>{market?.plain_language || "No plain-language reading is available."}</p></article>
-        <article><span>QUANT READ</span><p>{market?.quant_read || "No scaled reading is available."}</p></article>
-        <article className="mm-counter"><span>COUNTERCASE</span><p>{counter || "A policy-relative level alone does not establish stress."}</p></article>
+        <article><span>In simple language</span><p>{market?.plain_language || "No plain-language reading is available."}</p></article>
+        <article><span>Quant read</span><p>{market?.quant_read || "No scaled reading is available."}</p></article>
+        <article className="mm-counter"><span>Countercase</span><p>{counter || "A policy-relative level alone does not establish stress."}</p></article>
       </div>
       <nav className="mm-section-tabs" aria-label="USD money-market sections">
         {desk.sections.map((item) => (
@@ -1956,17 +1956,16 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
       data-share-path={moneyMarketSharePath(selected?.market_id || "overview")}
     >
       <header className="mm-hero">
-        <div className="mm-hero__index" aria-hidden="true">CASH / MM</div>
         <div className="mm-hero__copy">
-          <span>SEICHE MONEY MARKETS / GLOBAL CASH INTELLIGENCE</span>
           <h1>Where cash is tightening, and why.</h1>
+          <p className="x-under">Money markets worldwide</p>
           <p>
             {clearingScope}, one evidence discipline. Seiche reads rates, collateral, liquidity and currency pressure in local conventions, then compares every market only with its own history.
           </p>
         </div>
         <div className="mm-hero__status">
           <StatusPill value={mode === "live" ? atlas?.status || "live" : mode === "usd-fallback" ? "USD fallback" : loading ? "loading" : "unavailable"} />
-          <span>ATLAS CLOCK</span>
+          <span>Atlas clock</span>
           <strong>{shortDate(atlas?.generated_at)}</strong>
           <small>
             {atlas?.coverage?.live_benchmarks ?? "Unavailable"} / {atlas?.coverage?.declared_markets ?? "Unavailable"} declared benchmarks live
@@ -1976,7 +1975,7 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
       </header>
 
       <nav className={`mm-view-nav mm-view-nav--${viewItems.length}`} aria-label="Money-market analysis views">
-        {viewItems.map((item, index) => (
+        {viewItems.map((item) => (
           <button
             type="button"
             key={item.id}
@@ -1984,7 +1983,6 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
             aria-current={view === item.id ? "page" : undefined}
             onClick={() => setView(item.id)}
           >
-            <span>{String(index + 1).padStart(2, "0")}</span>
             <b>{item.label}</b>
             <small>{item.note}</small>
           </button>
@@ -1993,7 +1991,7 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
 
       <section className="mm-watchlist" aria-labelledby="mm-watch-title">
         <div className="mm-watchlist__heading">
-          <div><span>YOUR RESEARCH MARKETS</span><h2 id="mm-watch-title">Pick up where you left off.</h2></div>
+          <div><h2 id="mm-watch-title">Pick up where you left off.</h2><p className="x-under">Your research markets</p></div>
           <span>{watch.ids.length}/{MAX_WATCHED_MARKETS} watched</span>
         </div>
         <p>Keep a smaller set in view. Watching a market preserves its source status and publication clocks; it does not make missing or stale evidence current.</p>
@@ -2060,7 +2058,7 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
 
       {!atlas && (
         <section className="mm-empty" aria-live="polite">
-          <span>{loading ? "SOUNDING GLOBAL CASH MARKETS" : "NO SAFE FALLBACK"}</span>
+          <span>{loading ? "Reading the money markets" : "Nothing safe to show instead"}</span>
           <h2>{loading ? "Reading native publication clocks…" : "The atlas cannot be assessed."}</h2>
           <p>{loading ? "Official observations remain blank until the contract arrives." : (error || "Neither the global atlas nor the USD overview desk is available. Missing evidence is not rendered as calm.")}</p>
           {!loading && <button type="button" onClick={() => setRetryKey((value) => value + 1)}>Retry endpoint</button>}
@@ -2073,13 +2071,13 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
             <div className="mm-view-stage" role="region" aria-label="Money-market briefing">
               <section className="mm-global-read" aria-labelledby="mm-global-title">
                 <div>
-                  <span>THE GLOBAL READ</span>
                   <h2 id="mm-global-title">{atlas.plain_language || "The declared markets remain visible, including their evidence gaps."}</h2>
+                  <p className="x-under">The global read</p>
                 </div>
                 <div className="mm-global-read__detail">
-                  <article><b>QUANT BOUNDARY</b><p>{atlas.quant_read || "Comparisons use each benchmark’s own historical distribution."}</p></article>
-                  <article><b>STRONGEST DIVERGENCE</b><p>{strongest || "No benchmark has enough native history for a scaled divergence."}</p></article>
-                  <article className="mm-counter"><b>COUNTERCASE</b><p>{globalCountercase || "A policy move or calendar turn can explain a local outlier."}</p></article>
+                  <article><b>Quant boundary</b><p>{atlas.quant_read || "Comparisons use each benchmark’s own historical distribution."}</p></article>
+                  <article><b>Strongest divergence</b><p>{strongest || "No benchmark has enough native history for a scaled divergence."}</p></article>
+                  <article className="mm-counter"><b>Countercase</b><p>{globalCountercase || "A policy move or calendar turn can explain a local outlier."}</p></article>
                 </div>
               </section>
               <PressureSonar markets={atlas.markets} selectedId={selected.market_id} onOpen={openMarket} />
@@ -2095,16 +2093,16 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
                 />}
               </div>
               <section className="mm-brief-actions" aria-label="Continue the analysis">
-                <button type="button" onClick={() => setView("world")}><span>COMPARE</span><b>See every clearing system</b><small>Pressure, coverage and native clock →</small></button>
-                <button type="button" onClick={() => openMarket(selected.market_id)}><span>DIAGNOSE</span><b>Open {selected.currency}</b><small>History, spread and distribution →</small></button>
-                {hasChinaDesk && <button type="button" onClick={() => setView("china")}><span>SPECIAL SITUATION</span><b>Read China’s three valves</b><small>SHIBOR, FDR007 and CNY →</small></button>}
+                <button type="button" onClick={() => setView("world")}><span>Compare</span><b>See every clearing system</b><small>Pressure, coverage and native clock →</small></button>
+                <button type="button" onClick={() => openMarket(selected.market_id)}><span>Diagnose</span><b>Open {selected.currency}</b><small>History, spread and distribution →</small></button>
+                {hasChinaDesk && <button type="button" onClick={() => setView("china")}><span>Special situation</span><b>Read China’s three valves</b><small>SHIBOR, FDR007 and CNY →</small></button>}
               </section>
             </div>
           )}
 
           {(view === "world" || view === "lab") && <section className={`mm-selector${view === "lab" ? " mm-selector--lab" : ""}`} aria-labelledby="mm-selector-title">
             <div className="mm-selector__lead">
-              <span id="mm-selector-title">{view === "lab" ? "MARKET LAB SELECTOR" : "CHOOSE A CLEARING BASIN"}</span>
+              <span id="mm-selector-title">{view === "lab" ? "Choose a market" : "Choose a clearing system"}</span>
               <p>{view === "lab" ? "Change the local market without leaving the analytical workspace." : "Tiles share a 0 to 100 own-history ladder. Raw rates remain local quotes and are never ranked as universal stress."}</p>
             </div>
             <div className="mm-region-tabs" role="group" aria-label="Filter markets by region">
@@ -2147,7 +2145,7 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
               <PressureSonar markets={visibleMarkets} selectedId={selected.market_id} onOpen={openMarket} />
               <CoverageLanes markets={visibleMarkets} />
               <section className="mm-ledger mm-ledger--world" aria-labelledby="mm-world-register-title">
-                <SectionHead eyebrow="REGISTERED CLEARING SYSTEMS" title="The live atlas, without unlike-rate ranking" note="Coverage and local-history pressure are comparable; raw levels and unlike tenors are not." titleId="mm-world-register-title" />
+                <SectionHead eyebrow="Registered clearing systems" title="The live atlas, without unlike-rate ranking" note="Coverage and local-history pressure are comparable; raw levels and unlike tenors are not." titleId="mm-world-register-title" />
                 <div className="mm-table-wrap">
                   <table className="mm-table mm-table--ledger">
                     <caption>Registered global money-market packs</caption>
@@ -2191,11 +2189,11 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
             <div className="mm-local__primary">
               <ClearingLadder market={selected} />
               <div className="mm-read-grid">
-                <article><span>IN SIMPLE LANGUAGE</span><p>{selected.plain_language || "No local benchmark observation is available."}</p></article>
-                <article><span>QUANT DETAIL</span><p>{selected.quant_read || "The own-history distribution does not yet meet its minimum sample."}</p></article>
-                <article className="mm-counter"><span>COUNTERCASE</span><p>{selectedCountercase || "A local move can reflect policy, a calendar turn, or a benchmark-method change."}</p></article>
+                <article><span>In simple language</span><p>{selected.plain_language || "No local benchmark observation is available."}</p></article>
+                <article><span>Quant detail</span><p>{selected.quant_read || "The own-history distribution does not yet meet its minimum sample."}</p></article>
+                <article className="mm-counter"><span>Countercase</span><p>{selectedCountercase || "A local move can reflect policy, a calendar turn, or a benchmark-method change."}</p></article>
                 <article className="mm-coverage-card">
-                  <span>PUBLIC RAW COVERAGE</span>
+                  <span>Public raw coverage</span>
                   <strong>{fmt(selected.coverage.coverage_pct, "%")}</strong>
                   <div className="mm-coverage-bar" aria-label={fmt(selected.coverage.coverage_pct, "%") + " of declared instruments publicly available"}>
                     <i style={{ width: coverageWidth(selected.coverage.coverage_pct) }} />
@@ -2209,21 +2207,21 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
           </section>
 
           <section className="mm-lab-charts" aria-labelledby="mm-history-title">
-            <SectionHead eyebrow="MARKET DIAGNOSTICS" title="Level, policy gap, curve and distribution" note="Every chart keeps one unit and one native clock. Missing history remains an explicit gap." titleId="mm-history-title" />
+            <SectionHead eyebrow="Market diagnostics" title="Level, policy gap, curve and distribution" note="Every chart keeps one unit and one native clock. Missing history remains an explicit gap." titleId="mm-history-title" />
             <div className="mm-lab-chart-grid">
               <article className="mm-analysis-panel mm-analysis-panel--wide">
-                <header><span>01 / BENCHMARK</span><h3>{selectedComparison?.label || "Benchmark history unavailable"}</h3><p>No interpolation, upsampling or cross-market level comparison.</p></header>
+                <header><h3>{selectedComparison?.label || "Benchmark history unavailable"}</h3><p className="x-under">Benchmark</p><p>No interpolation, upsampling or cross-market level comparison.</p></header>
                 {rows.length >= 2 ? (
                   <Chart key={selected.market_id + ":" + selected.benchmark?.id} rows={rows} series={[{ label: selected.benchmark?.label || selected.currency, color: P.calm }]} height={260} yLabel={(selected.benchmark?.label || "local benchmark") + " (" + (selected.benchmark?.unit || "native") + ")"} source={selected.benchmark?.source || "Seiche official-source cache"} asOf={selected.benchmark?.asof} note={formatCadence(selected.benchmark?.cadence) + " observations; local convention only"} />
                 ) : <div className="mm-chart-gap"><b>History not yet drawable</b><span>{isPublicValue(selected.benchmark) ? "The live print is available, but fewer than two public observations reached this payload." : selectedDerivedOnly ? "Only non-reversible statistics may be shown; the raw level and history remain withheld." : "The benchmark is restricted, unavailable or stale beyond a safe public reading."}</span></div>}
               </article>
               <article className="mm-analysis-panel">
-                <header><span>02 / POLICY GAP</span><h3>{selected.policy_relative_spread?.label || "Same-date policy gap"}</h3><p>Exact event-date intersection only; no forward fill.</p></header>
+                <header><h3>{selected.policy_relative_spread?.label || "Same-date policy gap"}</h3><p className="x-under">Policy gap</p><p>Exact event-date intersection only; no forward fill.</p></header>
                 {spreadRows.length >= 2 ? <Chart rows={spreadRows} series={[{ label: selected.policy_relative_spread?.label || "Policy-relative spread", color: P.accentSoft }]} height={230} yLabel="policy-relative spread (bp)" refLine={{ value: 0, color: P.ghost, label: "at anchor" }} source="Seiche exact-date derivation" asOf={selected.policy_relative_spread?.asof} note={selected.policy_relative_spread?.alignment || "no forward fill"} /> : <div className="mm-chart-gap mm-chart-gap--compact"><b>Compatible policy gap unavailable</b><span>A missing exact-date intersection is not filled or inferred.</span></div>}
               </article>
               <article className="mm-analysis-panel"><DistributionPlot metric={selected.benchmark} /></article>
               <article className="mm-analysis-panel mm-analysis-panel--wide">
-                <header><span>03 / LOCAL RATE SET</span><h3>Which part of the curve is moving?</h3><p>Only public rates quoted in percent share this axis; stocks, volumes and basis-point spreads stay out.</p></header>
+                <header><h3>Which part of the curve is moving?</h3><p className="x-under">Local rates</p><p>Only public rates quoted in percent share this axis; stocks, volumes and basis-point spreads stay out.</p></header>
                 {rateHistory.rows.length >= 2 && rateHistory.metrics.length >= 2 ? <Chart rows={rateHistory.rows} series={rateHistory.metrics.map((metric, index) => ({ label: metric.label, color: CHART_COLORS[index % CHART_COLORS.length] }))} height={250} yLabel="local rates (%)" source="Seiche local instrument register" note="outer date grid with null gaps; no interpolation" /> : <div className="mm-chart-gap"><b>Multi-rate curve unavailable</b><span>At least two public local-rate histories are required. One line is never dressed up as a curve.</span></div>}
               </article>
             </div>
@@ -2232,7 +2230,7 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
 
           <section className="mm-metrics" aria-labelledby="mm-metrics-title">
             <SectionHead
-              eyebrow="LOCAL INSTRUMENT REGISTER"
+              eyebrow="Local instruments"
               title="Rates, facilities, liquidity and gaps"
               note="Every row states its native cadence. Restricted rows disclose the gap, never the value."
               titleId="mm-metrics-title"
@@ -2257,13 +2255,13 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
 
           {view === "notes" && <>
           <section className="mm-notes-intro">
-            <div><span>THE EVIDENCE ROOM</span><h2>Trust the analysis without leaving Seiche.</h2></div>
+            <div><h2>Trust the analysis without leaving Seiche.</h2><p className="x-under">The evidence room</p></div>
             <p>Publishers, clocks, rights limits, formulas and missing observations live here as product data, not as outbound reading assignments.</p>
-            <label><span>INSPECT MARKET</span><select value={selected.market_id} onChange={(event) => setMarketId(event.target.value)}>{atlas.markets.map((market) => <option value={market.market_id} key={market.market_id}>{market.currency} · {market.display_name}</option>)}</select></label>
+            <label><span>Inspect market</span><select value={selected.market_id} onChange={(event) => setMarketId(event.target.value)}>{atlas.markets.map((market) => <option value={market.market_id} key={market.market_id}>{market.currency} · {market.display_name}</option>)}</select></label>
           </section>
           <section className="mm-evidence" aria-labelledby="mm-evidence-title">
             <SectionHead
-              eyebrow="PUBLICATION CONTROL"
+              eyebrow="What may be published"
               title="Source clocks and known absences"
               note="Collector health is evidence metadata, not a market signal."
               titleId="mm-evidence-title"
@@ -2293,7 +2291,7 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
                 </table>
               </div>
               <aside className="mm-gaps">
-                <span>KNOWN GAPS</span>
+                <span>Known gaps</span>
                 <strong>{selected.known_gaps?.length || 0}</strong>
                 <p>Unavailable evidence stays visible so a sparse screen cannot masquerade as a calm market.</p>
                 <ul>
@@ -2304,8 +2302,8 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
             </div>
             <div className="mm-audit-boundary">
               <div>
-                <span>ATLAS CAVEATS / EVIDENCE RIGHTS</span>
                 <h3>What this desk may (and may not) show</h3>
+                <p className="x-under">Atlas caveats, evidence rights</p>
                 <p>Restrictions change display rights, not the meaning of zero. A withheld or unavailable value never becomes a calm print.</p>
               </div>
               <div className="mm-audit-boundary__caveats">
@@ -2320,16 +2318,16 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
 
           <section className="mm-ledger" aria-labelledby="mm-ledger-title">
             <SectionHead
-              eyebrow="EXPANSION COVERAGE LEDGER"
+              eyebrow="Markets still to come"
               title="Live, declared and next"
               note="A roadmap row is not presented as data coverage."
               titleId="mm-ledger-title"
             />
             <div className="mm-ledger__summary">
-              <div><span>DECLARED</span><strong>{atlas.coverage?.declared_markets ?? atlas.markets.length}</strong></div>
-              <div><span>LIVE BENCHMARKS</span><strong>{atlas.coverage?.live_benchmarks ?? atlas.markets.filter((market) => market.benchmark).length}</strong></div>
-              <div><span>DERIVED CONTEXT</span><strong>{atlas.coverage?.derived_context_benchmarks ?? atlas.markets.filter((market) => market.derived_benchmark).length}</strong></div>
-              <div><span>DISCOVERY UNIVERSE</span><strong>{atlas.coverage?.global_discovery_universe ?? atlas.markets.length + (atlas.expansion_ledger?.length || 0)}</strong></div>
+              <div><span>Declared</span><strong>{atlas.coverage?.declared_markets ?? atlas.markets.length}</strong></div>
+              <div><span>Live benchmarks</span><strong>{atlas.coverage?.live_benchmarks ?? atlas.markets.filter((market) => market.benchmark).length}</strong></div>
+              <div><span>Derived context</span><strong>{atlas.coverage?.derived_context_benchmarks ?? atlas.markets.filter((market) => market.derived_benchmark).length}</strong></div>
+              <div><span>Discovery universe</span><strong>{atlas.coverage?.global_discovery_universe ?? atlas.markets.length + (atlas.expansion_ledger?.length || 0)}</strong></div>
             </div>
             <div className="mm-table-wrap">
               <table className="mm-table mm-table--ledger">
@@ -2361,7 +2359,7 @@ export default function MoneyMarkets({ snap, boardWithheld = false }: Props) {
               <div className="mm-expansion">
                 <div className="mm-expansion__control">
                   <label>
-                    <span>SEARCH THE SOURCE-AUDITED QUEUE</span>
+                    <span>Search the source-audited queue</span>
                     <input
                       type="search"
                       value={expansionQuery}

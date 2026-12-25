@@ -202,6 +202,6 @@ test("RV X-Ray screens render coverage beside current values", async () => {
 
 test("Oil funding reset label describes defaults honestly", async () => {
   const component = await readFile(componentUrl, "utf8");
-  assert.match(component, /RESET TO SNAPSHOT DEFAULTS/);
+  assert.match(component, /Reset to snapshot defaults/);
   assert.doesNotMatch(component, /RESET TO OBSERVED/);
 });

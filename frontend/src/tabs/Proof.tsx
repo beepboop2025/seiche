@@ -1,7 +1,7 @@
 import { P } from "../palette";
 import Chart from "../Chart";
 import Wrecks from "../Wrecks";
-import { Any, fmt, Fault, Method, ordinal } from "../lib";
+import { Any, fmt, Fault, Method, ordinal, missing } from "../lib";
 import Notary from "../cards/Notary";
 
 function OrthogonalCard({ o }: { o: Any }) {
@@ -9,7 +9,7 @@ function OrthogonalCard({ o }: { o: Any }) {
     return (
       <div className="card span12">
         <h2>Orthogonal Signal Test</h2>
-        <div className="faults">unavailable: {o?.reason ?? "not computed"}</div>
+        <div className="faults">{missing(o?.reason ?? "not computed")}</div>
       </div>
     );
   }
@@ -58,7 +58,7 @@ function MLCard({ ml }: { ml: Any }) {
     return (
       <div className="card span12">
         <h2>ML Lab</h2>
-        <div className="faults">unavailable: {ml?.reason ?? "not computed"}</div>
+        <div className="faults">{missing(ml?.reason ?? "not computed")}</div>
       </div>
     );
   }
@@ -75,7 +75,7 @@ function MLCard({ ml }: { ml: Any }) {
           <div className={`v ${ml.p_event_5bd >= 0.5 ? "bad" : ml.p_event_5bd >= 0.25 ? "warn" : ""}`}>
             {fmt(ml.p_event_5bd * 100, 1)}%
           </div></div>
-        <div className="item"><div className="k">OOS AUROC</div><div className="v">{fmt(v.auroc, 3)}</div></div>
+        <div className="item"><div className="k">Out-of-sample AUROC</div><div className="v">{fmt(v.auroc, 3)}</div></div>
         <div className="item"><div className="k">rule-based AUROC</div><div className="v">{fmt(v.auroc_rule_based, 3)}</div></div>
         <div className="item"><div className="k">Brier / climatology</div><div className="v">{fmt(v.brier, 4)} / {fmt(v.brier_climatology, 4)}</div></div>
         <div className="item"><div className="k">OOS sample</div><div className="v">{v.oos_days}d · {v.oos_events} events</div></div>
@@ -207,8 +207,8 @@ export default function Proof({ snap }: { snap: Any }) {
     return (
       <div className="grid">
         <div className="card span12">
-          <h2>PROOF: historical diagnostic withheld</h2>
-          <div className="faults">{bt.reason ?? "the required evidence contract was not satisfied"}</div>
+          <h2>Proof: historical diagnostic withheld</h2>
+          <div className="faults">{missing(bt.reason ?? "the required evidence contract was not satisfied")}</div>
           <div className="sub">
             Seiche fails closed here: final/current-vintage construction-PIT inputs do not qualify as
             validated-backtest evidence without a complete ALFRED or as-published capture manifest.
@@ -226,7 +226,7 @@ export default function Proof({ snap }: { snap: Any }) {
           instead of believing. It belongs on this page, not a footnote. */}
       <Notary snap={snap} />
       <div className="card span12">
-        <h2>PROOF: the historical diagnostic and its claim boundary</h2>
+        <h2>The historical diagnostic and its claim boundary</h2>
         <div className="sub">
           Seiche-lite index rebuilt with expanding-window statistics only (no look-ahead), tested against
           {" "}{s.n_events} funding events over {s.start} → {s.end}. Hits and misses publish, but the served

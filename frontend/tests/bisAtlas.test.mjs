@@ -278,7 +278,7 @@ test("explorer calls full records and declares race and selection semantics", ()
   assert.match(explorerSource, /artifact_sha256/);
   assert.match(explorerSource, /source\.capture_knowledge_time/);
   assert.match(explorerSource, /"source_period"/);
-  assert.match(explorerSource, /NO BULK SNAPSHOT/);
+  assert.match(explorerSource, /No bulk snapshot/);
   assert.match(explorerSource, /count 0 is not a zero market observation/);
   assert.match(explorerSource, /isBisBulkUnavailable/);
 });

@@ -81,7 +81,7 @@ export default function Dispatches() {
         )}
         <div className="dispatch-layout">
           <aside className="dispatch-dossier" aria-label="Dispatch evidence contract">
-            <div className="dispatch-dossier__kicker">ISSUE CONTRACT</div>
+            <div className="dispatch-dossier__kicker">Issue contract</div>
             <dl>
               <div><dt>status</dt><dd>frozen point-in-time</dd></div>
               <div><dt>reading time</dt><dd>{readMinutes} min</dd></div>
@@ -123,13 +123,13 @@ export default function Dispatches() {
       ) : (
         <>
           <a className="dispatch-card dispatch-card--lead" href={`#dispatches/${index[0].slug}`}>
-            <div className="dispatch-card__eyebrow">LATEST DISPATCH</div>
+            <div className="dispatch-card__eyebrow">Latest dispatch</div>
             <div className="dispatch-date">{index[0].date}{index[0].tag ? ` · ${index[0].tag}` : ""}</div>
             <div className="dispatch-card-title">{index[0].title}</div>
             <div className="dispatch-card-sum">{index[0].summary}</div>
             <div className="dispatch-read">read the point-in-time issue →</div>
           </a>
-          <div className="dispatch-archive-label">THE RECORD · NEWEST FIRST</div>
+          <div className="dispatch-archive-label">The record, newest first</div>
           {index.slice(1).map((d) => (
           <a className="dispatch-card dispatch-card--archive" key={d.slug} href={`#dispatches/${d.slug}`}>
             <div className="dispatch-date">{d.date}{d.tag ? ` · ${d.tag}` : ""}</div>

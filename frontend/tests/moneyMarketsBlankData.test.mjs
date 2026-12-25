@@ -27,7 +27,7 @@ const transmission = (props) => render(HarborPressure, {
 
 test("the China desk reads its CNY leg from the ECB reference cross, with observation windows named as such", () => {
   const html = china(ready);
-  const card = article(html, "CNY / 60 ECB OBSERVATIONS");
+  const card = article(html, "CNY, 60 ECB observations");
   assert.match(card, /<strong>-1\.40%<\/strong>/);
   assert.match(card, /6\.6529 CNY per USD on 2026-10-30; 0\.69% annualized volatility over the last 20 observations/);
   assert.match(card, /ECB reference · fresh · since 2026-08-07/);
@@ -41,14 +41,14 @@ test("the China desk reads its CNY leg from the ECB reference cross, with observ
 
 test("before or without the ECB cross the China desk says so instead of showing a dash", () => {
   const loading = china({ status: "loading" });
-  assert.match(article(loading, "CNY / 60 ECB OBSERVATIONS"), /LOADING[\s\S]*Reading the ECB reference rate/);
+  assert.match(article(loading, "CNY, 60 ECB observations"), /Loading[\s\S]*Reading the ECB reference rate/);
   const failed = china({ status: "error", message: "HTTP 503" });
-  assert.match(article(failed, "CNY / 60 ECB OBSERVATIONS"), /UNAVAILABLE[\s\S]*ECB reference rate unavailable/);
+  assert.match(article(failed, "CNY, 60 ECB observations"), /Unavailable[\s\S]*ECB reference rate unavailable/);
   assert.match(failed, /The reference-rate request failed \(HTTP 503\)[\s\S]*Retry the reference rate/);
   assert.match(failed, /The ECB currency leg is unavailable, so Seiche leaves the direction open\./);
   const missing = china({ status: "ready", data: { generatedAt: null, crosses: [], cny: null } });
   assert.match(missing, /ECB USD\/CNY reference not served/);
-  for (const html of [loading, failed, missing]) assert.doesNotMatch(article(html, "CNY / 60 ECB OBSERVATIONS"), DASH);
+  for (const html of [loading, failed, missing]) assert.doesNotMatch(article(html, "CNY, 60 ECB observations"), DASH);
 });
 
 test("the transmission check states the source-rights withholding and shows the rights-cleared inputs", () => {
@@ -89,9 +89,9 @@ test("an ECB failure keeps the local rates and offers a retry", () => {
 test("the USD desk is rebuilt from the atlas's rights-cleared US rows instead of rendering blank", () => {
   const html = render(UsdAtlasDesk, { market: market("US-USD"), generatedAt: atlas.generated_at, board: "withheld", notices: [] });
   assert.match(html, /Inside the dollar clearing stack/);
-  assert.match(html, /DESCRIPTIVE REGIME<\/span><strong>WITHHELD<\/strong>[\s\S]*2026-10-28 source-rights policy\. A withheld regime is not a calm reading\./);
+  assert.match(html, /Descriptive regime<\/span><strong>WITHHELD<\/strong>[\s\S]*2026-10-28 source-rights policy\. A withheld regime is not a calm reading\./);
   assert.match(html, /<strong>37 \/ 44<\/strong>/);
-  assert.match(html, /LATEST OBSERVATION<\/span><strong>2026-11-02<\/strong>/);
+  assert.match(html, /Latest observation<\/span><strong>2026-11-02<\/strong>/);
   for (const [section, count] of [["Policy corridor", 2], ["Secured repo", 18], ["Unsecured funding", 12], ["SOFR averages and index", 4], ["Treasury cash and facilities", 2]]) {
     assert.match(html, new RegExp(`<span>${section}</span><small>${count} public</small>`));
   }
