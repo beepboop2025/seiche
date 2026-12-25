@@ -481,7 +481,7 @@ def _pit_section(deep: dict) -> tuple[str, bool]:
 # 4. the notary
 # ---------------------------------------------------------------------------
 _NOTARY_CMD = """# 1. pull the ledger and recompute every link yourself
-curl -s 'https://api.seiche.info/api/notary?n=500' > notary.json
+curl -s 'https://api.seiche.info/api/notary?n=20000' > notary.json
 python3 -c '
 import hashlib, json
 d = json.load(open("notary.json"))
@@ -497,6 +497,7 @@ print("chain intact through", len(rows), "links, head", prev)
 
 # 2. prove a reading was not backdated (Bitcoin, via OpenTimestamps)
 curl -s https://api.seiche.info/api/notary/proof/RECORD_SHA256 -o reading.ots
+ots upgrade reading.ots
 ots verify -d RECORD_SHA256 reading.ots
 
 # 3. the signed record: the operator's key, then the per-day commitments
@@ -525,28 +526,29 @@ def _notary_section() -> tuple[str, bool]:
         f"<div class='cmd'>{html.escape(_NOTARY_CMD)}</div>",
         "<p>Step one proves internal consistency: the server cannot hand you a ledger "
         "with an edited past that still recomputes. Step two is the part that does "
-        "not depend on trusting the operator at all: each digest is submitted to the "
-        "OpenTimestamps calendars and settles into the Bitcoin chain, so a reading "
-        "can be shown to have existed by a given block time and cannot be backdated. "
+        "not depend on trusting the operator at all: a digest that was handed to the "
+        "OpenTimestamps calendars settles into the Bitcoin chain, so that reading can "
+        "be shown to have existed by a given block time and cannot be backdated. Not "
+        "every reading was handed over; each entry of the ledger says whether it was. "
         "Step three is the signature layer, an Ed25519 key over "
         "<code>domain:stream:day:record_hash</code>, with per-day commitments at "
         "<code>/api/attest/stream/{stream}</code>. The digest in step two is the "
         "<code>record_sha256</code> of the ledger entry you are checking, and what "
         "comes back is a standard detached OpenTimestamps proof that any OTS verifier "
-        "will take. A digest whose anchor has not settled yet answers 404 saying "
-        "exactly that, which is better than a proof that proves nothing.</p>",
+        "will take. A digest without one answers 404 saying exactly that, which is "
+        "better than a proof that proves nothing.</p>",
         f"<p>The board's own as-published composite history, hash chained the same way "
         f"and versioned in a public git repository, is a plain file: "
         f"<code>{html.escape(SITE)}/data/book_history.json</code>. Keep a copy today "
         f"and you hold a copy of the past nobody can edit out from under you.</p>",
     ]
     out.append(_limit(
-        "The chain proves integrity and ordering, and the Bitcoin anchor proves a "
+        "The chain proves integrity and ordering, and an outside proof shows that a "
         "reading is not backdated. Neither proves the reading was computed from "
-        "honest inputs; that is what sections 1 to 3 are for. Anchoring is a "
-        "separate step from committing, so a very recent digest can still be "
-        "pending, in which case it is only as good as the operator's word until it "
-        "settles. And the ledger stores commitments, not payloads, so pinning a "
+        "honest inputs; that is what sections 1 to 3 are for. Handing a digest over "
+        "is a separate step from committing it, so the date of a reading without an "
+        "outside proof is only as good as the operator's word. "
+        "And the ledger stores commitments, not payloads, so pinning a "
         "specific past number means keeping the record you were shown, or reading "
         "it out of the published history file above."))
     return "\n".join(out), True

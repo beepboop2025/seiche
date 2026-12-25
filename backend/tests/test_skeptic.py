@@ -303,7 +303,7 @@ def test_replay_section_degrades_when_the_endpoint_is_gone(monkeypatch, tmp_path
 
 def test_notary_section_carries_the_verification_command():
     text = _page()
-    assert "curl -s &#x27;https://api.seiche.info/api/notary?n=500&#x27;" in text
+    assert "curl -s &#x27;https://api.seiche.info/api/notary?n=20000&#x27;" in text
     assert "seiche-notary-genesis-v1" in text
     assert "ots verify -d RECORD_SHA256 reading.ots" in text
     assert "sha256(prev_hash|digest|utc|pit_date)" in text
