@@ -43,7 +43,7 @@ def test_investigation_has_article_metadata_and_evidence_sections():
     page = STORY.read_text()
     for required in (
         'rel="canonical"', 'property="og:image"', '"@type":"AnalysisNewsArticle"',
-        "THE STRONGEST COUNTER-CASE", "WHAT CHANGES OUR MIND", "Sources and method",
+        "The strongest counter-case", "What changes our mind", "Sources and method",
         "This is a scenario, not a forecasted fact.", "not investment advice",
     ):
         assert required in page
@@ -66,7 +66,7 @@ def test_articles_are_the_public_front_door_without_hiding_evidence():
     hub = HUB.read_text()
     site = (ROOT / "frontend" / "src" / "Site.tsx").read_text()
     header = (ROOT / "frontend" / "src" / "ResearchHeader.tsx").read_text()
-    assert "SEICHE / ARTICLES" in hub
+    assert ">Articles and long-form reports from Seiche<" in hub
     assert 'href="/dispatches/"' in hub
     assert _hrefs(hub).count("https://myquantdoesntspeakenglish.com/") == 2
     assert "The board checks new evidence six times a day" in hub

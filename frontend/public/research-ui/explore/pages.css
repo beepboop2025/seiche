@@ -3,7 +3,7 @@
 
 /* ---------------------------------------------------------------- one edge */
 html[data-explore].research-interface body > main { box-sizing: border-box; width: min(1320px, calc(100% - 2 * var(--x-gutter))); max-width: none; margin-inline: auto; padding-inline: 0; }
-html[data-explore].research-interface body > main > :is(.x-clock, .x-links, .x-stage) { width: auto; max-width: none; margin-inline: 0; padding-inline: 0; }
+html[data-explore].research-interface body > main > :is(.x-clock, .x-links, .x-stage):is(.x-clock, .x-links, .x-stage):is(.x-clock, .x-links, .x-stage) { width: auto; max-width: none; margin-inline: 0; padding-inline: 0; }
 html[data-explore].research-interface :is(body > header.topbar, body > header.mast, body > .top, body > header.support-header, body > nav, body > header:not(.research-header)):not(:has(h1)) { width: min(1320px, calc(100% - 2 * var(--x-gutter))); max-width: none; margin-inline: auto; padding-inline: 0; }
 html[data-explore].research-interface :is(body > header:not(.research-header):has(h1), body:has(> main) > footer:not(.company-footer)) { box-sizing: border-box; width: min(1320px, calc(100% - 2 * var(--x-gutter))); max-width: none; margin-inline: auto; padding-inline: 0; }
 html[data-explore].research-interface main > .top { width: auto; max-width: none; padding-inline: 0; }
@@ -331,3 +331,9 @@ html[data-explore] .research-header button.research-search:hover { background: n
 @media (prefers-reduced-motion: reduce) { .x-row::after { content: none; } }
 @media (forced-colors: active) { .x-lane path, .x-keys i { forced-color-adjust: none; } .x-lane::after { background: Highlight; } }
 @media print { .x-does, .x-stops { display: none !important; } }
+
+@media (max-width: 760px) {
+  /* on a phone the button stands under the commands it copies, never over them */
+  html[data-explore] .code:has(> .copy) { padding-bottom: 60px; }
+  html[data-explore] .code > .copy { top: auto; right: auto; bottom: 10px; left: 15px; min-height: 40px; opacity: 1; }
+}
