@@ -29,7 +29,7 @@ import math
 import os
 import sys
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -243,7 +243,7 @@ def cmd_pull(args) -> int:
     # to a fresh observer). Missing lib / offline calendars must never fail
     # the pull — the stamp retries on the next cycle.
     try:
-        if notary.ots_available():
+        if notary.anchoring_on():
             r = notary.stamp_pending()
             if r.get("anchored"):
                 print(f"{DIM}notary: anchored {r['anchored']} commitment(s) to OpenTimestamps{END}",
@@ -788,14 +788,23 @@ def cmd_notary(args) -> int:
         if not r.get("ok"):
             print(f"{YEL}{r.get('reason')}{END}", file=sys.stderr)
             return 1
-        print(f"anchored {r['anchored']} commitment(s) to OpenTimestamps (Bitcoin)")
+        p = notary.proofs()
+        print(f"handed {r['anchored']} reading(s) to the calendars, completed {r['completed']} receipt(s); "
+              f"{p['waiting']} of {p['sealed']} still wait, {p['in_bitcoin']} lead into a Bitcoin block")
         return 0
+    if args.action == "check":
+        p = notary.proofs()
+        late = p["waiting_since"] and datetime.now(UTC) - datetime.fromisoformat(p["waiting_since"]) > timedelta(hours=48)
+        print(f"{p['handed_over']} of {p['sealed']} readings handed over, {p['in_bitcoin']} in a Bitcoin block"
+              + (f"; {p['waiting']} wait, the oldest since {p['waiting_since']}" if p["waiting"] else ""))
+        return 1 if late else 0
     # status
     v = notary.verify_chain()
     state = f"{GRN}OK{END}" if v["ok"] else f"{RED}BROKEN{END}"
     print(f"{BOLD}NOTARY{END} {v['n']} readings · chain {state} · head {notary.head()[:16]}…")
-    ots = "available" if notary.ots_available() else "not installed (pip install 'seiche[notary]')"
-    print(f"  bitcoin anchor: {ots}")
+    p = notary.proofs()
+    print(f"  outside proofs: {p['handed_over']} handed over, {p['in_bitcoin']} in a Bitcoin block, {p['waiting']} waiting"
+          f" ({'on' if notary.anchoring_on() else 'off, set SEICHE_NOTARY_ANCHOR=1'})")
     for e in notary.entries(10):
         mark = "⚓" if e["anchored"] else " ·"
         print(f"  {mark} {e['pit_date']}  {e['record_sha256'][:16]}…  {DIM}{e['utc']}{END}")
@@ -1277,8 +1286,8 @@ def main() -> None:
 
     sub.add_parser("mcp", help="serve the board to AI agents over MCP (stdio)").set_defaults(fn=cmd_mcp)
 
-    p = sub.add_parser("notary", help="tamper-evident record ledger (status/verify/stamp)")
-    p.add_argument("action", nargs="?", choices=["status", "verify", "stamp"], default="status")
+    p = sub.add_parser("notary", help="tamper-evident record ledger (status/verify/stamp/check)")
+    p.add_argument("action", nargs="?", choices=["status", "verify", "stamp", "check"], default="status")
     p.set_defaults(fn=cmd_notary)
 
     p = sub.add_parser("market-collect", help="run official market collectors once")

@@ -125,6 +125,8 @@ _REFRESH_BUILD_BUDGET_S = assemble.CACHE_MIN * 60 - _REFRESH_INTERVAL_S
 
 
 async def _keep_warm() -> None:
+    from seiche import notary
+
     log = logging.getLogger("seiche.api")
     while True:
         started = monotonic()
@@ -156,7 +158,24 @@ async def _keep_warm() -> None:
             if completed
             else _REFRESH_INTERVAL_S
         )
+        if completed:
+            delay = max(_REFRESH_INTERVAL_S, delay - await _tend_proofs(log)) if notary.anchoring_on() else delay
         await asyncio.sleep(delay)
+
+
+async def _tend_proofs(log: logging.Logger) -> float:
+    """Between two builds: hand new digests to the time calendars and complete old receipts. The
+    seconds it took come off the pause. It can never cost a build."""
+    from seiche import notary
+
+    began = monotonic()
+    try:
+        done = await asyncio.to_thread(notary.tend)
+        if done["anchored"] or done["completed"]:
+            log.info("notary: %s readings handed to the calendars, %s receipts completed", done["anchored"], done["completed"])
+    except Exception:  # noqa: BLE001 (a proof can wait, the board cannot)
+        log.exception("the outside proofs could not be tended; the next cycle tries again")
+    return max(0.0, monotonic() - began)
 
 
 @asynccontextmanager
@@ -4215,12 +4234,15 @@ async def notary_ledger(n: int = 200):
         "head": notary.head(),
         "genesis": notary.GENESIS,
         "anchor": "opentimestamps (bitcoin)",
+        "proofs": notary.proofs(),
         "entries": notary.entries(n),
         "how_to_verify": (
             "each reading is canonical-JSON SHA-256'd; links chain as "
             "sha256(prev|digest|utc|date). Recompute from GENESIS to confirm no "
-            "past call was altered or reordered. Each digest's .ots proof settles "
-            "in Bitcoin (verify with the `ots` tool) so the date cannot be backdated."
+            "past call was altered or reordered. An entry's `proof` says what stands "
+            "outside: `bitcoin` means its .ots file leads into a Bitcoin block (check it "
+            "with the `ots` tool), `receipt` that a calendar took the digest and the file "
+            "is not complete yet, `none` that nothing outside this ledger dates it."
         ),
         "proof_url": "/api/notary/proof/{record_sha256}",
     }
@@ -4236,7 +4258,7 @@ async def notary_proof(sha256: str):
         raise HTTPException(422, "digest must be 64 lowercase hex chars")
     proof = notary.proof_for(sha256)
     if proof is None:
-        raise HTTPException(404, "no proof yet (unanchored — awaiting the next stamp)")
+        raise HTTPException(404, "no outside proof is stored for this reading")
     return Response(
         content=proof,
         media_type="application/octet-stream",

@@ -98,6 +98,30 @@ python -m seiche.attest prove-scoreboard      # commit, sign and anchor the PROO
 python -m seiche.attest pubkey                # operator public key (hex)
 ```
 
+## The outside proofs of the notary chain
+
+The notary chain has its own proofs, one `.ots` file per sealed reading, served at
+`/api/notary/proof/<record_sha256>`. They are off by default as well.
+
+* `SEICHE_NOTARY_ANCHOR=1` lets the API's refresh loop hand new digests to the three
+  public calendars and, from three hours later, fetch the rest of the way into a
+  Bitcoin block and store it beside the receipt. Only the 32 byte digest leaves the
+  machine. No extra library is needed. A build never waits for it, and a failure
+  costs nothing but time.
+* Both steps work oldest first, twenty readings a round, so a gap closes by itself
+  over the following rounds. A reading handed over late is dated by the day it was
+  handed over, not by the day it was sealed: say so when quoting it.
+* `/api/notary` states for every entry how far its proof reaches (`proof`: `none`,
+  `receipt` or `bitcoin`) and counts them under `proofs`, with the time since which
+  readings have waited for their first receipt. A receipt alone holds only while its
+  calendar stays online. `anchored` keeps its old meaning: a proof file is stored.
+
+```
+seiche notary status                          # chain, counts, on or off
+seiche notary stamp                           # do both steps now
+seiche notary check                           # exit 1 when a reading has waited over 48 hours
+```
+
 A sensible schedule: `anchor` once a day after the reading, `upgrade` a few
 hours later.
 
