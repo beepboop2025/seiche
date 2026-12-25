@@ -3,6 +3,9 @@ content, correct canonicals and a sitemap entry. The generator must fail loud
 on a broken index and never let markup or scripts leak through unescaped."""
 
 import json
+import re
+import shutil
+from pathlib import Path
 
 import pytest
 
@@ -306,6 +309,81 @@ def test_sitemap_step_skips_a_static_page_that_declares_noindex(tmp_path):
     dates = _sitemap_dates(render_sitemap([], [], public_dir=public))
     assert "/guide" not in dates
     assert "/support" in dates
+
+
+def _add_letter(root, slug, text):
+    """File one more letter the way the daily job does: newest row first."""
+    free_dir = root / "frontend" / "public" / "dispatches"
+    index = json.loads((free_dir / "index.json").read_text())
+    index.insert(0, {"slug": slug, "title": f"Letter {slug}", "date": slug[:10],
+                     "tag": "EROSION", "summary": f"What {slug} says."})
+    (free_dir / "index.json").write_text(json.dumps(index))
+    (free_dir / f"{slug}.md").write_text(text)
+
+
+NOT_INDEXED = '<meta name="robots" content="noindex, follow">'
+
+
+def test_a_letter_that_repeats_earlier_ones_is_not_offered_to_search(repo):
+    """The daily form fills the same sentences with new figures. A repeat keeps
+    its page, its own canonical link and its place in the archive and the feeds,
+    and the sitemap offers only letters that bring wording of their own."""
+    root, d = repo
+    free_dir = root / "frontend" / "public" / "dispatches"
+    first = (free_dir / f"{d['slug']}.md").read_text()
+    _add_letter(root, "2099-01-01-daily", re.sub(r"\d", "7", first))
+    _add_letter(root, "2099-01-02-daily",
+                " ".join(f"{a}{b}{a}" for a in "abcdefghij" for b in "klmnopqrst"))
+    build_all(repo_root=root)
+
+    pages = {slug: (free_dir / f"{slug}.html").read_text()
+             for slug in (d["slug"], "2099-01-01-daily", "2099-01-02-daily")}
+    assert [slug for slug, page in pages.items() if NOT_INDEXED in page] == ["2099-01-01-daily"]
+    assert ('<link rel="canonical" href="https://seiche.info/dispatches/2099-01-01-daily">'
+            in pages["2099-01-01-daily"])
+    public = root / "frontend" / "public"
+    offered = _sitemap_dates((public / "sitemap.xml").read_text())
+    assert f"/dispatches/{d['slug']}" in offered and "/dispatches/2099-01-02-daily" in offered
+    assert "/dispatches/2099-01-01-daily" not in offered
+    assert offered["/dispatches/"] == "2099-01-02"
+    for listing in ("dispatches/index.html", "dispatches/feed.xml", "dispatches/news.json",
+                    "llms.txt", "llms-full.txt"):
+        assert "/dispatches/2099-01-01-daily" in (public / listing).read_text(), listing
+
+
+def test_a_later_letter_never_changes_the_answer_for_an_earlier_one(repo):
+    root, d = repo
+    page = root / "frontend" / "public" / "dispatches" / f"{d['slug']}.html"
+    build_all(repo_root=root)
+    before = page.read_text()
+    assert NOT_INDEXED not in before
+    _add_letter(root, "2099-01-01-daily", page.with_suffix(".md").read_text())
+    build_all(repo_root=root)
+    assert page.read_text() == before
+
+
+def test_a_letter_is_offered_when_a_fifth_of_its_wording_is_new():
+    from seiche.dispatch_pages import repeats_earlier_letters
+
+    wording = {(str(n),) for n in range(10)}
+    assert not repeats_earlier_letters(wording, set())
+    assert not repeats_earlier_letters(wording, {(str(n),) for n in range(8)})
+    assert repeats_earlier_letters(wording, {(str(n),) for n in range(9)})
+
+
+def test_the_published_archive_offers_the_first_letter_of_each_form(tmp_path):
+    """The real letters: each form is offered once, its later fillings are not."""
+    root = Path(__file__).resolve().parents[2]
+    for folder in ("frontend/public/dispatches", "backend/seiche/dispatches"):
+        (tmp_path / folder).mkdir(parents=True)
+        for source in (root / folder).iterdir():
+            if source.suffix == ".md" or source.name == "index.json":
+                shutil.copy(source, tmp_path / folder)
+    build_all(repo_root=tmp_path)
+    offered = set(_sitemap_dates((tmp_path / "frontend/public/sitemap.xml").read_text()))
+    assert {"/dispatches/", "/dispatches/2026-07-12-daily", "/dispatches/2026-07-28-daily",
+            "/dispatches/2026-08-03-week-ahead"} <= offered
+    assert not {route for route in offered if route.startswith("/dispatches/2026-09-")}
 
 
 def test_missing_markdown_fails_loud(repo):
