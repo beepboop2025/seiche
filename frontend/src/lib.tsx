@@ -111,11 +111,18 @@ export function Stat({ k, blk, unit, d = 2 }: { k: string; blk: Any; unit: strin
   );
 }
 
+/** Why a reading is missing, as a sentence: held back for its sources' terms, or not computed. */
+export function missing(reason?: string) {
+  if (!reason) return "No reading. The source gave no reason.";
+  const held = /^[\w.]+ is withheld because it /.exec(reason);
+  return held ? `Withheld. It ${reason.slice(held[0].length)}` : `No reading. ${reason[0].toUpperCase()}${reason.slice(1)}`;
+}
+
 export function Fault({ name, reason, span = 6 }: { name: string; reason?: string; span?: number }) {
   return (
     <div className={`card span${span}`}>
       <h2>{name}</h2>
-      <div className="faults">ENGINE DOWN: {reason ?? "unknown"}</div>
+      <div className="faults">{missing(reason)}</div>
     </div>
   );
 }
@@ -198,7 +205,7 @@ export function stalenessChip(
 export function AsOf({ asof, generatedAt }: { asof?: string | null; generatedAt?: string | null }) {
   if (!asof) return null;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 6, fontSize: 10, color: "var(--ghost)" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 6, fontSize: 12, color: "var(--ghost)" }}>
       <span>as of {asof}</span>
       {stalenessChip(asof, generatedAt)}
     </div>

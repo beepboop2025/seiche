@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="research-interface" data-product="seiche">
+<html lang="en" class="research-interface" data-product="seiche" data-explore>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1"><!-- SITE-ICONS:START --><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><!-- SITE-ICONS:END -->
@@ -62,7 +62,7 @@
   </style>
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"534f08f7270a4f4f9a9a10f90d723ca7"}'></script>
   <script src="/seiche-web.js" defer></script>
-</head>
+<link rel="stylesheet" href="/research-ui/explore/explore.css"><link rel="stylesheet" href="/research-ui/explore/pages.css"><script type="module" src="/research-ui/explore/main.js"></script></head>
 <body><a class="research-skip" href="#main">Skip to content</a><header class="research-header"><div class="research-mast"><a class="research-identity" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><path d="M7 17c5-8 9 8 14 0s7-5 8-2M7 23c5-8 9 8 14 0s7-5 8-2"/></svg><span><strong>Seiche</strong></span></a><nav class="research-network" aria-label="Products"><a href="https://liquilens.in/">LiquiLens</a><a href="/" aria-current="page">Seiche</a><a href="https://liquilens-undertow.com/">Undertow</a></nav><a class="research-api" href="/developers">API &amp; MCP</a></div><nav class="research-tabs" aria-label="Seiche sections"><a href="/">Overview</a><a href="/money-markets/">Money markets</a><a href="/markets/">Markets</a><a href="/gift-city/">India</a><a href="/articles/" aria-current="page">Research</a><a href="https://liquilens.in/about/">Company</a></nav><nav class="research-subtabs" aria-label="Research"><a href="/articles/">Published research</a><a href="/investigations/">Investigations</a><a href="/dispatches/">Dispatches</a><a href="/methodology">Methodology</a><a href="/skeptic">Skeptic pack</a><a href="/use-cases" aria-current="page">Use cases</a><a href="/questions/">Questions</a><a href="/guide">Guide</a><a href="/#research">Research catalog</a></nav></header>
   <header>
     <nav aria-label="Primary"><a class="brand" href="/">SEICHE</a><a href="/markets/">World markets</a><a href="/guide">Guide</a><a href="/methodology">Methodology</a><a href="/developers">API + MCP</a><a href="/dispatches/">Dispatches</a></nav>
@@ -92,8 +92,7 @@
     <section class="agent-network" id="agent-network" aria-labelledby="agent-network-title">
       <div class="network-head">
         <div>
-          <p class="network-kicker">M2M clearinghouse preview</p>
-          <h2 id="agent-network-title">How agents move evidence through Seiche</h2>
+          <h2 id="agent-network-title">How agents move evidence through Seiche</h2><p class="x-under">M2M clearinghouse preview</p>
           <p class="answer">Choose a route to inspect the message sequence and machine-readable envelope. The public MCP can supply bounded context; the private Agent Room can record signed discussion. Neither route can place, approve or settle a trade.</p>
         </div>
         <p class="live-receipt" data-live-receipt role="status">Checking public evidence receipt…</p>

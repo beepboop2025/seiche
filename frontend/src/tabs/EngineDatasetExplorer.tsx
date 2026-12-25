@@ -116,7 +116,7 @@ function HeaderProfile({ title, header }: { title: string; header: StructuralHea
 function StructuralSounding({ profile }: { profile: StructuralProfile }) {
   return (
     <section className="engine-profile" aria-labelledby="engine-profile-title">
-      <header><span>STRUCTURAL SOUNDING</span><h4 id="engine-profile-title">Shape, never sample values</h4></header>
+      <header><h4 id="engine-profile-title">Shape, never sample values</h4><p className="x-under">Structural sounding</p></header>
       <dl>
         <div><dt>format</dt><dd>{profile.format}</dd></div>
         {profile.inner_table && <div><dt>inner table</dt><dd>{profile.inner_table}</dd></div>}
@@ -155,9 +155,9 @@ function AcquiredDetail({ row }: { row: AcquiredObject }) {
   return (
     <>
       <div className="engine-detail-grid">
-        <div><span>GROUP / CLASS</span><strong>{row.group}</strong><small>{row.data_class}</small></div>
-        <div><span>OBJECT</span><strong>{row.media_format.toUpperCase()}</strong><small>{row.attempt_count} attempt{row.attempt_count === 1 ? "" : "s"} · {row.recovered ? "recovered retry" : "first-pass verified"}</small></div>
-        <div><span>ACQUIRED</span><strong><time dateTime={row.acquired_date}>{row.acquired_date}</time></strong><small>{row.engines.join(" · ") || "no engine binding"}</small></div>
+        <div><span>Group, class</span><strong>{row.group}</strong><small>{row.data_class}</small></div>
+        <div><span>Object</span><strong>{row.media_format.toUpperCase()}</strong><small>{row.attempt_count} attempt{row.attempt_count === 1 ? "" : "s"} · {row.recovered ? "recovered retry" : "first-pass verified"}</small></div>
+        <div><span>Acquired</span><strong><time dateTime={row.acquired_date}>{row.acquired_date}</time></strong><small>{row.engines.join(" · ") || "no engine binding"}</small></div>
       </div>
       <div className="engine-detail-links">
         {row.source?.page && <a href={row.source.page} rel="noreferrer">Publisher source</a>}
@@ -175,9 +175,9 @@ function RestrictedDetail({ row }: { row: RestrictedCollection }) {
   return (
     <>
       <div className="engine-detail-grid">
-        <div><span>COLLECTION</span><strong>{row.object_count?.toLocaleString() ?? "Unavailable"} objects</strong><small>{formatBytes(row.total_bytes)}</small></div>
-        <div><span>ROWS</span><strong>{row.row_count?.toLocaleString() ?? "not reported"}</strong><small>{row.formats?.join(" · ") || "formats not reported"}</small></div>
-        <div><span>EVENT RANGE</span><strong>{row.event_from ?? "Unavailable"}</strong><small>through {row.event_to ?? "Unavailable"}</small></div>
+        <div><span>Collection</span><strong>{row.object_count?.toLocaleString() ?? "Unavailable"} objects</strong><small>{formatBytes(row.total_bytes)}</small></div>
+        <div><span>Rows</span><strong>{row.row_count?.toLocaleString() ?? "not reported"}</strong><small>{row.formats?.join(" · ") || "formats not reported"}</small></div>
+        <div><span>Event range</span><strong>{row.event_from ?? "Unavailable"}</strong><small>through {row.event_to ?? "Unavailable"}</small></div>
       </div>
       <p className="engine-restricted-note">{row.notes || "Metadata is public; values, schema, previews, and downloads remain withheld."}</p>
       <div className="engine-detail-links">
@@ -201,7 +201,7 @@ function EvidenceSheet({ resource, close, sheetRef }: { resource: Resource<Engin
       tabIndex={-1}
     >
       <header>
-        <div><span>IMMUTABLE OBJECT EVIDENCE</span><h3 id="engine-detail-title">{resource.status === "ready" ? resource.data.dataset.dataset_id : "Dataset detail"}</h3></div>
+        <div><h3 id="engine-detail-title">{resource.status === "ready" ? resource.data.dataset.dataset_id : "Dataset detail"}</h3><p className="x-under">Immutable object evidence</p></div>
         <button type="button" onClick={close} aria-label="Close dataset evidence">Close</button>
       </header>
       {resource.status === "loading" && <p className="corpus-loading">Verifying object identity and publication rights…</p>}
@@ -210,7 +210,7 @@ function EvidenceSheet({ resource, close, sheetRef }: { resource: Resource<Engin
         <>
           <div className="engine-evidence-sheet__meta">
             <RightsLattice rights={resource.data.dataset.rights} />
-            <div><span>INDEX VERIFIED</span><time dateTime={resource.data.verified_at}>{resource.data.verified_at}</time><code title={resource.data.index_sha256}>{resource.data.index_sha256.slice(0, 16)}…</code></div>
+            <div><span>Index verified</span><time dateTime={resource.data.verified_at}>{resource.data.verified_at}</time><code title={resource.data.index_sha256}>{resource.data.index_sha256.slice(0, 16)}…</code></div>
           </div>
           <Identity row={resource.data.dataset} />
           {resource.data.dataset.collection_kind === "acquired_object"
@@ -362,7 +362,7 @@ export default function EngineDatasetExplorer({ dataClasses, groups, engines, re
   return (
     <section className="corpus-panel" aria-labelledby="corpus-datasets-title">
       <header className="corpus-panel__head">
-        <div><span>ATTESTED EVIDENCE OBJECTS</span><h2 id="corpus-datasets-title">Dataset registry</h2></div>
+        <div><h2 id="corpus-datasets-title">Dataset registry</h2><p className="x-under">Attested evidence objects</p></div>
         <div className="corpus-dataset-controls">
           <label>Search loaded objects<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="dataset, group, engine, publisher…" /></label>
           <label>Market group<select value={group} onChange={(event) => setGroup(event.target.value)}><option value="">all groups</option>{groups.map((value) => <option value={value} key={value}>{value}</option>)}</select></label>
@@ -376,10 +376,10 @@ export default function EngineDatasetExplorer({ dataClasses, groups, engines, re
       {resource.status === "ready" && (
         <>
           <div className="engine-index-strip">
-            <div><span>INDEX</span><code title={resource.data.index_sha256}>{resource.data.index_sha256.slice(0, 16)}…</code></div>
-            <div><span>RELEASE</span><code>{resource.data.release_id}</code></div>
-            <div><span>VERIFIED</span><time dateTime={resource.data.verified_at}>{resource.data.verified_at}</time></div>
-            <div><span>FILTERED OBJECTS</span><strong>{resource.data.total.toLocaleString()}</strong></div>
+            <div><span>Index</span><code title={resource.data.index_sha256}>{resource.data.index_sha256.slice(0, 16)}…</code></div>
+            <div><span>Release</span><code>{resource.data.release_id}</code></div>
+            <div><span>Verified</span><time dateTime={resource.data.verified_at}>{resource.data.verified_at}</time></div>
+            <div><span>Filtered objects</span><strong>{resource.data.total.toLocaleString()}</strong></div>
           </div>
           <div className="corpus-table-wrap" role="region" aria-label="Attested dataset object ledger" tabIndex={0}>
             <table className="corpus-table engine-object-table">

@@ -106,10 +106,10 @@ export default function Account() {
           <div className="item" style={{ width: "100%" }}>
             <div className="k">API key</div>
             <textarea readOnly value={token} onClick={(e) => (e.target as HTMLTextAreaElement).select()}
-              style={{ width: "100%", height: 54, background: "var(--panel-2)", border: "1px solid var(--panel-edge-2)", color: "var(--dim)", fontFamily: "var(--mono)", fontSize: 10.5, borderRadius: 8, padding: 8, marginTop: 4, resize: "none" }} />
+              style={{ width: "100%", height: 54, background: "var(--panel-2)", border: "1px solid var(--panel-edge-2)", color: "var(--dim)", fontFamily: "var(--mono)", fontSize: 12.5, borderRadius: 8, padding: 8, marginTop: 4, resize: "none" }} />
           </div>
         </div>
-        <pre style={{ background: "var(--panel-2)", border: "1px solid var(--panel-edge)", borderRadius: 8, padding: 12, overflowX: "auto", fontSize: 11, marginTop: 6 }}>
+        <pre style={{ background: "var(--panel-2)", border: "1px solid var(--panel-edge)", borderRadius: 8, padding: 12, overflowX: "auto", fontSize: 12, marginTop: 6 }}>
 {`curl https://api.seiche.info/api/overview \\
   -H "Authorization: Bearer $SEICHE_KEY"
 

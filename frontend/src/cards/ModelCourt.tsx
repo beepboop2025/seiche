@@ -16,7 +16,7 @@
  * and caveat is the engine's own text.
  */
 import { P } from "../palette";
-import { Any, fmt, Method } from "../lib";
+import { Any, fmt, Method, missing } from "../lib";
 
 const pct = (v: number | null | undefined, d = 1) =>
   v == null ? fmt(null) : `${fmt(v * 100, d)}%`;
@@ -147,7 +147,7 @@ export default function ModelCourt({ snap }: { snap: Any }) {
         <div className="sub">
           the board's several forward odds for one question, adjudicated in one place
         </div>
-        <div className="faults">unavailable: {c?.reason ?? "not computed"}</div>
+        <div className="faults">{missing(c?.reason ?? "not computed")}</div>
         {absent.length > 0 && (
           <table className="mini">
             <thead><tr><th>member</th><th>why it could not testify</th></tr></thead>

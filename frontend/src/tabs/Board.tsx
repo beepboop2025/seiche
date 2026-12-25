@@ -63,8 +63,8 @@ const fmtD = (ds?: string) => {
 function Kicker({ k, sub }: { k: string; sub: string }) {
   return (
     <div className="dive-kicker">
-      <span className="k">{k}</span>
-      <span className="sub">{sub}</span>
+      <h2 className="k">{k}</h2>
+      <p className="sub">{sub}</p>
     </div>
   );
 }
@@ -72,13 +72,13 @@ function Kicker({ k, sub }: { k: string; sub: string }) {
 function Surface({ tell, headline }: { tell: Any; headline: Any }) {
   const m = tell?.ok ? tell.market_pctl : null;
   const read =
-    m == null ? { word: "UNKNOWN", note: "market read unavailable", color: "var(--faint)" }
-    : m < 30 ? { word: "CALM", note: "nothing priced", color: "var(--calm)" }
-    : m < 60 ? { word: "WATCHFUL", note: "some premium", color: "var(--erosion)" }
-    : { word: "STRESSED", note: "priced in", color: "var(--stress)" };
+    m == null ? { word: "Unknown", note: "market read unavailable", color: "var(--faint)" }
+    : m < 30 ? { word: "Calm", note: "nothing priced", color: "var(--calm)" }
+    : m < 60 ? { word: "Watchful", note: "some premium", color: "var(--erosion)" }
+    : { word: "Stressed", note: "priced in", color: "var(--stress)" };
   return (
     <div className="dive-layer">
-      <Kicker k="Surface · what markets price" sub="VIX, credit, rates vol: the screens everyone watches" />
+      <Kicker k="What markets price" sub="VIX, credit, rates vol: the screens everyone watches" />
       <div style={{ display: "flex", gap: 36, marginTop: 14, alignItems: "flex-end", flexWrap: "wrap" }}>
         <div>
           <div className="dive-lbl">market-priced stress</div>
@@ -97,7 +97,7 @@ function Surface({ tell, headline }: { tell: Any; headline: Any }) {
         </div>
         <div style={{ marginLeft: "auto", textAlign: "right" }}>
           <div className="dive-lbl">the screens read</div>
-          <div style={{ fontSize: 14, color: read.color, fontWeight: 500 }}>{read.word} · {read.note}</div>
+          <div style={{ fontSize: 14, color: read.color, fontWeight: 500 }}>{read.word}, {read.note}</div>
         </div>
       </div>
     </div>
@@ -119,7 +119,7 @@ function TellBracket({ tell }: { tell: Any }) {
             <span className="value"><Num v={tell.tell} d={0} signed /></span>
             <span style={{ fontSize: 13, color: P.ink }}>{tell.reading}</span>
           </div>
-          <div style={{ fontSize: 11.5, color: "var(--dim)", marginTop: 2 }}>
+          <div style={{ fontSize: 12.5, color: "var(--dim)", marginTop: 2 }}>
             plumbing {ord(tell.plumbing_pctl)} pctl − market {ord(tell.market_pctl)} pctl · the gap IS the thesis · asof {tell.asof}
           </div>
         </div>
@@ -128,8 +128,8 @@ function TellBracket({ tell }: { tell: Any }) {
             <line x1={0} x2={260} y1={zeroY} y2={zeroY} stroke="rgba(233,233,237,0.14)" strokeDasharray="3 4" />
             <path d={t.paths[0]} pathLength={1} className="draw" fill="none" stroke="var(--accent)" strokeWidth={1.6}
               style={{ filter: "drop-shadow(0 0 6px rgba(145,132,217,0.5))", animationDelay: "0.2s" }} />
-            <text x={0} y={62} fill="var(--ghost)" fontSize={9}>{startYear}</text>
-            <text x={248} y={62} fill="var(--ghost)" fontSize={9}>now</text>
+            <text x={0} y={62} fill="var(--ghost)" fontSize={11.5}>{startYear}</text>
+            <text x={248} y={62} fill="var(--ghost)" fontSize={11.5}>now</text>
           </svg>
         )}
       </div>
@@ -140,9 +140,9 @@ function TellBracket({ tell }: { tell: Any }) {
 function RateCell({ k, v, note, color, sharePath }: { k: string; v: string; note: string; color?: string; sharePath?: string }) {
   return (
     <div style={{ padding: "10px 14px 10px 0" }} data-share-path={sharePath}>
-      <div style={{ fontSize: 10.5, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--faint)" }}>{k}</div>
+      <div style={{ fontSize: 12.5, color: "var(--faint)" }}>{k}</div>
       <div style={{ fontSize: 22, fontWeight: 500, color: color ?? "var(--text)", marginTop: 2 }}>{v}</div>
-      <div style={{ fontSize: 10, color: "var(--ghost)", marginTop: 1 }}>{note}</div>
+      <div style={{ fontSize: 12, color: "var(--ghost)", marginTop: 1 }}>{note}</div>
     </div>
   );
 }
@@ -156,7 +156,7 @@ function Rates({ headline, tails }: { headline: Any; tails: Any }) {
   const zeroY = sp ? Math.max(6, Math.min(80, sp.Y(0))) : 48;
   return (
     <div className="dive-layer" style={{ animationDelay: "0.16s" }}>
-      <Kicker k="Rates · the waterline" sub="the administered corridor and where secured funding clears inside it" />
+      <Kicker k="Rates at the waterline" sub="The administered corridor and where secured funding clears inside it" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", marginTop: 12 }}>
         <RateCell k="SOFR" v={fmt(headline?.sofr_pct?.value, 2, "%")} note={headline?.sofr_pct?.asof?.slice(5) ?? ""} sharePath={seriesSharePath("sofr_pct")} />
         <RateCell k="EFFR" v={fmt(headline?.effr_pct?.value, 2, "%")} note={headline?.effr_pct?.asof?.slice(5) ?? ""} sharePath={seriesSharePath("effr_pct")} />
@@ -201,16 +201,16 @@ function WeatherMini({ e, gen }: { e: Any; gen?: string }) {
       <AsOf asof={e.asof} generatedAt={gen} />
       <svg viewBox="0 0 520 148" style={{ width: "100%", height: "auto", display: "block", marginTop: 8, overflow: "visible" }}>
         {[8, 68, 128].map((y) => <line key={y} x1={40} x2={514} y1={y} y2={y} stroke="rgba(233,233,237,0.08)" />)}
-        <text x={36} y={12} textAnchor="end" fill="var(--faint)" fontSize={9.5}>${Math.round(w.vmax)}B</text>
-        <text x={36} y={72} textAnchor="end" fill="var(--faint)" fontSize={9.5}>${Math.round((w.vmax + w.vmin) / 2)}B</text>
-        <text x={36} y={132} textAnchor="end" fill="var(--faint)" fontSize={9.5}>${Math.round(w.vmin)}B</text>
+        <text x={36} y={12} textAnchor="end" fill="var(--faint)" fontSize={10}>${Math.round(w.vmax)}B</text>
+        <text x={36} y={72} textAnchor="end" fill="var(--faint)" fontSize={10}>${Math.round((w.vmax + w.vmin) / 2)}B</text>
+        <text x={36} y={132} textAnchor="end" fill="var(--faint)" fontSize={10}>${Math.round(w.vmin)}B</text>
         <path d={w.paths[1]} fill="none" stroke="var(--ghost)" strokeWidth={1.1} strokeDasharray="4 4" />
         <path d={w.paths[2]} fill="none" stroke="var(--ghost)" strokeWidth={1.1} strokeDasharray="4 4" />
         <path d={w.paths[0]} pathLength={1} className="draw" fill="none" stroke="var(--accent)" strokeWidth={1.7}
           style={{ filter: "drop-shadow(0 0 6px rgba(145,132,217,0.45))", animationDelay: "0.35s" }} />
-        <text x={42} y={144} fill="var(--ghost)" fontSize={9.5}>{fmtD(dates[0])}</text>
-        <text x={270} y={144} textAnchor="middle" fill="var(--ghost)" fontSize={9.5}>{fmtD(dates[Math.floor(dates.length / 2)])}</text>
-        <text x={512} y={144} textAnchor="end" fill="var(--ghost)" fontSize={9.5}>{fmtD(dates[dates.length - 1])}</text>
+        <text x={42} y={144} fill="var(--ghost)" fontSize={11.5}>{fmtD(dates[0])}</text>
+        <text x={270} y={144} textAnchor="middle" fill="var(--ghost)" fontSize={11.5}>{fmtD(dates[Math.floor(dates.length / 2)])}</text>
+        <text x={512} y={144} textAnchor="end" fill="var(--ghost)" fontSize={11.5}>{fmtD(dates[dates.length - 1])}</text>
       </svg>
       <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10 }}>
         {(e.crunch_windows ?? []).slice(0, 4).map((c: Any, i: number) => (
@@ -251,7 +251,7 @@ function KinkMini({ e, spreadBp, gen }: { e: Any; spreadBp: number | null; gen?:
         <div style={{ position: "absolute", left: `${kinkPct}%`, top: -4, width: 2, height: 14, background: "var(--stress)" }} />
         <div style={{ position: "absolute", left: `${resPct}%`, top: -4, width: 2, height: 14, background: "var(--text)" }} />
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "var(--ghost)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--ghost)" }}>
         <span>drained</span>
         <span style={{ color: P.inkBright }}>reserves ${fmt(e.current_reserves_b, 0)}B</span>
         <span style={{ color: "var(--stress)" }}>kink ${fmt(e.kink_reserves_b, 0)}B</span>
@@ -262,7 +262,7 @@ function KinkMini({ e, spreadBp, gen }: { e: Any; spreadBp: number | null; gen?:
         <div className="dive-kv"><span className="k">model / market</span><span className="v">{fmt(e.predicted_spread_now_bp, 0)} / {fmt(e.observed_spread_now_bp, 0)}bp</span></div>
         <div className="dive-kv"><span className="k">days to kink</span><span className="v">{below ? "below now" : e.days_to_kink ?? "n/a"}</span></div>
       </div>
-      <div style={{ fontSize: 11, color: "var(--faint)", marginTop: 12, lineHeight: 1.5 }}>{closing}</div>
+      <div style={{ fontSize: 12, color: "var(--faint)", marginTop: 12, lineHeight: 1.5 }}>{closing}</div>
     </div>
   );
 }
@@ -271,7 +271,7 @@ function Plumbing({ weather, kink, tails, gen }: { weather: Any; kink: Any; tail
   const spreadBp = tails?.ok ? tails.spread?.sofr_iorb_bp : null;
   return (
     <div className="dive-layer" style={{ animationDelay: "0.24s" }}>
-      <Kicker k="Plumbing · the reserve basin" sub="where every squeeze started, weeks before the surface noticed" />
+      <Kicker k="The reserve basin" sub="Where every squeeze started, weeks before the surface noticed" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 28, marginTop: 14 }}>
         <WeatherMini e={weather} gen={gen} />
         <KinkMini e={kink} spreadBp={spreadBp} gen={gen} />
@@ -286,7 +286,7 @@ function BigCell({ title, big, bigColor, sub, size = 26, asof, gen }:
     <div>
       <div style={{ fontSize: 12, color: P.ink }}>{title}</div>
       <div style={{ fontSize: size, fontWeight: 500, color: bigColor ?? "var(--text)", marginTop: 6 }}>{big}</div>
-      <div style={{ fontSize: 11.5, color: "var(--dim)", marginTop: 2, lineHeight: 1.5 }}>{sub}</div>
+      <div style={{ fontSize: 12.5, color: "var(--dim)", marginTop: 2, lineHeight: 1.5 }}>{sub}</div>
       <AsOf asof={asof} generatedAt={gen} />
     </div>
   );
@@ -311,7 +311,7 @@ function Positioning({ rv, wh, crowd, gen }: { rv: Any; wh: Any; crowd: Any; gen
   ].filter(Boolean).join(" · ");
   return (
     <div className="dive-layer" style={{ animationDelay: "0.32s" }}>
-      <Kicker k="Positioning · who is leaning on the water" sub="the leverage that turns a slosh into a wave · CFTC T+3, shown not hidden" />
+      <Kicker k="Who is leaning on the water" sub="The leverage that turns a slosh into a wave · CFTC T+3, shown not hidden" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 28, marginTop: 14 }}>
         {rv?.ok ? (
           <BigCell title="RV X-Ray" big={rv.pair_proxy_b == null ? "Unavailable" : `$${fmt(rv.pair_proxy_b, 0)}B`} asof={rv.asof} gen={gen}
@@ -339,7 +339,7 @@ function Floor({ resonance, undertow, bathy, swell, gen }: { resonance: Any; und
   const fl = bathy?.ok ? bathy.floor : null;
   return (
     <div className="dive-layer" style={{ animationDelay: "0.4s", paddingBottom: 8 }}>
-      <Kicker k="The Floor · what the physics knows" sub="damping, resonance and the shape of the basin: fragility measured on days when nothing happens" />
+      <Kicker k="What the physics knows" sub="Damping, resonance and the shape of the basin: fragility measured on days when nothing happens" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 22, marginTop: 14 }}>
         {worst ? (
           <BigCell size={24} title="Resonance" big={`${fmt(worst.amplification, 2)}×`} asof={resonance.asof} gen={gen}
@@ -417,7 +417,7 @@ function AskDesk({ live }: { live: boolean }) {
   };
   return (
     <div className="dive-layer" style={{ marginTop: 4 }}>
-      <Kicker k="Ask the desk" sub="answers are restricted to the live board (every number cited to its engine), not advice" />
+      <Kicker k="Ask the desk" sub="Answers are restricted to the live board (every number cited to its engine), not advice" />
       <div className="tmcontrols" style={{ marginTop: 12 }}>
         <input
           type="text" value={q} placeholder='e.g. "why is the index elevated?" · "what should I watch this week?"'
@@ -484,8 +484,8 @@ function CompositeSpark({ history }: { history: Any }) {
             <circle className="spark-dot" cx={t.X(hover)} cy={t.Y(rows[hover][1] as number)} r={2.6} />
           </>
         )}
-        <text x={2} y={97} fill="var(--ghost)" fontSize={9}>{fmtD(String(rows[0][0]))}</text>
-        <text x={318} y={97} textAnchor="end" fill="var(--ghost)" fontSize={9}>now</text>
+        <text x={2} y={97} fill="var(--ghost)" fontSize={11.5}>{fmtD(String(rows[0][0]))}</text>
+        <text x={318} y={97} textAnchor="end" fill="var(--ghost)" fontSize={11.5}>now</text>
       </svg>
     </div>
   );
@@ -558,7 +558,7 @@ function Glance({ snap, onDescend }: { snap: Any; onDescend: () => void }) {
         <div className="glance-fact">
           <div className="dive-lbl">SOFR−IORB · P50 basis</div>
           <div className="dive-mid">{spreadBp == null ? "Unavailable" : <><Num v={spreadBp} d={0} signed />bp</>}</div>
-          <div style={{ fontSize: 10, color: "var(--ghost)", marginTop: 3 }}>
+          <div style={{ fontSize: 12, color: "var(--ghost)", marginTop: 3 }}>
             tails engine daily series, not the tape's same-day print
           </div>
         </div>
@@ -580,10 +580,10 @@ function Glance({ snap, onDescend }: { snap: Any; onDescend: () => void }) {
 /* ---------- the dive ------------------------------------------------------ */
 
 const STATIONS = [
-  { depth: "0 m", name: "SURFACE", hint: "what markets price" },
-  { depth: "−10 m", name: "RATES", hint: "the waterline" },
-  { depth: "−40 m", name: "PLUMBING", hint: "the reserve basin" },
-  { depth: "−70 m", name: "POSITIONING", hint: "who leans on the water" },
+  { depth: "0 m", name: "Surface", hint: "what markets price" },
+  { depth: "−10 m", name: "Rates", hint: "the waterline" },
+  { depth: "−40 m", name: "Plumbing", hint: "the reserve basin" },
+  { depth: "−70 m", name: "Positioning", hint: "who leans on the water" },
   { depth: "−120 m", name: "THE FLOOR", hint: "damping · resonance · shape" },
 ];
 

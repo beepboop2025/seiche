@@ -1,26 +1,29 @@
 /**
- * Notary: verify this reading yourself.
+ * Notary: check the record yourself.
  *
- * The board hash chains every reading it publishes and almost nobody knows,
- * which makes the trust asset worth nothing. This card puts the machinery on
- * the page: what was published today, where it sits in the chain, and the
- * exact commands that let a stranger prove a past reading was not edited
- * after the fact.
+ * The board hash chains every reading it publishes, and that is worth nothing
+ * if nobody can check it. This card puts the machinery on the page: every
+ * sealed reading by its day, the whole chain made again in the reader's own
+ * browser, and the exact commands that do the same without this page.
  *
- * Three real layers, all public and unauthenticated (verified live before this
- * card shipped):
- *   1. the published numbers, seiche.info/data/book_history.json, one record
+ * Three layers, all public and without a login:
+ *   1. the notary chain, /api/notary, sha256(prev|digest|utc|pit_date) from a
+ *      fixed genesis. Fingerprints only, never the readings.
+ *   2. the signed layer, /api/attest/stream/{stream}, Ed25519 over
+ *      domain:stream:day:record_hash plus OpenTimestamps proofs that settle
+ *      into Bitcoin blocks.
+ *   3. the published numbers, seiche.info/data/book_history.json, one record
  *      per day carrying prev_hash = sha256(canonical(prev record) + its own
- *      prev_hash). This is the only public surface that carries the NUMBERS.
- *   2. the notary chain, /api/notary, sha256(prev|digest|utc|pit_date) from a
- *      fixed genesis. Commitments only, never payloads.
- *   3. the signed and Bitcoin anchored layer, /api/attest/stream/{stream},
- *      Ed25519 over domain:stream:day:record_hash plus OpenTimestamps proofs
- *      that settle into Bitcoin blocks.
+ *      prev_hash). The only public surface that carries the NUMBERS. While its
+ *      sources' rights are under review the file answers with a restriction,
+ *      and this card then shows no number and no command that needs one.
  *
- * The card re-walks layer 2 in the reader's own browser (all four link inputs
+ * Which readings have an outside proof of their date is read from the ledger,
+ * never claimed: between 5 September and 25 December 2026 none was handed over.
+ *
+ * The card re-walks layer 1 in the reader's own browser (all four link inputs
  * are strings, so SHA-256 over them is reproducible anywhere). It does NOT
- * attempt layer 1 in the browser: that hash is taken over Python style
+ * attempt layer 3 in the browser: that hash is taken over Python style
  * canonical JSON, where float and escape formatting differ from JSON
  * stringify, and a checker that can produce a false BROKEN is worse than no
  * checker. The command block does it exactly.
@@ -32,11 +35,11 @@ import { useEffect, useRef, useState } from "react";
 import { API_BASE } from "../apiBase";
 import { P } from "../palette";
 import { Any, fmt, Method } from "../lib";
+import LedgerDays, { handedOver } from "./LedgerDays";
 
 const HISTORY_URL = "https://seiche.info/data/book_history.json";
-const NOTARY_URL = `${API_BASE}/api/notary?n=1000`;
+const NOTARY_URL = `${API_BASE}/api/notary?n=20000`;
 const ATTEST_URL = `${API_BASE}/api/attest/stream/stress_readings?n=5`;
-const STREAM = "stress_readings";
 
 type Check =
   | { state: "pending" }
@@ -75,7 +78,7 @@ function Copy({ text }: { text: string }) {
   return (
     <button
       type="button"
-      className="copycsv"
+      className="ledger-copy"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -87,7 +90,7 @@ function Copy({ text }: { text: string }) {
         timer.current = window.setTimeout(() => setState("idle"), 1400);
       }}
     >
-      {state === "ok" ? "copied ✓" : state === "err" ? "copy failed" : "copy"}
+      {state === "ok" ? "Copied" : state === "err" ? "Copy failed" : "Copy"}
     </button>
   );
 }
@@ -96,13 +99,13 @@ function Cmd({ label, note, text }: { label: string; note: string; text: string 
   return (
     <div style={{ marginTop: 12 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 11, color: "var(--accent-bright)" }}>{label}</span>
+        <span style={{ fontSize: 13, color: "var(--text)" }}>{label}</span>
         <Copy text={text} />
       </div>
       <div className="dimsmall" style={{ margin: "3px 0 4px" }}>{note}</div>
       <pre
         style={{
-          fontFamily: "var(--mono)", fontSize: 10.5, lineHeight: 1.55, margin: 0,
+          fontFamily: "var(--mono)", fontSize: 12.5, lineHeight: 1.55, margin: 0,
           padding: "10px 12px", background: "var(--panel-2)",
           border: "1px solid var(--panel-edge)", borderRadius: 8,
           overflowX: "auto", color: "var(--text)", whiteSpace: "pre",
@@ -126,7 +129,7 @@ for r in h:
 print("chain intact:", len(h), "readings,", h[0]["date"], "to", h[-1]["date"], "| head", prev[:16])
 '`;
 
-const CMD_CHAIN = `curl -s "https://api.seiche.info/api/notary?n=1000" | python3 -c '
+const CMD_CHAIN = `curl -s "https://api.seiche.info/api/notary?n=20000" | python3 -c '
 import sys, json, hashlib
 d = json.load(sys.stdin); rows = list(reversed(d["entries"])); prev = d["genesis"]
 assert len(rows) == d["chain"]["n"], "window shorter than the chain, raise n"
@@ -153,7 +156,9 @@ const cmdBitcoin = (digest: string) => `curl -s https://api.seiche.info/api/nota
 ots upgrade reading.ots
 ots info reading.ots | grep BitcoinBlockHeaderAttestation`;
 
-export default function Notary({ snap }: { snap: Any }) {
+const day10 = (value: Any) => String(value ?? "").slice(0, 10);
+
+export default function Notary() {
   const [hist, setHist] = useState<Any[] | null>(null);
   const [nt, setNt] = useState<Any | null>(null);
   const [at, setAt] = useState<Any | null>(null);
@@ -167,9 +172,8 @@ export default function Notary({ snap }: { snap: Any }) {
       fetch(url, { cache: "no-store" }).then((r) =>
         r.ok ? r.json() : Promise.reject(new Error(`http ${r.status}`)));
 
-    get(HISTORY_URL)
-      .then((j) => { if (!gone && Array.isArray(j)) setHist(j); })
-      .catch(() => fail("the published numbers file"));
+    // A restricted file answers with a document that is no list: then there are no numbers to show.
+    get(HISTORY_URL).then((j) => { if (!gone && Array.isArray(j) && j.length) setHist(j); }).catch(() => undefined);
     get(NOTARY_URL)
       .then(async (j) => {
         if (gone) return;
@@ -178,7 +182,7 @@ export default function Notary({ snap }: { snap: Any }) {
           const c = await walkChain(j);
           if (!gone) setCheck(c);
         } catch {
-          if (!gone) setCheck({ state: "off", why: "the browser recheck could not run here" });
+          if (!gone) setCheck({ state: "off", why: "this browser could not make the fingerprints" });
         }
       })
       .catch(() => { fail("the notary chain"); setCheck({ state: "off", why: "the chain could not be fetched" }); });
@@ -188,137 +192,78 @@ export default function Notary({ snap }: { snap: Any }) {
     return () => { gone = true; };
   }, []);
 
-  const comp = snap.engines?.composite ?? {};
-  const today = snap.deep?.book?.today ?? {};
-  const headRow = hist && hist.length ? hist[hist.length - 1] : null;
-  const priorRow = hist && hist.length > 1 ? hist[hist.length - 2] : null;
+  const headRow = hist ? hist[hist.length - 1] : null;
   const entries: Any[] = nt?.entries ?? [];
+  const complete = entries.length > 0 && entries.length === nt?.chain?.n;
   const topEntry = entries[0] ?? null;
-  const anchoredEntry = entries.find((e: Any) => e.anchored) ?? null;
+  const provenEntry = entries.find(handedOver) ?? null;
   const ver = at?.verification ?? null;
   const lastDay = at?.days?.length ? at.days[at.days.length - 1] : null;
-  const replayDate = priorRow?.date ?? headRow?.date ?? String(snap.generated_at ?? "").slice(0, 10);
 
   return (
     <div className="card span12">
-      <h2>Notary: verify this reading yourself</h2>
+      <h2>Notary: check the record yourself</h2>
       <div className="sub">
-        every reading this board publishes is hashed into an append only chain, signed, and anchored
-        into Bitcoin. None of that is worth anything as a claim, so here is the machinery: what was
-        published today, where it sits in the chain, and the commands that let you prove a past
-        reading was not quietly improved later. No login, no key, nothing to ask us for.
+        Every reading this board publishes is sealed into a chain: each link carries the fingerprint of
+        the one before it, so changing an old reading breaks every link after it. A fingerprint can also
+        go to public time calendars, which write it into a Bitcoin block. The drawing shows for which
+        days that was done.
       </div>
 
       {dead.length > 0 && (
         <div className="faults">
-          could not reach {dead.join(" and ")} from this page just now, so those rows are not drawn.
+          Could not reach {dead.join(" and ")} from this page just now, so that part is not drawn.
           The commands below do not depend on this page.
         </div>
       )}
 
-      <div className="kv">
-        <div className="item">
-          <div className="k">published today</div>
-          <div className="v">{headRow?.date ?? String(snap.generated_at ?? "").slice(0, 10)}</div>
-        </div>
-        <div className="item">
-          <div className="k">index</div>
-          <div className="v">{fmt(headRow?.index ?? comp.value, 1)}</div>
-        </div>
-        <div className="item">
-          <div className="k">regime</div>
-          <div className="v">{headRow?.regime ?? comp.regime ?? fmt(null)}</div>
-        </div>
-        <div className="item">
-          <div className="k">book stance</div>
-          <div className="v">{headRow?.stance ?? today.stance ?? fmt(null)}</div>
-        </div>
-        <div className="item">
-          <div className="k">P(event, 5bd)</div>
-          <div className="v">
-            {(headRow?.p_ensemble ?? today.p_ensemble) == null
-              ? fmt(null)
-              : `${fmt((headRow?.p_ensemble ?? today.p_ensemble) * 100, 1)}%`}
-          </div>
-        </div>
-        <div className="item">
-          <div className="k">links to</div>
-          <div className="v" style={{ fontSize: 12, fontFamily: "var(--mono)" }}>
-            {headRow?.prev_hash ? `${headRow.prev_hash.slice(0, 16)}…` : fmt(null)}
-          </div>
-        </div>
-      </div>
-      <div className="dimsmall">
-        today's record carries the hash of yesterday's. Its own hash becomes checkable tomorrow, as
-        tomorrow's prev_hash: that is what append only means, and it is why a reader who keeps a copy
-        of the file today holds a copy of the past that nobody can edit out from under them.
-      </div>
+      {complete && <LedgerDays entries={entries} />}
 
-      <div className="sub" style={{ marginTop: 12 }}>
-        the commitment chain: one link per distinct published state, each link
-        sha256(prev_hash|record_digest|utc|date) from a fixed published genesis
-        {nt?.genesis ? ` (${nt.genesis})` : ""}.
-      </div>
       <div className="kv">
         <div className="item">
-          <div className="k">links</div>
-          <div className="v">{nt?.chain?.n ?? fmt(null)}</div>
+          <div className="k">Links</div>
+          <div className="v">{nt?.chain?.n != null ? Number(nt.chain.n).toLocaleString("en-US") : fmt(null)}</div>
         </div>
         <div className="item">
-          <div className="k">today's link</div>
-          <div className="v">{topEntry ? `seq ${topEntry.seq}` : fmt(null)}</div>
-        </div>
-        <div className="item">
-          <div className="k">record digest</div>
-          <div className="v" style={{ fontSize: 12, fontFamily: "var(--mono)" }}>
-            {topEntry ? `${topEntry.record_sha256.slice(0, 16)}…` : fmt(null)}
+          <div className="k">Checked in your browser</div>
+          <div className="v" style={{ color: check.state === "ok" ? P.calm : check.state === "broken" ? P.stress : undefined }}>
+            {check.state === "pending" && "At work"}
+            {check.state === "off" && "Not run"}
+            {check.state === "ok" && `${check.n.toLocaleString("en-US")} links hold`}
+            {check.state === "broken" && `Broken at link ${check.at}`}
           </div>
         </div>
         <div className="item">
-          <div className="k">head</div>
+          <div className="k">Newest reading sealed</div>
+          <div className="v">{topEntry ? day10(topEntry.pit_date) : fmt(null)}</div>
+        </div>
+        <div className="item">
+          <div className="k">Newest link</div>
           <div className="v" style={{ fontSize: 12, fontFamily: "var(--mono)" }}>
             {nt?.head ? `${nt.head.slice(0, 16)}…` : fmt(null)}
-          </div>
-        </div>
-        <div className="item">
-          <div className="k">rechecked in your browser</div>
-          <div
-            className="v"
-            style={{
-              color:
-                check.state === "ok" ? P.calm : check.state === "broken" ? P.stress : undefined,
-            }}
-          >
-            {check.state === "pending" && "walking the chain…"}
-            {check.state === "off" && "not run"}
-            {check.state === "ok" && `${check.n} links OK`}
-            {check.state === "broken" && `BROKEN at seq ${check.at}`}
           </div>
         </div>
       </div>
       <div className="dimsmall">
         {check.state === "ok" && (
           <>
-            recomputed here, in this tab, {check.fromGenesis
-              ? "from the published genesis to the head"
-              : "across the served window (raise n to reach genesis)"}
-            : {check.n} links reproduce and the head is {check.head.slice(0, 32)}. The server's own ok
-            flag was not taken on trust, and neither should this be: run the command below on your
-            machine.
+            This browser has just made each fingerprint again{check.fromGenesis ? ", from the first link to the last" : " across the links it was served"},
+            and did not take the server's word for it. Neither should you: run the command below on your own machine.
           </>
         )}
         {check.state === "broken" && (
-          <>a link does not reproduce at seq {check.at}. Do not take the board's word for anything
-            until that is explained: run the command below and publish what you find.</>
+          <>Link {check.at} does not reproduce. Do not take the board's word for anything until that is
+            explained: run the command below and publish what you find.</>
         )}
-        {check.state === "off" && <>browser recheck not run: {check.why}. The command below is the real check.</>}
-        {check.state === "pending" && <>recomputing every link from the published genesis…</>}
+        {check.state === "off" && <>Not checked here: {check.why}. The command below is the real check.</>}
+        {check.state === "pending" && <>Making every fingerprint again, from the first link to the last.</>}
       </div>
 
       {entries.length > 0 && (
-        <table className="mini">
+        <table className="mini ledger-table">
+          <caption className="ledger-caption">The newest six links</caption>
           <thead>
-            <tr><th>seq</th><th>data day</th><th>committed (utc)</th><th>record digest</th><th>bitcoin anchor</th></tr>
+            <tr><th>Link</th><th>Reading of</th><th>Sealed (UTC)</th><th>Fingerprint</th><th>Proof outside</th></tr>
           </thead>
           <tbody>
             {entries.slice(0, 6).map((e: Any) => (
@@ -327,8 +272,8 @@ export default function Notary({ snap }: { snap: Any }) {
                 <td className="num">{e.pit_date}</td>
                 <td className="num">{String(e.utc).replace("T", " ").slice(0, 19)}</td>
                 <td className="num" style={{ fontFamily: "var(--mono)" }}>{e.record_sha256.slice(0, 24)}</td>
-                <td style={{ color: e.anchored ? P.calm : P.erosion }}>
-                  {e.anchored ? "stamped" : "pending its stamp"}
+                <td style={{ color: handedOver(e) ? P.calm : P.erosion }}>
+                  {e.proof === "bitcoin" ? "In a Bitcoin block" : handedOver(e) ? "Receipt on file" : "None yet"}
                 </td>
               </tr>
             ))}
@@ -336,124 +281,85 @@ export default function Notary({ snap }: { snap: Any }) {
         </table>
       )}
 
-      <div className="sub" style={{ marginTop: 12 }}>
-        the signed layer: a chain proves order, not authorship, and nothing stops an operator from
-        generating a flattering history yesterday and calling it a year old. So each day's record hash
-        is Ed25519 signed over {`{domain}:{stream}:{day}:{record_hash}`}, and submitted to the
-        OpenTimestamps calendars, which commit it into a Bitcoin block.
+      <h3 className="ledger-part">The signed days</h3>
+      <div className="sub">
+        A chain proves the order, not who wrote it. So a day's record can also be signed with the
+        operator's key, over {`{domain}:{stream}:{day}:{record_hash}`}, and handed to the time calendars.
+        That was done for the days counted here.
       </div>
       <div className="kv">
         <div className="item">
-          <div className="k">stream</div>
-          <div className="v" style={{ fontSize: 13 }}>{at?.stream ?? STREAM}</div>
+          <div className="k">Newest signed day</div>
+          <div className="v">{lastDay?.day ?? fmt(null)}</div>
         </div>
         <div className="item">
-          <div className="k">records signed</div>
+          <div className="k">Signatures that hold</div>
           <div className="v" style={{ color: ver && ver.n_signed_valid === ver.n_records ? P.calm : undefined }}>
-            {ver ? `${ver.n_signed_valid} / ${ver.n_records}` : fmt(null)}
+            {ver ? `${ver.n_signed_valid} of ${ver.n_records}` : fmt(null)}
           </div>
         </div>
         <div className="item">
-          <div className="k">confirmed in bitcoin</div>
-          <div className="v">{ver ? `${ver.n_anchors_bitcoin_confirmed} days` : fmt(null)}</div>
+          <div className="k">With a Bitcoin entry on file</div>
+          <div className="v">{ver ? `${ver.n_anchors_bitcoin_attested ?? ver.n_anchors_bitcoin_confirmed} days` : fmt(null)}</div>
         </div>
         <div className="item">
-          <div className="k">latest anchor</div>
-          <div className="v">
-            {lastDay?.anchor?.bitcoin_height
-              ? `block ${lastDay.anchor.bitcoin_height}`
-              : lastDay?.anchor
-                ? String(lastDay.anchor.status)
-                : fmt(null)}
-          </div>
-        </div>
-        <div className="item">
-          <div className="k">problems reported</div>
+          <div className="k">Problems reported</div>
           <div className="v" style={{ color: ver && ver.problems?.length ? P.stress : undefined }}>
-            {ver ? (ver.problems?.length ? ver.problems.length : "none") : fmt(null)}
+            {ver ? (ver.problems?.length ? ver.problems.length : "None") : fmt(null)}
           </div>
         </div>
       </div>
       {ver?.problems?.length > 0 && (
-        <div className="crunch"><b>the stream reports</b> {ver.problems.join(" · ")}</div>
+        <div className="crunch"><b>The stream reports</b> {ver.problems.join("; ")}</div>
       )}
 
+      <h3 className="ledger-part">Check it without this page</h3>
       <Cmd
-        label="1. did the published numbers change?"
-        note="the only public surface that carries the readings themselves. Re-walks the whole file: any edit to a past record breaks every link after it."
-        text={CMD_NUMBERS}
-      />
-      <Cmd
-        label="2. replay the commitment chain from genesis"
-        note="commitments only, so this proves order and integrity, not what the numbers were. It is the check the board cannot lie about, because you compute it."
+        label="Make the whole chain again"
+        note="The ledger holds fingerprints only, so this proves order and integrity, not what the numbers were. It is the check the board cannot lie about, because you compute it."
         text={CMD_CHAIN}
       />
-      <Cmd
-        label="3. who signed it (needs the cryptography package)"
-        note="verifies each day's signature against the operator key at /api/attest/pubkey and prints the Bitcoin block the day's hash landed in."
-        text={CMD_SIG}
-      />
-      <Cmd
-        label="4. when did Bitcoin see it (needs the ots client)"
-        note={
-          anchoredEntry
-            ? "the detached OpenTimestamps proof for a stamped digest. Upgrade completes the calendar proof, info prints the Bitcoin block header attestations. A full trustless ots verify wants a Bitcoin node."
-            : "no stamped digest is in the served window right now, so this command carries the placeholder: substitute any record_sha256 whose anchor column reads stamped. A fresh digest answers 404 until its stamp settles, which is better than a proof that proves nothing."
-        }
-        text={cmdBitcoin(anchoredEntry ? anchoredEntry.record_sha256 : "RECORD_SHA256")}
-      />
+      {headRow && (
+        <Cmd
+          label="Has a published number changed?"
+          note={`The only public file that carries the readings themselves, up to ${headRow.date}. Any edit to a past record breaks every link after it.`}
+          text={CMD_NUMBERS}
+        />
+      )}
+      {at && (
+        <Cmd
+          label="Who signed it (needs the cryptography package)"
+          note="Checks the newest signed days against the operator's key and prints the Bitcoin block each day's hash landed in."
+          text={CMD_SIG}
+        />
+      )}
+      {provenEntry && (
+        <Cmd
+          label="When did Bitcoin see it (needs the ots client)"
+          note={`The stored receipt for link ${provenEntry.seq}, the newest one that was handed over. The second line fetches the way into a Bitcoin block, the third prints the block. A full check needs a Bitcoin node of your own.`}
+          text={cmdBitcoin(provenEntry.record_sha256)}
+        />
+      )}
 
-      <div className="sub" style={{ marginTop: 14 }}>what is, and is not, attested</div>
-      <div className="caveat">
-        ▸ attested: the order and integrity of every published reading (chain), who published it
-        (Ed25519 signature), and that it existed by a given Bitcoin block time (OpenTimestamps).
-      </div>
-      <div className="caveat">
-        ▸ not attested: that the inputs were honest or the model is any good. A perfectly sealed record
-        of bad calls is still a record of bad calls, which is what the PROOF page and the skeptic page
-        are for.
-      </div>
-      <div className="caveat">
-        ▸ the notary and attest layers store commitments, not payloads: a hash pins a reading only if
-        you hold the reading. Pinning a past number therefore means the published numbers file above,
-        or your own copy of what you were shown.
-      </div>
-      <div className="caveat">
-        ▸ anchoring is a separate step from committing, so the newest links can read pending. Until a
-        stamp settles, that link's date rests on the operator's word.
-      </div>
-      <div className="caveat">
-        ▸ the chain is append only by construction, not by hosting: it proves an edit happened, it
-        cannot prevent one. That is why keeping your own copy of the file is the point.
-      </div>
+      <h3 className="ledger-part">What this proves, and what it does not</h3>
+      <ul className="ledger-limits">
+        <li>The chain proves the order of the readings and that none was changed later. It shows an edit; it cannot prevent one.</li>
+        <li>A signature proves who published a day. A proof outside shows that a reading existed by the time of a Bitcoin block. For a reading without one, the date rests on the operator's word.</li>
+        <li>None of it proves that the inputs were honest or that a model is any good. A perfectly sealed record of bad calls is still a record of bad calls.</li>
+        <li>The ledger stores fingerprints, not readings. To hold us to a number, keep your own copy of what you were shown.</li>
+      </ul>
 
-      <div style={{ marginTop: 12, fontSize: 13 }}>
-        <a href="/skeptic" style={{ color: "var(--accent-bright)" }}>the skeptic's page</a>
-        {" · "}
-        <a href="/methodology" style={{ color: "var(--dim)" }}>methodology</a>
-        {" · "}
-        <a href={`${API_BASE}/api/notary`} style={{ color: "var(--dim)" }}>the raw chain (JSON, no login)</a>
-        {" · "}
-        <a href={HISTORY_URL} style={{ color: "var(--dim)" }}>the published numbers</a>
-        {" · "}
-        <a href={`${API_BASE}/api/attest/pubkey`} style={{ color: "var(--dim)" }}>the signing key</a>
-      </div>
-      <div className="dimsmall" style={{ marginTop: 6 }}>
-        reconstruction: the Time Machine tab reruns the board for a past date through{" "}
-        <a href={`${API_BASE}/api/asof/${replayDate}`} style={{ color: "var(--dim)" }}>
-          /api/asof/{replayDate}
-        </a>
-        . That call re-assembles every engine from final/current-vintage inputs dated on or before the
-        selected date. It is construction-PIT, not the publication vintage visible then, so it runs on
-        a board session and takes its time; the instant, no login route to an actually published past
-        reading is the numbers file above.
+      <div className="ledger-links">
+        <a href="/skeptic">The skeptic's page</a>
+        <a href="/methodology">Methodology</a>
+        <a href={`${API_BASE}/api/notary?n=20000`}>The whole ledger (JSON)</a>
+        <a href={`${API_BASE}/api/attest/pubkey`}>The signing key</a>
+        {headRow && <a href={HISTORY_URL}>The published numbers</a>}
       </div>
 
       <Method>
-        chain: sha256(prev_hash|record_digest|utc|date) from {nt?.genesis ?? "the published genesis"},
-        recomputed in your browser and again by you on the command line · signatures: Ed25519 over
-        seiche-pit-v1:stream:day:record_hash · anchor: OpenTimestamps into Bitcoin ·
-        {" "}{nt?.how_to_verify ?? "endpoints are public and unauthenticated on purpose"}
+        chain: sha256(prev_hash|record_digest|utc|date) from {nt?.genesis ?? "the published genesis"}. Signatures: Ed25519 over
+        seiche-pit-v1:stream:day:record_hash. Outside proofs: OpenTimestamps.
       </Method>
     </div>
   );

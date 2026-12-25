@@ -491,7 +491,7 @@ def _shell(title: str, canonical: str, description: str, jsonld: dict, body: str
 <meta property="og:title" content="{_e(title)}">
 <meta property="og:url" content="{_e(canonical)}">
 <script type="application/ld+json">{data}</script>
-{family_shell.STYLE}{family_shell.WEB}<style>{_PAGE_CSS}</style>
+{family_shell.STYLE}{family_shell.WEB}<style>{_PAGE_CSS}</style>{family_shell.EXPLORE}
 </head>
 <body>{family_shell.header(canonical.removeprefix(SITE))}
 <main class="weekly">
@@ -529,6 +529,7 @@ def render_note(note: dict, money_map: str | None = None) -> str:
         + f'<p class="faint">Observations dated {_e(note["window"]["start"])} to {_e(note["window"]["end"])}, '
         + f'from the sealed Seiche snapshot of {_e(note["published_at"])}. Facts only: no regime, score or forecast.</p>'
         + f"<h2>What the observations show</h2><ul>{items}</ul>"
+        + family_shell.room("dollars is-few")
         + f"<h2>Sources</h2><ul>{sources}</ul>"
         + f'<p class="faint"><a href="{ARCHIVE_PATH}">All weekly notes</a>'
         + (f' · <a href="{_e(money_map)}">Money-market evidence map</a>' if money_map else "") + "</p>"

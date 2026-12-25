@@ -1,0 +1,112 @@
+/* Dollar funding on one clock. Family tokens only. Position and height carry every figure, colour says it again, and
+   the one thing that moves is the line that marks the day. */
+html.research-interface .audience-hero.fc-hero{grid-template:"intro figure" auto "facts figure" 1fr / minmax(0,1fr) minmax(0,1.32fr)!important;gap:28px 56px!important;align-items:start!important;padding-top:44px!important;padding-bottom:48px!important}
+.fc-intro{grid-area:intro}
+html.research-interface .audience-hero.fc-hero h1{font-size:clamp(42px,4.05vw,59px)}
+.fc-hero .audience-lede{margin:0}
+.fc-hero .audience-actions{margin:26px 0 14px}
+.fc-figure{grid-area:figure;min-width:0;min-height:694px;margin:0;color:var(--research-text)}
+.fc,.fc *,.fc *::before,.fc *::after{box-sizing:border-box}
+.fc button{font:inherit;color:inherit;cursor:pointer}
+.fc :focus-visible{outline:var(--research-focus-width) solid var(--research-focus);outline-offset:var(--research-focus-offset)}
+.fc-now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;align-items:center;align-content:start;min-height:124px}
+.fc .fc-date{font:300 40px/1.15 var(--research-display);letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fc .fc-play{padding:9px 16px;border:1px solid var(--research-accent);border-radius:var(--research-radius-panel);background:var(--research-accent);color:var(--research-inverse);font-size:14px;font-weight:600;white-space:nowrap}
+.fc .fc-play:disabled{opacity:.35;cursor:default}
+.fc .fc-title,.fc .fc-text{grid-column:1/-1;max-width:none;margin:0}
+html.research-interface .fc .fc-title{color:var(--research-text);font-size:18px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+html.research-interface .fc .fc-text{color:var(--research-text-secondary);font-size:14.5px;line-height:1.5}
+.fc-board{cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.fc-row{display:grid;grid-template-columns:196px minmax(0,1fr) 80px;column-gap:16px;align-items:stretch}
+.fc-row>b{align-self:center;font-size:13px;font-weight:500;line-height:1.3}
+.fc-row small{display:block;color:var(--research-muted);font-size:12px;font-weight:400;line-height:1.35;font-variant-numeric:tabular-nums}
+.fc-row small{white-space:nowrap}
+.fc-plot{position:relative;min-height:40px;border-bottom:1px solid var(--research-line)}
+.fc-rate .fc-plot{min-height:124px}.fc-gap .fc-plot{min-height:66px}:is(.fc-backstop,.fc-treasury) .fc-plot{min-height:46px}
+.fc-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fc-plot path{fill:none;stroke:none}
+.fc-plot path.fc-span{fill:color-mix(in srgb,var(--research-accent) 26%,transparent)}
+.fc-plot path:is(.fc-rate,.fc-fed,.fc-line,.fc-nought){vector-effect:non-scaling-stroke;stroke-width:1.6}
+.fc-plot path.fc-rate{stroke:var(--research-accent);stroke-width:2}
+.fc-plot path.fc-fed{stroke:var(--research-text)}
+.fc-plot path.fc-line{stroke:var(--research-muted)}
+.fc-plot path.fc-nought{stroke:var(--research-line-strong);stroke-width:1}
+.fc-plot path.fc-tight{fill:var(--research-warn)}
+.fc-plot path.fc-even{fill:var(--research-reference)}
+/* the opening: a cover slides off each strip, once */
+.fc-plot::before{content:"";position:absolute;inset:0;z-index:1;background:var(--research-bg);transform:scaleX(0);transform-origin:right;pointer-events:none}
+.fc-plot:has(svg)::before{animation:fc-open 1.2s cubic-bezier(.3,.1,.2,1) both}
+@keyframes fc-open{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.fc-drawn .fc-plot::after{content:"";position:absolute;z-index:2;top:0;bottom:-1px;left:0;width:calc(100%/var(--days));transform:translateX(calc(var(--day)*100%));background:linear-gradient(90deg,transparent calc(50% - .5px),var(--research-text) 0,var(--research-text) calc(50% + .5px),transparent 0);pointer-events:none}
+.fc-months .fc-plot{min-height:28px}
+.fc-months .fc-plot span{position:absolute;bottom:11px;padding-left:5px;border-left:1px solid var(--research-line-strong);color:var(--research-muted);font-size:12px;line-height:1.1}
+.fc-months u{position:absolute;bottom:0;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--research-accent);text-decoration:none}
+.fc-said{align-self:center;color:var(--research-text);font-size:14px;font-weight:500;line-height:1.25;font-variant-numeric:tabular-nums}
+.fc-said.tight{color:var(--research-warn);font-weight:600}
+.fc-said.none{color:var(--research-muted);font-weight:400;font-size:12.5px}
+.fc-stops{display:flex;flex-wrap:wrap;gap:7px;min-height:34px;margin:16px 0 0}
+.fc .fc-stops button{min-height:34px;padding:6px 9px;border:1px solid var(--research-line-strong);border-radius:var(--research-radius-panel);background:none;color:var(--research-text-secondary);font-size:12.5px;line-height:1.3}
+.fc-stops b{color:var(--research-accent);font-weight:600}
+.fc .fc-stops button:is(:hover,[aria-pressed="true"]){border-color:var(--research-text);color:var(--research-text)}
+.fc .fc-key{display:flex;flex-wrap:wrap;gap:6px 20px;margin:15px 0 0;color:var(--research-muted);font-size:12px;line-height:1.45}
+.fc-key span{display:inline-flex;align-items:center;gap:8px}
+.fc-key i{flex:none;width:16px;height:2px;background:var(--research-text)}
+.fc-key i.fc-rate{height:3px;background:var(--research-accent)}
+.fc-key i.fc-span{height:12px;background:color-mix(in srgb,var(--research-accent) 26%,transparent)}
+.fc-key i.fc-tight{width:12px;height:12px;background:var(--research-warn)}
+.fc figcaption{max-width:86ch;margin:7px 0 0;color:var(--research-muted);font-size:12px;line-height:1.5}
+.fc details{margin:10px 0 0;font-size:13px}
+.fc summary{width:max-content;color:var(--research-accent);cursor:pointer}
+.fc-scroll{max-height:340px;margin-top:10px;overflow:auto;border:1px solid var(--research-line);border-radius:var(--research-radius-panel)}
+.fc-scroll table{width:max-content;min-width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.fc-scroll :is(th,td){padding:7px 12px;border-bottom:1px solid var(--research-line);text-align:right;font-weight:400;white-space:nowrap}
+.fc-scroll thead th{position:sticky;top:0;z-index:1;max-width:128px;background:var(--research-surface);color:var(--research-muted);white-space:normal;vertical-align:bottom;line-height:1.3}
+.fc-scroll :is(tbody,thead) th:first-child{position:sticky;left:0;text-align:left;background:var(--research-surface)}
+.fc-terms ul{max-width:86ch;margin:10px 0 0;padding:0;list-style:none}
+.fc-terms li{margin:0 0 8px;color:var(--research-text-secondary);font-size:12.5px;line-height:1.55}
+.fc-terms b{color:var(--research-text);font-weight:500}
+.fc-terms a{color:var(--research-accent)}
+.fc-side{grid-area:facts}
+html.research-interface .fc-side h2{margin:26px 0 6px;font-size:15px;font-weight:600;line-height:1.4;letter-spacing:0}
+html.research-interface .fc-side p{max-width:62ch;margin:0;color:var(--research-text-secondary);font-size:14.5px;line-height:1.65}
+.fc-side a{color:var(--research-accent)}
+.fc-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin:0}
+.fc-facts>div{padding:11px 0;border-top:1px solid var(--research-line)}
+.fc-facts dt{margin:0 0 3px;color:var(--research-muted);font-size:12px;line-height:1.4}
+.fc-facts dd{margin:0;color:var(--research-text);font-size:14.5px;font-weight:500;line-height:1.4;font-variant-numeric:tabular-nums}
+@media(max-width:1180px){
+  html.research-interface .audience-hero.fc-hero{grid-template:"intro" "figure" "facts" / minmax(0,1fr)!important;gap:34px!important}
+}
+@media(max-width:700px){
+  .fc-figure{min-height:0}
+  .fc .fc-date{font-size:34px}
+  .fc-row{grid-template-columns:minmax(0,1fr) auto}
+  .fc-row>.fc-plot{grid-column:1/-1;order:3}
+  .fc-row>:is(b,.fc-said){padding-top:9px}
+  .fc-row.fc-months>:is(b,span){display:none}
+  .fc-rate .fc-plot{min-height:104px}
+  .fc-row small{white-space:normal}
+  .fc-hero .audience-actions{gap:10px}
+  .fc-hero .audience-actions a{padding-inline:14px}
+}
+/* the words keep the height of their longest day at each width, so the drawing below never moves while the days play */
+@media(min-width:1181px) and (max-width:1365px){.fc-now{min-height:144px}}
+@media(max-width:767px){.fc-now{min-height:144px}}
+@media(max-width:480px){.fc-now{min-height:161px}}
+@media(max-width:400px){.fc-now{min-height:184px;column-gap:12px}.fc .fc-date{font-size:28px}}
+@media(max-width:350px){.fc-now{grid-template-columns:minmax(0,1fr);min-height:252px}.fc .fc-play{order:1;justify-self:start;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.fc-plot:has(svg)::before{animation:none}}
+/* the page before the app loads keeps the height of the app's row of tools, so the heading does not drop when it takes over */
+#root>main>.fc-hero{margin-top:35px}
+/* without a script there is no drawing to keep a place for; the board is in the page as text */
+@media(scripting:none){.fc-figure:empty{display:none}}
+@media(forced-colors:active){.fc-plot path,.fc-key i{forced-color-adjust:none}.fc-drawn .fc-plot::after{background:Highlight}}
+.fc-abroad{padding:30px 0 34px;border-bottom:1px solid var(--research-line)}
+.fc-abroad ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;margin:0;padding:0;list-style:none}
+.fc-abroad li{display:grid;align-content:start;min-height:142px;padding:16px 0;border-top:1px solid var(--research-line)}
+.fc-abroad b{font-size:13px;font-weight:500;color:var(--research-text)}
+.fc-abroad strong{margin:3px 0 5px;font:300 30px/1.2 var(--research-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--research-text)}
+.fc-abroad span{color:var(--research-muted);font-size:12.5px;line-height:1.5}
+.fc-abroad .fc-absent{min-height:20px;margin:6px 0 0}
+@media(max-width:1000px){.fc-abroad ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.fc-abroad ul{gap:0 18px}.fc-abroad li{min-height:172px}}

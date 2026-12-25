@@ -3,7 +3,8 @@ import ResearchHeader from "./ResearchHeader";
 import { ConnectedUpgrades, useSeicheVersion } from "./ProductHome";
 import "./product-home.css";
 import "./audience-experience.css";
-import { FundingNow } from "./desk/RatesDesk";
+import FundingAbroad from "./FundingAbroad";
+import FundingClock from "./FundingClock";
 import PublishedRecord from "./PublishedRecord";
 const Terminal=lazy(()=>import("./App"));
 const COLAB_OFR="https://colab.research.google.com/github/beepboop2025/seiche/blob/26e0e053570934d2b0fc779428872b953c2f75a7/notebooks/seiche_direct_ofr_research.ipynb";
@@ -11,7 +12,7 @@ type Shipped={label:string;title:string;text:string;links:readonly {href:string;
 /** Recent changes, each linked to where it can be inspected. No counts are written here by hand. */
 const SHIPPED:readonly Shipped[]=[
   {label:"Funding desk",title:"Official rates, curves and spreads",text:"The desk opens on dated observations: ECB government spot curves, the €STR distribution and its compounded averages, and Bank of Canada CORRA with its policy, bill and sovereign references. Compare curves across dates and spreads over a window you choose.",links:[{href:"#today",action:"Open the funding desk"}]},
-  {label:"Evidence pages",title:"Methodology and audits in one interface",text:"Methodology, Skeptic, Ampleness and Referee now share the research interface used across LiquiLens and Undertow, on desktop and on phones.",links:[{href:"/methodology",action:"Read the methodology"},{href:"/skeptic",action:"Open the Skeptic pack"}]},
+  {label:"Every page",title:"Drawings you can work with",text:"Overnight money against each central bank's own rate, currencies pair by pair and government yield curves, day by day with their sources. Every page shares one search and one interface, on desktop and on phones.",links:[{href:"/markets/",action:"Compare the money markets"},{href:"/markets/forex/",action:"Compare two currencies"}]},
   {label:"Source rights",title:"What is served, and what is withheld",text:"Parts of the funding board are public. Readings that depend on sources not yet qualified are withheld, and legacy forecasts, stress scores, backtests and replay stay unavailable pending source qualification. Funding Pop is the one exception, shown with its research-only label.",links:[{href:"/guide",action:"How to read Seiche"}]},
   {label:"Agents",title:"MCP results that present their evidence",text:"Each MCP result with structured content now adds a plain-text block that presents its readings the way every family surface does, built only from the result itself.",links:[{href:"/developers",action:"API and MCP documentation"}]},
   {label:"Notebooks",title:"Reproduce the research yourself",text:"Open the historical OFR money-market notebook directly in Colab, or rerun the ECB reference-rate holiday check from the repository.",links:[{href:COLAB_OFR,action:"Open the OFR notebook in Colab"},{href:"https://github.com/beepboop2025/seiche/blob/main/notebooks/seiche_ecb_reference_holiday.ipynb",action:"ECB holiday check"}]},
@@ -39,11 +40,11 @@ export default function Site(){
   useEffect(() => { const update = () => setEntry(!window.location.hash); window.addEventListener("hashchange", update); return () => window.removeEventListener("hashchange", update); }, []);
   useEffect(()=>{document.documentElement.classList.add("research-interface");document.documentElement.dataset.product="seiche";document.documentElement.dataset.surface="desk";},[]);
   return <><ResearchHeader/>{entry && <>
-    <section className="research-page audience-hero" aria-labelledby="company-entry-heading">
-      <div><p className="audience-kicker">Seiche / funding and money markets</p><h1 id="company-entry-heading">Dollar funding.<br/>Money-market context.</h1><p className="audience-lede">Bring published rates, balances and source dates into your next treasury or research review. Explore the funding picture, then inspect the observations behind it.</p><div className="audience-actions"><a href="/money-markets/">Explore money markets</a><a href="/developers">Connect API or MCP</a></div><p className="audience-access">Public research. No account or API key.<br/>System funding context; each source retains its own observation date.</p></div>
-      <div className="audience-preview"><FundingNow compact /></div>
+    <section className="research-page audience-hero fc-hero" aria-labelledby="company-entry-heading">
+      <div className="fc-intro"><h1 id="company-entry-heading">Dollar funding.<br/>Money-market context.</h1><p className="audience-lede">See what overnight cash costs, how much of it is borrowed and where it sits, one published day at a time. Free to use in your next treasury or research review.</p><div className="audience-actions"><a href="/money-markets/">Explore money markets</a><a href="/developers">Connect API or MCP</a></div><p className="audience-access">Public research. No account or API key.</p></div>
+      <FundingClock/>
     </section>
-    <div className="research-page"><EntryFacts/><nav className="audience-paths" aria-label="Start with your work"><a href="#today"><span>Treasury and research</span><strong>Open the funding desk</strong><small>Review the published context, source clocks and availability.</small></a><a href="/questions/"><span>Newsrooms and publications</span><strong>Check a funding claim</strong><small>Compare a claim with dated worked examples and their sources.</small></a><a href="/developers"><span>Platforms and data teams</span><strong>Evaluate one useful workflow</strong><small>Inspect the API contract and a small research integration.</small></a></nav><RecentlyShipped/><section className="rw-follow" aria-labelledby="funding-questions-title">
+    <div className="research-page"><EntryFacts/><FundingAbroad/><nav className="audience-paths" aria-label="Start with your work"><a href="#today"><span>Treasury and research</span><strong>Open the funding desk</strong><small>Review the published context, source clocks and availability.</small></a><a href="/questions/"><span>Newsrooms and publications</span><strong>Check a funding claim</strong><small>Compare a claim with dated worked examples and their sources.</small></a><a href="/developers"><span>Platforms and data teams</span><strong>Evaluate one useful workflow</strong><small>Inspect the API contract and a small research integration.</small></a></nav><RecentlyShipped/><section className="rw-follow" aria-labelledby="funding-questions-title">
       <div className="rw-section-title"><h2 id="funding-questions-title">Funding questions, with the evidence attached</h2><p>Learn what the rates and balances can tell you before interpreting the funding board.</p></div>
       <div className="rw-follow-grid">
         <article><h3><a href="/questions/why-sofr-above-iorb/">Why can SOFR trade above IORB?</a></h3><p>Compare a secured market rate with interest on reserve balances, using a dated worked example.</p></article>

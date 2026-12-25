@@ -9,7 +9,7 @@
 .family-upgrades-grid article { display:flex; flex-direction:column; align-items:start; }
 .family-upgrades h3 { margin:0 0 10px; font-size:17px; line-height:1.35; font-weight:550; }
 .family-upgrades-grid p { margin:0 0 12px; font-size:13px; line-height:1.65; color:var(--research-muted,var(--research-text-secondary)); }
-.family-upgrades-grid small { display:block; margin-top:auto; margin-bottom:9px; color:var(--research-muted,var(--research-text-secondary)); font-size:11px; }
+.family-upgrades-grid small { display:block; margin-top:auto; margin-bottom:9px; color:var(--research-muted,var(--research-text-secondary)); font-size:12px; }
 .family-upgrades-boundary { max-width:110ch; font-size:12px; line-height:1.6; color:var(--research-muted,var(--research-text-secondary)); margin:18px 0 0; }
 .family-upgrades a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
 .product-home .family-upgrades { margin-inline:clamp(20px,4vw,64px); }

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { P } from "../palette";
 import Chart from "../Chart";
-import { Any, fmt, Fault, Method, Roll } from "../lib";
+import { Any, fmt, Fault, Method, Roll, missing } from "../lib";
 import "../styles-fx.css";
 
 function TurnCard({ t }: { t: Any }) {
@@ -10,7 +10,7 @@ function TurnCard({ t }: { t: Any }) {
     return (
       <div className="card span6">
         <h2>Turn Barometer</h2>
-        <div className="faults">unavailable: {t?.reason ?? "no forecast"}</div>
+        <div className="faults">{missing(t?.reason ?? "no forecast")}</div>
       </div>
     );
   }
@@ -59,16 +59,16 @@ function EventList({ cal }: { cal: Any }) {
         <div className="evrow" key={f.date}><span className="evtag fomc">FOMC</span><b>{f.date}</b> decision day (in {f.days_until}d)</div>
       ))}
       {(cal.crunch_windows ?? []).slice(0, 6).map((c: Any) => (
-        <div className="evrow" key={"c" + c.date}><span className="evtag crunch">CRUNCH</span><b>{c.date}</b> {c.reason}</div>
+        <div className="evrow" key={"c" + c.date}><span className="evtag crunch">Crunch</span><b>{c.date}</b> {c.reason}</div>
       ))}
       {(cal.upcoming_settlements ?? []).map((s: Any) => (
-        <div className="evrow" key={"s" + s.date}><span className="evtag settle">SETTLE</span><b>{s.date}</b> ${fmt(s.amount_b, 0)}B auction settlement</div>
+        <div className="evrow" key={"s" + s.date}><span className="evtag settle">Settle</span><b>{s.date}</b> ${fmt(s.amount_b, 0)}B auction settlement</div>
       ))}
       {(cal.corporate_tax_next_90d ?? []).map((t: Any) => (
         <div className="evrow" key={"t" + t.date}><span className="evtag tax">TAX</span><b>{t.date}</b> corporate tax date (in {t.days_until}d)</div>
       ))}
       {cal.next_turn && (
-        <div className="evrow"><span className="evtag turn">TURN</span><b>{cal.next_turn.date}</b> {cal.next_turn.mode?.replace("_", "-")} · forecast {cal.next_turn.forecast_bp > 0 ? "+" : ""}{fmt(cal.next_turn.forecast_bp, 1)}bp (sev {cal.next_turn.severity}/5)</div>
+        <div className="evrow"><span className="evtag turn">Turn</span><b>{cal.next_turn.date}</b> {cal.next_turn.mode?.replace("_", "-")} · forecast {cal.next_turn.forecast_bp > 0 ? "+" : ""}{fmt(cal.next_turn.forecast_bp, 1)}bp (sev {cal.next_turn.severity}/5)</div>
       )}
     </div>
   );

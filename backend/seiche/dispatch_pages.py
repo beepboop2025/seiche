@@ -129,6 +129,15 @@ def _iso_date(value: object) -> str | None:
         return None
 
 
+def _long_date(value: object) -> str:
+    """A calendar date written out, "24 September 2026"; anything else stays as it came."""
+    day = _iso_date(value)
+    if day is None:
+        return str(value)
+    parsed = dt.date.fromisoformat(day)
+    return f"{parsed.day} {parsed:%B} {parsed.year}"
+
+
 def _newest_row_date(rows: list[dict]) -> str | None:
     """The newest valid date among an archive's index rows."""
     return max(filter(None, (_iso_date(row.get("date")) for row in rows)), default=None)
@@ -485,7 +494,7 @@ def _page(
 </script>
 {family_shell.STYLE}<style>{_CSS}</style>
 {_BEACON}
-</head>
+{family_shell.EXPLORE}</head>
 <body>
 {family_shell.header(canonical_path)}
 {body}
@@ -524,8 +533,8 @@ def render_letter_page(meta: dict, free_md: str, desk_md: str | None) -> str:
         "the Monday letter" if str(slug).endswith("-week-ahead") else "the daily letter"
     )
     inner = (
-        f'<div class="date">{_esc(date)}{" &middot; " + _esc(tag) if tag else ""} &middot; {kind}</div>'
         f"<h1>{_esc(meta['title'])}</h1>"
+        f'<p class="x-under"><time datetime="{_esc(date)}">{_esc(_long_date(date))}</time>{", " + _esc(tag) if tag else ""}, {kind}</p>'
         f'<p class="lede">{_esc(meta["summary"])}</p>'
         f'<div class="body">{body_html}</div>'
     )
@@ -587,7 +596,7 @@ def render_archive(entries: list[dict]) -> str:
         ),
         canonical_path="/dispatches/",
         jsonld=jsonld,
-        body=intro + f'<div class="cards">{"".join(cards)}</div>',
+        body=intro + family_shell.room("days") + f'<div class="cards">{"".join(cards)}</div>',
         og_type="website",
         extra_head='<link rel="alternate" type="application/atom+xml" href="/dispatches/feed.xml" title="Seiche dispatches">\n',
     )
@@ -622,9 +631,9 @@ def render_article_page(meta: dict, article_md: str) -> str:
         "image": f"{SITE}/og.png",
     }
     inner = (
-        f'<div class="date">{_esc(date)} &middot; {_esc(mode)} &middot; '
-        f"{_esc(str(meta.get('word_count') or '?'))} words</div>"
         f"<h1>{_esc(meta['headline'])}</h1>"
+        f'<p class="x-under"><time datetime="{_esc(date)}">{_esc(_long_date(date))}</time>, {_esc(mode)}'
+        f"{', ' + _esc(str(meta['word_count'])) + ' words' if meta.get('word_count') else ''}</p>"
         f'<p class="lede">{_esc(meta["dek"])}</p>'
         f'<div class="body">{body_html}</div>'
     )
@@ -690,7 +699,7 @@ def render_article_archive(entries: list[dict]) -> str:
         ),
         canonical_path="/articles/",
         jsonld=jsonld,
-        body=intro + f'<div class="cards">{"".join(cards)}</div>',
+        body=intro + family_shell.room("days") + f'<div class="cards">{"".join(cards)}</div>',
         og_type="website",
         extra_head=(
             '<link rel="alternate" type="application/feed+json" href="/articles/feed.json" title="Seiche articles JSON Feed">\n'

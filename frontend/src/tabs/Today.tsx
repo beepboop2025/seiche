@@ -89,9 +89,9 @@ export default function Today({ snap, live }: { snap: Any; live: boolean }) {
       <details className="today-editorial"><summary>Editorial context and its countercase</summary>
       <header className="today-hero">
         <div className="today-dateline">
-          <span>THE DAILY READ</span>
+          <span>The daily read</span>
           <span>{String(snap.generated_at ?? "").slice(0, 10)}</span>
-          <span className={live ? "today-live" : "today-snapshot"}>{live ? "LIVE API" : "PUBLISHED SNAPSHOT"}</span>
+          <span className={live ? "today-live" : "today-snapshot"}>{live ? "Live" : "Published snapshot"}</span>
         </div>
         <div className="today-hero__grid">
           <div>
@@ -125,8 +125,8 @@ export default function Today({ snap, live }: { snap: Any; live: boolean }) {
 
       <section className="today-scope" aria-labelledby="today-scope-title">
         <div className="today-scope__copy">
-          <span>EXPLORE THE DATA</span>
           <h2 id="today-scope-title">Funding markets and their source clocks</h2>
+          <p className="x-under">Explore the data</p>
           <p>Open the USD funding desk for policy rates, repo, bills, reserve balances and facility use.
             Money Markets also shows each registered clearing system's actual coverage, observation dates and gaps.</p>
           <div className="today-scope__links">
@@ -212,7 +212,7 @@ export default function Today({ snap, live }: { snap: Any; live: boolean }) {
 
       <footer className="today-method">
         <div>
-          <span>DATA CONTRACT</span>
+          <span>Data contract</span>
           <b>{quality.source_count ?? snap.provenance?.length ?? "Unavailable"} source series</b>
           <b>{quality.fresh_share_pct != null ? `${fmt(quality.fresh_share_pct, 1)}% of dated active sources fresh` : "native lags shown"}</b>
           {quality.unclassified_source_count > 0 && <b>{quality.unclassified_source_count} table feeds carry fetch clocks only</b>}

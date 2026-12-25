@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import Chart, { type ChartSeries } from "../Chart";
 import { Any, AsOf, Fault, Method, fmt, ordinal } from "../lib";
+import ScreenHead from "../ScreenHead";
 import OilStructure from "./OilStructure";
 import {
   calculateScenario,
@@ -105,8 +106,8 @@ function TransmissionLoop({ s, out, live }: { s: Scenario; out: ScenarioOutputs;
     <section className="oil-loop" aria-labelledby="oil-loop-title">
       <div className="oil-section-head">
         <div>
-          <span className="oil-kicker">BIDIRECTIONAL TRANSMISSION</span>
           <h2 id="oil-loop-title">The barrel has a balance sheet.</h2>
+          <p className="x-under">Transmission in both directions</p>
         </div>
         <p>Follow the arrows. The upper lane is the link most dashboards omit.</p>
       </div>
@@ -114,19 +115,19 @@ function TransmissionLoop({ s, out, live }: { s: Scenario; out: ScenarioOutputs;
         <div className="oil-loop__lane oil-loop__lane--reverse">
           <span className="oil-loop__lane-label">RATES → OIL</span>
           <div className="oil-node oil-node--crude">
-            <span>OIL CURVE</span>
+            <span>Oil curve</span>
             <strong>{usdPerBarrelDisplay(out.carry.required)}</strong>
             <small>{out.carry.required == null ? "funding input unavailable" : `${fmt(s.tenorDays, 0)}d contango hurdle`}</small>
           </div>
           <i aria-hidden="true">←</i>
           <div className="oil-node">
-            <span>COST OF CARRY</span>
+            <span>Cost of carry</span>
             <strong>{usdDisplay(out.carry.financing)}</strong>
             <small>{out.carry.financing == null ? "funding input unavailable" : "funding component"}</small>
           </div>
           <i aria-hidden="true">←</i>
           <div className="oil-node oil-node--dollar">
-            <span>MONEY MARKET</span>
+            <span>Money market</span>
             <strong>{fundingRateDisplay(s.fundingRate)}</strong>
             <small>{s.fundingRate == null ? "no observed rate" : "funding rate"}</small>
           </div>
@@ -135,13 +136,13 @@ function TransmissionLoop({ s, out, live }: { s: Scenario; out: ScenarioOutputs;
         <div className="oil-loop__lane oil-loop__lane--forward">
           <span className="oil-loop__lane-label">OIL → FUNDING</span>
           <div className="oil-node oil-node--crude">
-            <span>OIL PRICE</span>
+            <span>Oil price</span>
             <strong>${fmt(s.oilPrice, 2)}</strong>
             <small>per barrel</small>
           </div>
           <i aria-hidden="true">→</i>
           <div className="oil-node">
-            <span>CARGO + MARGIN</span>
+            <span>Cargo + margin</span>
             <strong>{compactUsd(out.margin.sameDay)}</strong>
             <small>same-day cash</small>
           </div>
@@ -153,8 +154,8 @@ function TransmissionLoop({ s, out, live }: { s: Scenario; out: ScenarioOutputs;
           </div>
           <i aria-hidden="true">→</i>
           <div className="oil-node oil-node--dollar">
-            <span>MONEY MARKET</span>
-            <strong>CP · REPO · CALL</strong>
+            <span>Money market</span>
+            <strong>CP, repo, call</strong>
             <small>liquidity landing zone</small>
           </div>
         </div>
@@ -162,8 +163,8 @@ function TransmissionLoop({ s, out, live }: { s: Scenario; out: ScenarioOutputs;
       </div>
       <div className="oil-slow-channels">
         <article>
-          <span>05 · SLOW BALANCE-SHEET CHANNEL</span>
           <h3>Petrodollar recycling</h3>
+          <p className="x-under">Slow, through balance sheets</p>
           <p>Oil receipts redistribute dollars toward exporters. Free public data cannot tag those dollars by barrel, so Seiche watches broad foreign-official parking without pretending it is oil-specific.</p>
           <div>
             <strong>{compactUsdMaybe(parking.treasury_custody_change_52w_b, 1e9)}</strong>
@@ -173,8 +174,8 @@ function TransmissionLoop({ s, out, live }: { s: Scenario; out: ScenarioOutputs;
           </div>
         </article>
         <article>
-          <span>06 · SLOW POLICY CHANNEL</span>
           <h3>Inflation → policy rate</h3>
+          <p className="x-under">Slow, through policy</p>
           <p>Energy reaches headline inflation first; persistence can reach core and the reaction function later. The chart below is descriptive; there is no estimated policy coefficient hiding behind it.</p>
           <div>
             <strong>{fmt(inflation.energy_cpi_yoy_pct, 1)}%</strong><small>energy CPI YoY</small>
@@ -193,8 +194,8 @@ function BallastSection({ ballast }: { ballast: Any }) {
       <section className="oil-ballast" aria-labelledby="oil-ballast-title">
         <div className="oil-section-head">
           <div>
-            <span className="oil-kicker oil-kicker--scenario">BALLAST · FUTURES CASH PRESSURE</span>
             <h2 id="oil-ballast-title">The futures-cash ledger is temporarily dark.</h2>
+            <p className="x-under">Ballast: futures cash pressure</p>
           </div>
           <p>{ballast?.reason ?? "CFTC positioning and benchmark history are not aligned yet."}</p>
         </div>
@@ -218,20 +219,20 @@ function BallastSection({ ballast }: { ballast: Any }) {
     <section className="oil-ballast" aria-labelledby="oil-ballast-title">
       <div className="oil-section-head">
         <div>
-          <span className="oil-kicker oil-kicker--scenario">BALLAST · OBSERVED + BOUNDED DERIVATION</span>
           <h2 id="oil-ballast-title">How much cash can the futures tape displace?</h2>
+          <p className="x-under">Ballast: observed figures and a bounded derivation</p>
         </div>
         <p>Weekly gross scale, paying-side concentration and physical stock set the state. The price of cash remains a separate amplifier, so funding cannot manufacture a commodity alert.</p>
       </div>
 
       <div className="oil-ballast__headline">
         <div className={`oil-ballast__state oil-ballast__state--${stateClass}`}>
-          <span>PRESSURE STATE</span><strong>{state.replaceAll("_", " ")}</strong>
+          <span>Pressure state</span><strong>{state.replaceAll("_", " ")}</strong>
           <small>context only · never composite</small>
         </div>
-        <div><span>WORST COMMODITY CHANNEL</span><strong>p{fmt(headline.worst_channel_percentile, 1)}</strong><small>{dominant.label ?? "insufficient history"}</small></div>
-        <div><span>DOMINANT PATH</span><strong>{String(dominant.channel ?? "Unavailable").replaceAll("_", " ")}</strong><small>own-history rank · no blended score</small></div>
-        <div><span>OBSERVED COVERAGE</span><strong>{fmt(headline.coverage_pct, 1)}%</strong><small>dark fields remain explicit</small></div>
+        <div><span>Worst commodity channel</span><strong>p{fmt(headline.worst_channel_percentile, 1)}</strong><small>{dominant.label ?? "insufficient history"}</small></div>
+        <div><span>Dominant path</span><strong>{String(dominant.channel ?? "Unavailable").replaceAll("_", " ")}</strong><small>own-history rank · no blended score</small></div>
+        <div><span>Observed coverage</span><strong>{fmt(headline.coverage_pct, 1)}%</strong><small>dark fields remain explicit</small></div>
       </div>
 
       <div className="oil-ballast__contracts">
@@ -271,7 +272,7 @@ function BallastSection({ ballast }: { ballast: Any }) {
                 <div><dt>top-four paying side</dt><dd>{fmt(positioning.top4_paying_side_pct, 1)}%</dd></div>
                 <div><dt>reported-side coverage</dt><dd>{fmt(cash.reported_paying_side_coverage_pct, 1)}%</dd></div>
               </dl>
-              <div className="oil-ballast__guard">SPOT PROXY · GROSS SCALE · NOT AN OBSERVED MARGIN CALL</div>
+              <div className="oil-ballast__guard">Spot proxy, gross scale, not an observed margin call</div>
             </article>
           );
         })}
@@ -279,22 +280,22 @@ function BallastSection({ ballast }: { ballast: Any }) {
 
       <div className="oil-ballast__plumbing">
         <article>
-          <span>PHYSICAL COLLATERAL</span>
           <h3>Commercial crude inventory</h3>
+          <p className="x-under">Physical collateral</p>
           <strong>{fmt(inventory.stocks_million_bbl, 1)}m bbl</strong>
           <p>{Number(inventory.change_1w_million_bbl) > 0 ? "+" : ""}{fmt(inventory.change_1w_million_bbl, 2)}m bbl in one week · p{fmt(inventory.absolute_weekly_change_percentile_5y, 1)} absolute move</p>
           <small>EIA period ending {inventory.asof ?? "date unavailable"} · normally available {inventory.available_asof ?? "date unavailable"} · {compactUsdMaybe(inventory.annual_sofr_carry_benchmark_usd)} annual SOFR carry benchmark, not a financed-book estimate.</small>
         </article>
         <article>
-          <span>PRICE OF CASH</span>
           <h3>Funding landing zone</h3>
+          <p className="x-under">Price of cash</p>
           <div className="oil-ballast__overlay">{String(fundingOverlay.status ?? "UNAVAILABLE").replaceAll("_", " ")} · AMPLIFIER, NOT TRIGGER</div>
           <div className="oil-ballast__funding-row"><b>{fmt(funding.sofr_iorb?.spread_bp, 1)} bp</b><small>SOFR − IORB · p{fmt(funding.sofr_iorb?.percentile_3y, 1)} · {funding.sofr_iorb?.asof ?? "date unavailable"}</small></div>
           <div className="oil-ballast__funding-row"><b>{fmt(funding.cp_nonfinancial?.spread_bp, 1)} bp</b><small>nonfinancial CP − bill · p{fmt(funding.cp_nonfinancial?.percentile_3y, 1)} · {funding.cp_nonfinancial?.asof ?? "date unavailable"}</small></div>
         </article>
         <article className="oil-ballast__coverage">
-          <span>COVERAGE BOUNDARY</span>
           <h3>What is lit, and what stays dark</h3>
+          <p className="x-under">Coverage boundary</p>
           <ul>{boundaries.map((row: Any) => (
             <li key={row.layer}><span>{row.layer}</span><b>{String(row.status).replaceAll("_", " ")}</b></li>
           ))}</ul>
@@ -410,14 +411,14 @@ const ObservedEvidence = memo(function ObservedEvidence({ engine }: { engine: An
     <section className="oil-observed" aria-labelledby="oil-observed-title">
       <div className="oil-section-head">
         <div>
-          <span className="oil-kicker oil-kicker--observed">OBSERVED · PUBLIC DATA</span>
           <h2 id="oil-observed-title">The tape, the plumbing, and their coupling</h2>
+          <p className="x-under">Observed public data</p>
         </div>
         <p>Same-unit panels only. Correlations use changes, carry uses explicit assumptions.</p>
       </div>
       <div className="oil-chart-grid">
         <article className="oil-panel">
-          <div className="oil-panel__head"><h3>Barrel benchmarks</h3><span>PRICE</span></div>
+          <div className="oil-panel__head"><h3>Barrel benchmarks</h3><span>Price</span></div>
           <Chart
             rows={charts.spot?.rows ?? []}
             series={SPOT_SERIES}
@@ -428,7 +429,7 @@ const ObservedEvidence = memo(function ObservedEvidence({ engine }: { engine: An
           />
         </article>
         <article className="oil-panel">
-          <div className="oil-panel__head"><h3>Dollar funding spreads</h3><span>PRICE OF CASH</span></div>
+          <div className="oil-panel__head"><h3>Dollar funding spreads</h3><span>Price of cash</span></div>
           <Chart
             rows={charts.funding?.rows ?? []}
             series={FUNDING_SERIES}
@@ -440,7 +441,7 @@ const ObservedEvidence = memo(function ObservedEvidence({ engine }: { engine: An
           />
         </article>
         <article className="oil-panel">
-          <div className="oil-panel__head"><h3>Rolling coupling</h3><span>63 OBSERVATIONS</span></div>
+          <div className="oil-panel__head"><h3>Rolling coupling</h3><span>63 observations</span></div>
           <Chart
             rows={charts.coupling?.rows ?? []}
             series={COUPLING_SERIES}
@@ -463,7 +464,7 @@ const ObservedEvidence = memo(function ObservedEvidence({ engine }: { engine: An
           />
         </article>
         <article className="oil-panel">
-          <div className="oil-panel__head"><h3>Inflation → policy</h3><span>MONTHLY / DAILY</span></div>
+          <div className="oil-panel__head"><h3>Inflation → policy</h3><span>Monthly, daily</span></div>
           <Chart
             rows={charts.inflation_policy?.rows ?? []}
             series={INFLATION_POLICY_SERIES}
@@ -474,7 +475,7 @@ const ObservedEvidence = memo(function ObservedEvidence({ engine }: { engine: An
           />
         </article>
         <article className="oil-panel">
-          <div className="oil-panel__head"><h3>Foreign-official dollar parking</h3><span>RECYCLING PROXY</span></div>
+          <div className="oil-panel__head"><h3>Foreign-official dollar parking</h3><span>Recycling proxy</span></div>
           <Chart
             rows={charts.official_dollar_parking?.rows ?? []}
             series={DOLLAR_PARKING_SERIES}
@@ -488,7 +489,7 @@ const ObservedEvidence = memo(function ObservedEvidence({ engine }: { engine: An
         <article className="oil-panel oil-panel--wide">
           <div className="oil-panel__head">
             <div><h3>Does an oil move arrive in CP?</h3><p>Non-overlapping five-business-day changes</p></div>
-            <span>ASSOCIATION</span>
+            <span>Association</span>
           </div>
           <ScatterPlot scatter={charts.scatter} />
           <div className="oil-evidence-line">
@@ -608,16 +609,16 @@ function ScenarioLab({ s, source, editedFields, onFieldChange, onReset }: {
     <section className="oil-lab" aria-labelledby="oil-lab-title">
       <div className="oil-section-head">
         <div>
-          <span className="oil-kicker oil-kicker--scenario">SCENARIO · NOT A LIVE FORECAST</span>
           <h2 id="oil-lab-title">Turn the barrel into a funding event</h2>
+          <p className="x-under">A scenario, not a live forecast</p>
         </div>
         <p>Every output is an identity. Move one assumption and watch the cash timing change.</p>
       </div>
       <div className="oil-lab__layout">
         <aside className="oil-controls">
           <div className="oil-controls__head">
-            <div><span>ASSUMPTIONS</span><strong>Transmission controls</strong></div>
-            <button type="button" onClick={onReset}>RESET TO SNAPSHOT DEFAULTS</button>
+            <div><span>Assumptions</span><strong>Transmission controls</strong></div>
+            <button type="button" onClick={onReset}>Reset to snapshot defaults</button>
           </div>
           <Slider id="oil-price" label="Oil price" value={s.oilPrice} min={20} max={200} step={1} display={`$${fmt(s.oilPrice, 0)}/bbl`} onChange={field("oilPrice")} />
           <Slider id="oil-funding" label="Funding rate" value={s.fundingRate ?? 5} min={0} max={12} step={0.05} display={fundingRateDisplay(s.fundingRate)} onChange={field("fundingRate")} />
@@ -689,7 +690,7 @@ function ScenarioLab({ s, source, editedFields, onFieldChange, onReset }: {
                 <div><span>initial margin <b>{compactUsd(out.margin.initial)}</b></span><i className="dollar" style={{ width: `${out.margin.initial / maxMargin * 100}%` }} /></div>
               </div>
               <div className="oil-timing">
-                <span>PRICE SHOCK</span><i>same day →</i><strong>REPO · CP · CREDIT LINE</strong><i>months →</i><span>PHYSICAL GAIN</span>
+                <span>Price shock</span><i>same day →</i><strong>Repo, CP, credit line</strong><i>months →</i><span>Physical gain</span>
               </div>
             </article>
           </div>
@@ -727,8 +728,8 @@ function SourcesAndLimits({ engine }: { engine: Any }) {
   return (
     <section className="oil-sources" aria-labelledby="oil-sources-title">
       <div>
-        <span className="oil-kicker">DATA LEDGER</span>
         <h2 id="oil-sources-title">What is measured</h2>
+        <p className="x-under">The data ledger</p>
         <ul>{(engine.sources ?? []).map((source: Any) => (
           <li key={`${source.series}-${source.id}`}>
             <span>{source.series}</span>
@@ -737,7 +738,6 @@ function SourcesAndLimits({ engine }: { engine: Any }) {
         ))}</ul>
       </div>
       <div>
-        <span className="oil-kicker oil-kicker--scenario">HONESTY LAYER</span>
         <h2>What this cannot claim</h2>
         <ol>{(engine.caveats ?? []).map((caveat: string) => <li key={caveat}>{caveat}</li>)}</ol>
       </div>
@@ -773,15 +773,15 @@ export default function OilFunding({ snap }: { snap: Any }) {
   const live = engine.live ?? {};
 
   if (!engine.ok) {
-    return <div className="grid"><Fault name="Oil × Funding" reason={engine.reason ?? "not yet present in this snapshot"} span={12} /></div>;
+    return <><ScreenHead tab="OIL×FUNDING" /><div className="grid"><Fault name="Oil and funding" reason={engine.reason ?? "not yet present in this snapshot"} span={12} /></div></>;
   }
 
   return (
     <div className="oil-page">
       <header className="oil-hero">
         <div className="oil-hero__copy">
-          <span className="oil-kicker">SEICHE CONTEXT ENGINE · NEVER IN THE COMPOSITE</span>
           <h1>Oil is short-term<br /><em>dollar funding</em> in motion.</h1>
+          <p className="x-under">A Seiche context engine, never in the composite</p>
           <p>
             A barrel is financed while it is stored, shipped and hedged. Higher rates reshape the
             curve; higher prices enlarge the same cargo's credit need; volatility converts future
@@ -795,7 +795,7 @@ export default function OilFunding({ snap }: { snap: Any }) {
           <AsOf asof={engine.asof} generatedAt={snap.generated_at} />
         </div>
         <div className="oil-hero__formula" aria-label="Cash and carry identity">
-          <span>THE MECHANICAL LINK</span>
+          <span>The mechanical link</span>
           <div><b>required contango</b><i>=</i></div>
           <div><strong>storage</strong><i>+</i></div>
           <div><strong>insurance</strong><i>+</i></div>

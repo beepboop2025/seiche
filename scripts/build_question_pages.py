@@ -101,8 +101,7 @@ def render(catalog, page):
 <a class="skip" href="#main">Skip to answer</a>
 <header><a class="brand" href="/">{esc(brand)}<small>{esc(catalog["category"])}</small></a><nav aria-label="Research"><a href="/questions/">Questions</a><a href="{esc(catalog["board"])}">Current board</a><a href="/articles/">Dated letters</a><a href="/developers{('/' if brand != 'Seiche' else '')}">API &amp; MCP</a></nav></header>
 <main id="main"><article>
-<div class="eyebrow">{esc(catalog["category"])} / evidence explained</div>
-<h1>{esc(page["title"])}</h1>
+<h1>{esc(page["title"])}</h1><p class="x-under">{esc(catalog["category"])}</p>
 <p class="answer">{esc(page["answer"])}</p>
 <p class="identity">{esc(catalog["definition"])}</p>
 <div class="review"><span>Explanation reviewed <time datetime="{catalog["reviewed_on"]}">{catalog["reviewed_on"]}</time></span><span>Observations: {esc(', '.join(page["observations"]))}</span></div>
@@ -128,7 +127,7 @@ def index(catalog):
     metadata = "".join(f'<meta {("name" if k.startswith("twitter:") else "property")}="{k}" content="{esc(v)}">' for k,v in pairs.items())
     schema = json.dumps({"@context":"https://schema.org", "@type":"CollectionPage", "name":title, "url":origin+"/questions/", "datePublished":catalog["published_on"], "dateModified":catalog["reviewed_on"], "image":image_url})
 
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(catalog["category"])} questions | {brand}</title><meta name="description" content="{esc(catalog["definition"])}"><link rel="canonical" href="{origin}/questions/">{metadata}<script type="application/ld+json">{schema}</script><link rel="stylesheet" href="/questions/questions.css">{SEICHE_WEB if brand == "Seiche" else ""}</head><body><a class="skip" href="#main">Skip to questions</a><header><a class="brand" href="/">{brand}<small>{esc(catalog["category"])}</small></a><nav><a href="{esc(catalog["board"])}">Current board</a><a href="/articles/">Dated letters</a></nav></header><main id="main"><div class="eyebrow">Questions with dated answers</div><h1>{esc(catalog["category"])} explained</h1><p class="answer">{esc(catalog["definition"])}</p><p>Stable explanations, retained numbers, primary sources and explicit limits. Reviewed {catalog["reviewed_on"]}.</p><ul class="question-list">{items}</ul></main><footer>LIQUILENS PRIVATE LIMITED · Public research</footer></body></html>\n'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(catalog["category"])} questions | {brand}</title><meta name="description" content="{esc(catalog["definition"])}"><link rel="canonical" href="{origin}/questions/">{metadata}<script type="application/ld+json">{schema}</script><link rel="stylesheet" href="/questions/questions.css">{SEICHE_WEB if brand == "Seiche" else ""}</head><body><a class="skip" href="#main">Skip to questions</a><header><a class="brand" href="/">{brand}<small>{esc(catalog["category"])}</small></a><nav><a href="{esc(catalog["board"])}">Current board</a><a href="/articles/">Dated letters</a></nav></header><main id="main"><h1>{esc(catalog["category"])} explained</h1><p class="x-under">Questions with dated answers</p><p class="answer">{esc(catalog["definition"])}</p><p>Stable explanations, retained numbers, primary sources and explicit limits. Reviewed {catalog["reviewed_on"]}.</p><ul class="question-list">{items}</ul></main><footer>LIQUILENS PRIVATE LIMITED · Public research</footer></body></html>\n'''
 
 
 def outputs(catalog):

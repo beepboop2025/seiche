@@ -71,6 +71,14 @@ html.research-interface[data-surface="desk"] {
   transition: color var(--research-duration-fast) var(--research-ease), border-color var(--research-duration-fast) var(--research-ease);
 }
 .research-header :is(.workspace-tabs, .workspace-subtabs) .cmdk:hover { color: var(--research-text); border-color: var(--research-line-strong); }
+/* Find: the same button, in the same place, as on every other page (public/research-ui/explore/pages.css). Opening it
+   brings that search's styles in; the desk keeps its own amber. */
+html.research-interface[data-surface="desk"] { --gold: var(--research-warn); }
+.research-header .research-search { display: inline-flex; align-items: center; justify-content: center; width: 62px; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--research-muted); font: 500 13.5px/1 var(--research-font); white-space: nowrap; cursor: pointer; }
+.research-header .research-search:hover { color: var(--research-text); }
+.research-header .research-search kbd { display: inline-block; min-width: 18px; margin-left: 7px; padding: 1px 5px; border: 1px solid #393f48; border-radius: 3px; font: 12px/1.4 var(--research-code); text-align: center; }
+@media (hover: none) { .research-header .research-search kbd { display: none; } }
+@media (scripting: enabled) and (min-width: 761px) { .research-header .research-network + .research-api { margin-left: 90px; } }
 /* Wide screens: the rows fit, so they do not scroll and the tools menu is never clipped. */
 @media (min-width: 761px) { .research-header :is(.workspace-tabs, .workspace-subtabs) { overflow: visible; } }
 
@@ -78,7 +86,7 @@ html.research-interface[data-surface="desk"] {
 .research-app { max-width: 1400px; padding: 0 var(--research-gutter) 60px; font-size: 14px; }
 .research-observation-bar { display: flex; align-items: center; gap: 32px; flex-wrap: wrap; padding: 20px 0; border-bottom: 1px solid var(--research-line); }
 .research-observation-bar > div { display: grid; gap: 5px; }
-.research-observation-bar span { font-size: 11px; color: var(--research-muted); }
+.research-observation-bar span { font-size: 12px; color: var(--research-muted); }
 .research-observation-bar strong { font-size: 12px; font-weight: 500; font-family: var(--research-code); }
 .research-observation-bar > a { margin-left: auto; color: var(--research-accent); font-size: 12px; text-decoration: none; }
 .research-app .tabview { padding-top: 18px; animation: research-tab-enter var(--research-duration-base) var(--research-ease) both; }
@@ -102,7 +110,7 @@ html.research-interface .research-app h1 { font-family: var(--research-display);
 .research-app .today-evidence__row p { font-size: 14px; line-height: 1.65; }
 .research-app .today-source { margin-top: 12px; }
 .research-app table { font-size: 12.5px; }
-.research-app table th { font-size: 11px; font-weight: 500; color: var(--research-muted); letter-spacing: 0; text-transform: none; }
+.research-app table th { font-size: 12px; font-weight: 500; color: var(--research-muted); letter-spacing: 0; text-transform: none; }
 .research-app table td { font-variant-numeric: tabular-nums; }
 .research-app table button { font-size: inherit; }
 .research-app .corpus-panel, .research-app .panel, .research-app .card, .research-app .wb-pair-detail { background: var(--research-surface); border-color: var(--research-line); border-radius: var(--research-radius-panel); box-shadow: none; }
@@ -111,10 +119,10 @@ html.research-interface .research-app h1 { font-family: var(--research-display);
 .research-app :is(input, select, button) { font-family: var(--research-font); }
 .research-app :is(input, select) { min-height: 38px; font-size: 13px; }
 .research-app .network-rail, .research-app .telegram-rail { border-color: var(--research-line); background: var(--research-surface); }
-.research-app .network-rail__head span, .research-app .network-rail__links b, .research-app .telegram-rail__head span, .research-app .telegram-rail__links b { font-size: 11px; letter-spacing: 0; text-transform: none; }
+.research-app .network-rail__head span, .research-app .network-rail__links b, .research-app .telegram-rail__head span, .research-app .telegram-rail__links b { font-size: 12px; letter-spacing: 0; text-transform: none; }
 .research-app .relay { background: var(--research-surface); }
 .research-app .relay-title, .research-app .relay-state { text-transform: none; letter-spacing: 0; font-size: 12px; }
-.research-app .relay-meta, .research-app .relay-detail, .research-app .relay-foot { font-size: 11px; }
+.research-app .relay-meta, .research-app .relay-detail, .research-app .relay-foot { font-size: 12px; }
 .research-app .regime { box-shadow: none; }
 .research-app code, .research-app pre, .research-app kbd { font-family: var(--research-code); }
 .research-app .errbox { margin: 28px 0; }
@@ -133,11 +141,14 @@ html.research-interface .research-app h1 { font-family: var(--research-display);
 .ev-state[data-state="stale"] { --ev-color: var(--research-state-stale); --ev-fill: transparent; --ev-border: 1.5px solid currentColor; }
 .ev-state[data-state="restricted"] { --ev-color: var(--research-state-restricted); --ev-fill: linear-gradient(135deg, transparent 42%, currentColor 0 58%, transparent 0); --ev-border: 1.5px solid currentColor; }
 .ev-state[data-state="unavailable"] { --ev-color: var(--research-state-unavailable); --ev-radius: 1px; --ev-fill: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 0 3.5px); --ev-border: 1px solid currentColor; }
-.ev-gap { padding: var(--research-space-3) var(--research-space-4); border-left: 2px solid var(--ev-color, var(--research-state-unavailable)); background: repeating-linear-gradient(135deg, var(--research-bad-soft) 0 6px, transparent 6px 12px); color: var(--research-text-secondary); font-size: var(--research-size-label); line-height: 1.6; }
-/* The withheld board and fault notices are gaps: hatched, with their words. */
-.research-app .errbox { border: 1px solid var(--research-line); border-left: 2px solid var(--research-state-unavailable); border-radius: 0 var(--research-radius-panel) var(--research-radius-panel) 0; background: repeating-linear-gradient(135deg, var(--research-bad-soft) 0 6px, transparent 6px 12px), var(--research-surface); }
-.research-app .errbox[data-board-state="withheld"] { border-left-color: var(--research-state-restricted); background: repeating-linear-gradient(135deg, var(--research-warn-soft) 0 6px, transparent 6px 12px), var(--research-surface); }
-.research-app .faults { border: 1px solid var(--research-line); border-left: 2px solid var(--research-state-unavailable); background: repeating-linear-gradient(135deg, var(--research-bad-soft) 0 6px, transparent 6px 12px); color: var(--research-text); border-radius: 0 var(--research-radius-control) var(--research-radius-control) 0; }
+.ev-gap { padding: var(--research-space-3) var(--research-space-4); border: 1px solid var(--research-line); border-top-color: var(--ev-color, var(--research-state-unavailable)); border-radius: var(--research-radius-control); background: var(--research-surface); color: var(--research-text-secondary); font-size: var(--research-size-label); line-height: 1.6; }
+/* A missing reading is a gap: a hatched mark and its words, on a quiet ground. It never pulses and never reads as calm. */
+.research-app :is(.errbox, .faults) { border: 1px solid var(--research-line); border-radius: var(--research-radius-control); background: var(--research-surface); color: var(--research-text-secondary); animation: none; }
+.research-app .faults { position: relative; padding: 11px 14px 11px 36px; font: 13px/1.55 var(--research-font); }
+.research-app .faults::before { content: ""; position: absolute; left: 14px; top: 16px; width: 10px; height: 10px; border: 1px solid var(--research-state-unavailable); border-radius: 1px; background: repeating-linear-gradient(135deg, var(--research-state-unavailable) 0 1.5px, transparent 0 3.5px); }
+.research-app .faults a { color: var(--research-accent); }
+.research-app .errbox { border-top-color: var(--research-state-unavailable); }
+.research-app .errbox[data-board-state="withheld"] { border-top-color: var(--research-state-restricted); }
 
 /* ---- Phone: the row scrolls sideways, the tools menu opens fixed, a 16px gutter ---- */
 @media (max-width: 760px) {
@@ -152,8 +163,58 @@ html.research-interface .research-app h1 { font-family: var(--research-display);
   .research-app .today-reading > research-flow { width: 100%; max-width: 400px; }
   .research-app .today-reading__value { font-size: 38px; }
 }
+/* A heading stands first; the small line that used to stand over it follows as a sentence. */
+.research-app :is(h1, h2):has(+ .x-under) { margin-bottom: 0; }
+.research-app :is(h1, h2) + .x-under.x-under { max-width: 72ch; margin: 10px 0 20px; text-align: left; color: var(--research-muted); font: 14px/1.5 var(--research-font); letter-spacing: 0; text-transform: none; }
+
 /* Reduced motion is a designed variant: the same information, nothing moves. */
 @media (prefers-reduced-motion: reduce) {
   .research-app .tabview { animation: none; }
   .research-header .workspace-tools summary, .research-header :is(.workspace-tabs, .workspace-subtabs) .cmdk { transition: none; }
 }
+
+/* ---- Reading order: a title for the screen, a heading for each card, then the words ---- */
+.research-app .screen-head { padding: 26px 0 0; }
+.research-app .screen-head h1 { margin: 0; }
+.research-app .card h2 { font: 500 17px/1.35 var(--research-display); color: var(--research-text); }
+.research-app .card .sub { color: var(--research-text-secondary); font-size: 13px; line-height: 1.6; }
+.research-app .card .method { font-size: 12px; line-height: 1.65; }
+.research-app .stat .k, .research-app .kv .item .k { color: var(--research-muted); }
+.research-app .crunch { border: 1px solid var(--research-line); border-radius: var(--research-radius-control); background: none; font-size: 13px; line-height: 1.55; }
+.research-app .dive-layer { padding-top: 26px; }
+.research-app .dive-kicker { display: block; }
+.research-app .dive-kicker .k { margin: 0; font: 400 24px/1.25 var(--research-display); color: var(--research-text); }
+.research-app .dive-kicker .sub { max-width: 80ch; margin: 5px 0 0; color: var(--research-muted); font: 13px/1.6 var(--research-font); }
+.research-app :is(h3, h4):has(+ .x-under) { margin-bottom: 0; }
+.research-app :is(h3, h4) + .x-under.x-under { margin: 4px 0 12px; text-align: left; color: var(--research-muted); font: 13px/1.5 var(--research-font); letter-spacing: 0; text-transform: none; }
+.research-app small { font-size: max(12px, .9em); }
+@media (max-width: 900px) {
+  /* a table wider than its card is read by moving it, never cut */
+  .research-app .card table.mini { display: block; overflow-x: auto; scrollbar-width: thin; }
+  .research-app .card table.mini td:first-child { min-width: 88px; }
+}
+
+/* The sealed ledger by day (cards/LedgerDays.tsx) and the card around it. The sentence keeps the room of its longest version. */
+.research-app .ledger { margin: 14px 0 18px; }
+.research-app .ledger-read { display: grid; max-width: 78ch; margin: 0 0 14px; color: var(--research-text); font: 15px/1.55 var(--research-font); }
+.research-app .ledger-read > * { grid-area: 1 / 1; }
+.research-app .ledger-room { visibility: hidden; }
+.research-app .ledger-key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 12px; padding: 0; color: var(--research-text-secondary); font-size: 13px; list-style: none; }
+.research-app .ledger-key i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: var(--research-reference); }
+.research-app .ledger-key i.is-outside { background: var(--research-accent); }
+.research-app .ledger-plot svg { display: block; cursor: crosshair; touch-action: pan-y; }
+.research-app .ledger-plot path { fill: none; stroke: var(--research-line); }
+.research-app .ledger-plot .is-chained { stroke: var(--research-reference); }
+.research-app .ledger-plot .is-outside { stroke: var(--research-accent); }
+.research-app .ledger-plot .is-read { stroke: var(--research-text); }
+.research-app .ledger-plot text { fill: var(--research-muted); font: 12px var(--research-font); }
+.research-app .ledger-caption { padding: 14px 0 4px; color: var(--research-text-secondary); font-size: 13px; text-align: left; }
+.research-app .ledger-table td { white-space: nowrap; }
+.research-app .ledger-table td + td { padding-left: 14px; }
+.research-app .ledger-table th + th { padding-left: 14px; }
+.research-app .ledger-copy { min-width: 72px; min-height: 30px; padding: 4px 12px; border: 1px solid var(--research-line-strong); border-radius: var(--research-radius-control); background: none; color: var(--research-text-secondary); font: 12px var(--research-font); cursor: pointer; }
+.research-app .ledger-copy:hover { color: var(--research-text); }
+.research-app .ledger-part { margin: 26px 0 4px; color: var(--research-text); font: var(--research-weight-medium) 15px/1.4 var(--research-font); }
+.research-app .ledger-limits { display: grid; gap: 8px; max-width: 78ch; margin: 8px 0 0; padding: 0 0 0 18px; color: var(--research-text-secondary); font-size: 13px; line-height: 1.6; }
+.research-app .ledger-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 4px; font-size: 13px; }
+.research-app .ledger-links a { padding: 4px 0; color: var(--research-accent); }

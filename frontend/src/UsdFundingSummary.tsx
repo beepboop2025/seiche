@@ -37,7 +37,7 @@ export default function UsdFundingSummary({ snap, atlas }: { snap: unknown; atla
   return (
     <section className="usd-funding" aria-label="US dollar funding data">
       <header className="usd-funding__head">
-        <div><span>US DOLLAR FUNDING</span><h2>Rates, reserves and cash balances</h2></div>
+        <div><h2>Rates, reserves and cash balances</h2><p className="x-under">US dollar funding</p></div>
         <a href="#money%20markets">Open the full USD funding desk →</a>
       </header>
       <div className="usd-funding__grid">

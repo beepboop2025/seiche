@@ -497,8 +497,8 @@ export default function MarketSeriesExplorer() {
       <div className="ma-body">
         <header className="ma-hero" id="ma-surface">
           <div className="ma-hero__copy">
-            <span>Canonical market atlas · indexed observations</span>
             <h1 id="ma-title">Every market, with its evidence attached.</h1>
+            <p className="x-under">Canonical market atlas, indexed observations</p>
             <p>
               Money, capital, foreign-exchange, policy and liquidity instruments share one survey plane, without erasing native units, revision history, data rights, or the three clocks that make a value knowable.
             </p>
@@ -622,7 +622,7 @@ export default function MarketSeriesExplorer() {
 
             <section className="ma-workbench" aria-labelledby="ma-filters-title">
               <div className="ma-section-head">
-                <div><span>Survey controls</span><h2 id="ma-filters-title">Filter the instrument plane</h2></div>
+                <div><h2 id="ma-filters-title">Filter the instrument plane</h2><p className="x-under">Survey controls</p></div>
                 <p>Filters change the register and loaded observation record; they do not change evidence eligibility.</p>
               </div>
               <div className="ma-filters">
@@ -659,7 +659,7 @@ export default function MarketSeriesExplorer() {
 
             <section className="ma-transect" id="ma-transect" aria-labelledby="ma-transect-title">
               <div className="ma-section-head ma-section-head--chart">
-                <div><span>Bathymetric transect</span><h2 id="ma-transect-title">One instrument, in its native unit</h2></div>
+                <div><h2 id="ma-transect-title">One instrument, in its native unit</h2><p className="x-under">Bathymetric transect</p></div>
                 <label>
                   <span>Plotted instrument</span>
                   <select
@@ -679,7 +679,7 @@ export default function MarketSeriesExplorer() {
 
             <section className="ma-register" id="ma-register" aria-labelledby="ma-register-title">
               <div className="ma-section-head">
-                <div><span>Declared instruments</span><h2 id="ma-register-title">Rights-aware instrument register</h2></div>
+                <div><h2 id="ma-register-title">Rights-aware instrument register</h2><p className="x-under">Declared instruments</p></div>
                 <p>{filteredInstruments.length} of {seriesData.instruments.length} instruments shown</p>
               </div>
               <InstrumentRegister instruments={filteredInstruments} currency={seriesData.currency} />
@@ -687,7 +687,7 @@ export default function MarketSeriesExplorer() {
 
             <section className="ma-observations" id="ma-observations" aria-labelledby="ma-observations-title">
               <div className="ma-section-head">
-                <div><span>Canonical record</span><h2 id="ma-observations-title">Observation, publication and knowledge</h2></div>
+                <div><h2 id="ma-observations-title">Observation, publication and knowledge</h2><p className="x-under">Canonical record</p></div>
                 <p>{filteredObservations.length} of {seriesData.observations.length} loaded rows shown · newest event first</p>
               </div>
               <ObservationTable observations={filteredObservations} />

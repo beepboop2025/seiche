@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="research-interface" data-product="seiche">
+<html lang="en" class="research-interface" data-product="seiche" data-explore>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,20 +10,20 @@
   <link rel="stylesheet" href="/research-ui/research.css"><link rel="stylesheet" href="/research-ui/family-tokens.css"><link rel="stylesheet" href="/research-ui/seiche-pages.css"><style>
     :root { color-scheme: dark; --ink:var(--research-text); --muted:var(--research-text-secondary); --line:var(--research-line); --signal:var(--research-accent); --void:var(--research-bg); --panel:var(--research-surface); --mono:var(--research-code); --sans:var(--research-font); }
     * { box-sizing:border-box; }
-    body { min-height:100vh; margin:0; display:grid; place-items:center; background:radial-gradient(circle at 70% 20%,color-mix(in srgb, var(--research-accent) 8%, transparent),transparent 30rem),var(--void); color:var(--ink); font:15px/1.65 var(--sans); }
-    main { width:min(760px,calc(100% - 32px)); padding:48px; border:1px solid var(--line); border-radius:16px; background:var(--panel); }
-    .code { color:var(--signal); font:11px/1.4 var(--mono); letter-spacing:.12em; text-transform:uppercase; }
-    h1 { margin:12px 0 16px; font-size:clamp(38px,8vw,72px); font-weight:480; letter-spacing:-.05em; line-height:1; }
-    p { max-width:620px; color:var(--muted); }
-    nav { display:flex; flex-wrap:wrap; gap:10px; margin-top:30px; }
-    a { padding:10px 13px; border:1px solid var(--line); border-radius:8px; color:var(--signal); font:11px/1.4 var(--mono); text-decoration:none; }
-    a:hover { border-color:var(--signal); }
+    body { min-height:100vh; margin:0; background:var(--void); color:var(--ink); font:16px/1.6 var(--sans); }
+    main { width:min(1320px,calc(100% - 2 * clamp(20px,4vw,48px))); margin:0 auto; padding:clamp(56px,9vw,120px) 0; }
+    .code { color:var(--muted); font-size:15px; }
+    main h1 { margin:12px 0 18px; }
+    main p { max-width:60ch; margin:0; color:var(--muted); }
+    main nav { display:flex; flex-wrap:wrap; gap:10px; margin-top:32px; }
+    main a { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:6px; color:var(--ink); font-size:15px; text-decoration:none; }
+    main a:hover { border-color:var(--muted); }
   </style>
   <script src="/seiche-web.js" defer></script>
-</head>
+<link rel="stylesheet" href="/research-ui/explore/explore.css"><link rel="stylesheet" href="/research-ui/explore/pages.css"><script type="module" src="/research-ui/explore/main.js"></script></head>
 <body><a class="research-skip" href="#main">Skip to content</a><header class="research-header"><div class="research-mast"><a class="research-identity" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><path d="M7 17c5-8 9 8 14 0s7-5 8-2M7 23c5-8 9 8 14 0s7-5 8-2"/></svg><span><strong>Seiche</strong></span></a><nav class="research-network" aria-label="Products"><a href="https://liquilens.in/">LiquiLens</a><a href="/" aria-current="page">Seiche</a><a href="https://liquilens-undertow.com/">Undertow</a></nav><a class="research-api" href="/developers">API &amp; MCP</a></div><nav class="research-tabs" aria-label="Seiche sections"><a href="/">Overview</a><a href="/money-markets/">Money markets</a><a href="/markets/">Markets</a><a href="/gift-city/">India</a><a href="/articles/">Research</a><a href="https://liquilens.in/about/">Company</a></nav></header>
   <main id="main">
-    <span class="code">HTTP 404 / evidence route absent</span>
+    <span class="code">HTTP 404</span>
     <h1>This page is not in the ledger.</h1>
     <p>The requested URL does not resolve to a published Seiche surface. Nothing has been redirected or substituted, because a missing page should remain an explicit missing page.</p>
     <nav aria-label="Useful destinations">

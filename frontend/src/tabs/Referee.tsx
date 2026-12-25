@@ -39,7 +39,7 @@ function Tok({ v }: { v: string }) {
   const c = tokColor(v);
   return (
     <span style={{
-      fontFamily: "var(--mono)", fontSize: 10.5, letterSpacing: ".14em", fontWeight: 600,
+      fontFamily: "var(--mono)", fontSize: 12.5, fontWeight: 600,
       padding: "3px 9px", borderRadius: 6, border: `1px solid ${c}`, color: c, whiteSpace: "nowrap",
     }}>{v}</span>
   );
@@ -63,7 +63,7 @@ function CorrTable({ cells, horizons, title }: { cells: Any; horizons: number[];
 
 export default function Referee({ snap }: { snap: Any }) {
   const r = snap.deep?.refereegli ?? {};
-  if (!r.ok) return <div className="grid"><Fault name="REFEREE" reason={r.reason} span={12} /></div>;
+  if (!r.ok) return <div className="grid"><Fault name="The three claims" reason={r.reason} span={12} /></div>;
 
   const c1 = r.claim1 ?? {}, c2 = r.claim2 ?? {}, c3 = r.claim3 ?? {};
   const v1 = claim1Verdict(c1), v2 = claim2Verdict(c2), v3 = claim3Verdict(c3);

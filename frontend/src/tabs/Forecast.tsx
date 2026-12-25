@@ -15,12 +15,12 @@ const BUCKET_COLORS: Record<string, string> = {
 };
 
 function RiptideCard({ r }: { r: Any }) {
-  if (!r?.ok) return <Fault name="Riptide" reason={r?.reason} span={12} />;
+  if (!r?.ok) return <Fault name="Funding Pop" reason={r?.reason} span={12} />;
   const lv = r.live;
   const v = r.validation?.sticky ?? {};
   return (
     <div className="card span12">
-      <h2>Riptide ★</h2>
+      <h2>Funding Pop</h2>
       <div className="sub">
         the pop prognosis (the morning the spread pops): chop (calendar mechanics) or current
         (genuine scarcity)? discriminators: RRP co-sign, calendar, damping state
@@ -73,7 +73,7 @@ function BreakwaterCard({ b }: { b: Any }) {
   const t = b.revealed_threshold ?? {};
   return (
     <div className="card span12">
-      <h2>The Breakwater ★</h2>
+      <h2>The Breakwater</h2>
       <div className="sub">
         the rescuer modeled: every Fed intervention is a confession of where its pain threshold sat;
         nobody else instruments the goalie
@@ -124,7 +124,7 @@ function SwellCard({ s }: { s: Any }) {
   const settleDates = (s.curve ?? []).filter((r: Any) => r.settle_b >= s.settlement?.flag_b).map((r: Any) => r.date);
   return (
     <div className="card span12">
-      <h2>Swell Forecast ★</h2>
+      <h2>Swell Forecast</h2>
       <div className="sub">
         the funding-stress forward curve: P(SOFR−IORB pop ≥ x bp) for each of the next {s.horizon_bd} business
         days, from the public forcing calendar + the basin's damping state · a marine forecast for the plumbing
@@ -236,12 +236,12 @@ function PotentialSVG({ floor, popNow }: { floor: Any; popNow: number | null }) 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "150px", display: "block" }}>
       <line x1={evX} y1={PAD} x2={evX} y2={H - PAD} stroke={P.stress} strokeDasharray="3 4" strokeWidth={1} />
-      <text x={evX - 4} y={PAD + 10} fill={P.stress} fontSize={10} textAnchor="end" fontFamily="Inter, sans-serif">
+      <text x={evX - 4} y={PAD + 10} fill={P.stress} fontSize={11.5} textAnchor="end" fontFamily="Inter, sans-serif">
         event ≥10bp
       </text>
       <polyline points={pts} fill="none" stroke={P.slate} strokeWidth={1.6} />
       {ball && <circle cx={ball.x} cy={ball.y} r={4.5} fill={P.erosion} stroke={P.bg} strokeWidth={1} />}
-      <text x={PAD + 2} y={H - PAD - 2} fill={P.faint} fontSize={10} fontFamily="Inter, sans-serif">
+      <text x={PAD + 2} y={H - PAD - 2} fill={P.faint} fontSize={11.5} fontFamily="Inter, sans-serif">
         V(x): the basin floor · ● today
       </text>
     </svg>
@@ -257,7 +257,7 @@ function BathymetryCard({ b }: { b: Any }) {
   const mfpt = b.mfpt_bd;
   return (
     <div className="card span12">
-      <h2>Bathymetry ★</h2>
+      <h2>Bathymetry</h2>
       <div className="sub">
         the basin floor mapped from the water's motion: empirical Langevin potential, the
         Fokker-Planck↔Schrödinger energy spectrum, entropy production (the arrow of time), and the
@@ -326,7 +326,7 @@ export function TideTablesCard({ t }: { t: Any }) {
   for (const f of t.fan ?? []) rows.push([f.date, null, f.p10, f.p25, f.median, f.p75, f.p90]);
   return (
     <div className="card span12">
-      <h2>Tide Tables ★</h2>
+      <h2>Tide Tables</h2>
       <div className="sub">
         what happened next, the last {odds.n} times the water looked like this:
         {t.k} nearest analogs over all history (window {t.window_d}bd), no labels, no look-ahead

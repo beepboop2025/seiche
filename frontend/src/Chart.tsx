@@ -288,7 +288,7 @@ export default function Chart({ rows, series, height = 170, yLabel, refLine, vli
   // draws its own legend and cursor-free frame at card width, with fonts sized
   // for a 1200px social card instead of a 500px panel.
   const makeOpts = (width: number, h: number, forExport: boolean): uPlot.Options => {
-    const fontPx = forExport ? 12.5 : 10;
+    const fontPx = forExport ? 12.5 : 12;
     const font = `${fontPx}px Inter, sans-serif`;
 
     const drawHooks: ((u: uPlot) => void)[] = [];
@@ -531,7 +531,7 @@ export default function Chart({ rows, series, height = 170, yLabel, refLine, vli
     <figure className={`chartbox${expanded ? " chartbox--expanded" : ""}`}>
       {expanded && (
         <div className="chart-explorer-head">
-          <div><span>INTERACTIVE CHART</span><h2>{chartTitle}</h2></div>
+          <div><h2>{chartTitle}</h2><p className="x-under">Interactive chart</p></div>
           <button ref={closeRef} type="button" onClick={closeExplorer}>Close <kbd>Esc</kbd></button>
         </div>
       )}
@@ -559,7 +559,7 @@ export default function Chart({ rows, series, height = 170, yLabel, refLine, vli
             <button type="button" onClick={() => zoomBy(1.38)} aria-label="Zoom out" title="Zoom out · minus">−</button>
             <button type="button" onClick={() => zoomBy(0.72)} aria-label="Zoom in" title="Zoom in · plus">+</button>
             <button type="button" onClick={() => panBy(1)} aria-label="Pan later" title="Pan later · Right arrow">→</button>
-            <button type="button" onClick={resetZoom} aria-label="Reset chart zoom" title="Reset zoom · 0">RESET</button>
+            <button type="button" onClick={resetZoom} aria-label="Reset chart zoom" title="Reset zoom · 0">Reset</button>
             <button type="button" className="chart-expand" onClick={expanded ? closeExplorer : openExplorer} aria-label={expanded ? "Close chart explorer" : "Open chart explorer"}>
               {expanded ? "CLOSE" : "EXPLORE ↗"}
             </button>

@@ -16,13 +16,13 @@
 
 /* the shared Decomp, tightened for the glance density */
 .decomp.compact { min-width: 0; gap: 4px; }
-.decomp.compact .row { grid-template-columns: 86px 1fr 36px; gap: 8px; font-size: 10.5px; }
+.decomp.compact .row { grid-template-columns: 86px 1fr 36px; gap: 8px; font-size: 12px; }
 .decomp.compact .bar { height: 4px; }
 
 /* one-year composite sparkline with hover crosshair */
 .sparkbox { min-width: 0; }
 .spark-read {
-  font-family: var(--mono); font-size: 10px; letter-spacing: 0.03em;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0;
   color: var(--ghost); text-align: right; min-height: 13px;
   font-variant-numeric: tabular-nums;
 }
@@ -36,7 +36,7 @@
   display: flex; align-items: baseline; justify-content: space-between;
   gap: 12px; flex-wrap: wrap;
 }
-.odds-head .asof-inline { display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--ghost); }
+.odds-head .asof-inline { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ghost); }
 .odds-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
 .odd {
   border: 1px solid var(--panel-edge); border-radius: var(--r-md);
@@ -46,7 +46,7 @@
 .odd:nth-child(1) { animation-delay: 0.04s; }
 .odd:nth-child(2) { animation-delay: 0.08s; }
 .odd:nth-child(3) { animation-delay: 0.12s; }
-.odd .h { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.odd .h { font-size: 12px; letter-spacing: 0; color: var(--faint); }
 .odd .p {
   font-family: var(--mono); font-size: 22px; font-weight: 500;
   letter-spacing: -0.03em; color: var(--accent-bright); margin-top: 3px;
@@ -54,7 +54,7 @@
 
 /* ---- copy csv: the table.mini companion (also mounted by sibling tabs) --- */
 .copycsv {
-  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.06em;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0;
   color: var(--ghost); background: transparent; cursor: pointer;
   border: 1px solid var(--panel-edge-2); border-radius: 4px; padding: 1px 7px;
   transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);

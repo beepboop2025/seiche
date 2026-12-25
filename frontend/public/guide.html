@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="research-interface" data-product="seiche">
+<html lang="en" class="research-interface" data-product="seiche" data-explore>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- SITE-ICONS:START --><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><!-- SITE-ICONS:END -->
@@ -105,7 +105,7 @@
 <meta name="twitter:image" content="https://seiche.info/og2.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "How to read Seiche · the plain-English guide", "url": "https://seiche.info/guide", "description": "A no-jargon guide to Seiche, the free open source funding stress terminal. What the regime word means, how to use the board in three steps, and every engine name translated into plain English.", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Seiche", "url": "https://seiche.info/"}, "publisher": {"@type": "Organization", "name": "Seiche", "url": "https://seiche.info/", "parentOrganization": {"@type": "Organization", "name": "LiquiLens", "legalName": "LIQUILENS PRIVATE LIMITED", "url": "https://liquilens.in/"}}}</script>
 <script src="/seiche-web.js" defer></script>
-</head>
+<link rel="stylesheet" href="/research-ui/explore/explore.css"><link rel="stylesheet" href="/research-ui/explore/pages.css"><script type="module" src="/research-ui/explore/main.js"></script></head>
 <body><a class="research-skip" href="#main">Skip to content</a><header class="research-header"><div class="research-mast"><a class="research-identity" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><path d="M7 17c5-8 9 8 14 0s7-5 8-2M7 23c5-8 9 8 14 0s7-5 8-2"/></svg><span><strong>Seiche</strong></span></a><nav class="research-network" aria-label="Products"><a href="https://liquilens.in/">LiquiLens</a><a href="/" aria-current="page">Seiche</a><a href="https://liquilens-undertow.com/">Undertow</a></nav><a class="research-api" href="/developers">API &amp; MCP</a></div><nav class="research-tabs" aria-label="Seiche sections"><a href="/">Overview</a><a href="/money-markets/">Money markets</a><a href="/markets/">Markets</a><a href="/gift-city/">India</a><a href="/articles/" aria-current="page">Research</a><a href="https://liquilens.in/about/">Company</a></nav><nav class="research-subtabs" aria-label="Research"><a href="/articles/">Published research</a><a href="/investigations/">Investigations</a><a href="/dispatches/">Dispatches</a><a href="/methodology">Methodology</a><a href="/skeptic">Skeptic pack</a><a href="/use-cases">Use cases</a><a href="/questions/">Questions</a><a href="/guide" aria-current="page">Guide</a><a href="/#research">Research catalog</a></nav></header>
 
 <div class="top">
@@ -117,7 +117,7 @@
 <p class="lede">Seiche watches the plumbing of the dollar. When banks and funds start to run short of cash, that stress shows up in a few boring public numbers days or weeks before it reaches the news. Seiche reads those numbers every day and turns them into one plain reading: how much stress is building, and how close it is.</p>
 <p class="sub">This is the no-jargon guide. If a word on the board looks like a shipping term, it probably is, on purpose, and this page tells you what each one actually means.</p>
 
-<h2>Why this exists</h2>
+<div class="x-stage is-dollars" data-x-stage></div><h2>Why this exists</h2>
 <p>There are two shelves in liquidity intelligence. On one sit the official dashboards: FRED, the NY Fed, OFR, the FDIC. Raw series, no synthesis. On the other sits a Bloomberg terminal at roughly $32k a year for one seat. Between the shelves, nothing we've found that states a view and grades it in public. That gap is why this lab exists.</p>
 <p>The gap matters more now. With the ON RRP buffer drained, Treasury settlement lands on bank reserves directly. In the week of 29 July 2026, reserves fell $80.6B and the TGA rebuild took $73.4B of it; the ledger summed six legs to the dollar. That is not a forecast. It is the mechanism, on tape.</p>
 <p>One lab, three altitudes. Seiche reads the plumbing: reserves against a fitted demand curve, repo, the month end turn, a dated letter archive that called the regime. <a href="https://liquilens.in">LiquiLens</a> ranks the institutions standing on that plumbing: 532,073 US bank quarters of free FDIC call report data, with a current-amended construction-PIT diagnostic reporting 73.1% recall on 554 failures since 2008 and a 21.6-month median lead, as published on 19 November 2026; the current record is at <a href="https://liquilens.in/us/">liquilens.in/us</a>. <a href="https://liquilens-undertow.com">Undertow</a> maps the markets those institutions make, who provides depth in each segment and what an exit at position size costs today.</p>
@@ -146,7 +146,7 @@
 <p class="sub">That is enough to use Seiche well. The rest is depth for when you want it.</p>
 
 <h2>Pick your depth</h2>
-<p>The board has three depths: <b>GLANCE · DESK · DEEP</b>. It is the same board at each depth. <b>Glance</b> shows only the verdict and the one chart that matters, for a ten-second read. <b>Desk</b> is the working view. <b>Deep</b> adds the fine print: how every number is computed, under each panel. Your choice is remembered, and the <code>[</code> and <code>]</code> keys step shallower and deeper; you can also type GLANCE, DESK or DEEP in the command line (<code>/</code>). On any chart, drag to zoom into a period, hold <code>ctrl</code> (or pinch on a trackpad or phone) and scroll to zoom around the cursor, and double-click to reset.</p>
+<p>The board has three depths: <b>Glance, Desk and Deep</b>. It is the same board at each depth. <b>Glance</b> shows only the verdict and the one chart that matters, for a ten-second read. <b>Desk</b> is the working view. <b>Deep</b> adds the fine print: how every number is computed, under each panel. Your choice is remembered, and the <code>[</code> and <code>]</code> keys step shallower and deeper; you can also type GLANCE, DESK or DEEP in the command line (<code>/</code>). On any chart, drag to zoom into a period, hold <code>ctrl</code> (or pinch on a trackpad or phone) and scroll to zoom around the cursor, and double-click to reset.</p>
 
 <h2>What each tab shows you</h2>
 <dl class="tabs">

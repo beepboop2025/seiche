@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="research-interface" data-product="seiche">
+<html lang="en" class="research-interface" data-product="seiche" data-explore>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- SITE-ICONS:START --><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><!-- SITE-ICONS:END -->
@@ -116,7 +116,7 @@
   }
   </script>
   <script src="/seiche-web.js" defer></script>
-</head>
+<link rel="stylesheet" href="/research-ui/explore/explore.css"><link rel="stylesheet" href="/research-ui/explore/pages.css"><script type="module" src="/research-ui/explore/main.js"></script></head>
 <body><a class="research-skip" href="#main">Skip to content</a><header class="research-header"><div class="research-mast"><a class="research-identity" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><path d="M7 17c5-8 9 8 14 0s7-5 8-2M7 23c5-8 9 8 14 0s7-5 8-2"/></svg><span><strong>Seiche</strong></span></a><nav class="research-network" aria-label="Products"><a href="https://liquilens.in/">LiquiLens</a><a href="/" aria-current="page">Seiche</a><a href="https://liquilens-undertow.com/">Undertow</a></nav><a class="research-api" href="/developers">API &amp; MCP</a></div><nav class="research-tabs" aria-label="Seiche sections"><a href="/">Overview</a><a href="/money-markets/">Money markets</a><a href="/markets/" aria-current="page">Markets</a><a href="/gift-city/">India</a><a href="/articles/">Research</a><a href="https://liquilens.in/about/">Company</a></nav><nav class="research-subtabs" aria-label="Markets"><a href="/markets/">World markets</a><a href="/markets/forex/" aria-current="page">Forex</a><a href="/markets/capital-markets/">Capital markets</a><a href="/markets/china-macro/">China macro</a><a href="/#corpus">Market atlas</a><a href="/#workbench">Workbench</a></nav></header>
   <header class="shell topbar">
     <a class="wordmark" href="/">SEI<span>CHE</span></a>
@@ -135,8 +135,7 @@
     <article>
       <header class="hero">
         <div>
-          <p class="kicker">Foreign exchange / public reference ledger</p>
-          <h1>FX without the quotation fog.</h1>
+          <h1>FX without the quotation fog.</h1><p class="x-under">Foreign exchange, public reference ledger</p>
           <p class="lede">Twenty-two registered daily bilateral reference series. Three trade-weighted dollar indexes. The ledger records each source quote convention; a returned API observation adds its value, unit, source ID and as-of date without implying an executable market price.</p>
         </div>
         <aside class="receipt" aria-label="FX integration receipt">
@@ -146,7 +145,7 @@
         </aside>
       </header>
 
-      <dl class="pulse" aria-label="Forex coverage summary">
+      <div class="x-stage is-currencies" data-x-stage></div><dl class="pulse" aria-label="Forex coverage summary">
         <div><dt>Bilateral currencies</dt><dd>22</dd><small>USD reference legs</small></div>
         <div><dt>Dollar indexes</dt><dd>3</dd><small>broad / AFE / EME</small></div>
         <div><dt>Native cadence</dt><dd>1d</dd><small>publication days only</small></div>
@@ -156,7 +155,7 @@
 
       <section aria-labelledby="answer-title">
         <div class="section-head">
-          <div><span class="label">Direct answer</span><h2 id="answer-title">What the FX layer can establish</h2></div>
+          <div><h2 id="answer-title">What the FX layer can establish</h2><p class="x-under">Direct answer</p></div>
           <p>The ledger supports sourced statements about the direction and scale of daily bilateral currency moves, broad dollar conditions and cross-market transmission into public funding and materials context.</p>
         </div>
         <div class="answer-block">
@@ -167,7 +166,7 @@
 
       <section aria-labelledby="universe-title">
         <div class="section-head">
-          <div><span class="label">Registered universe</span><h2 id="universe-title">The 22-currency ledger</h2></div>
+          <div><h2 id="universe-title">The 22-currency ledger</h2><p class="x-under">Registered universe</p></div>
           <p><code>USD per local</code> means one unit of the local currency expressed in US dollars. <code>Local per USD</code> means local-currency units required for one US dollar. This ledger records the source publication convention; the unified REST and MCP responses normalize bilateral levels to <code>local per USD</code> and label that unit explicitly.</p>
         </div>
         <div class="table-wrap">
@@ -204,7 +203,7 @@
 
       <section aria-labelledby="indexes-title">
         <div class="section-head">
-          <div><span class="label">Dollar factor</span><h2 id="indexes-title">Three trade-weighted indexes</h2></div>
+          <div><h2 id="indexes-title">Three trade-weighted indexes</h2><p class="x-under">Dollar factor</p></div>
           <p>Bilateral pairs answer which currencies moved. The indexes answer whether the move resembles broad dollar pressure and which economic grouping carries it.</p>
         </div>
         <div class="table-wrap">
@@ -221,7 +220,7 @@
 
       <section aria-labelledby="normalization-title">
         <div class="section-head">
-          <div><span class="label">Method</span><h2 id="normalization-title">Document first, normalize for comparison</h2></div>
+          <div><h2 id="normalization-title">Document first, normalize for comparison</h2><p class="x-under">Method</p></div>
           <p>FX series can point in opposite numerical directions solely because their quote convention differs. The page records each source convention, while the unified API normalizes every bilateral level to local-currency units per US dollar for comparison.</p>
         </div>
         <dl class="clock-list">
@@ -234,7 +233,7 @@
 
       <section aria-labelledby="gaps-title">
         <div class="section-head">
-          <div><span class="label">Coverage frontier</span><h2 id="gaps-title">The forex market beyond H.10</h2></div>
+          <div><h2 id="gaps-title">The forex market beyond H.10</h2><p class="x-under">Coverage frontier</p></div>
           <p>A reference-rate panel is useful macro evidence, but the global FX market also includes instruments and market microstructure that cannot be inferred from a daily fixing.</p>
         </div>
         <div class="limitations">
@@ -247,7 +246,7 @@
 
       <section aria-labelledby="sources-title">
         <div class="section-head">
-          <div><span class="label">Source ledger</span><h2 id="sources-title">Primary and transport sources</h2></div>
+          <div><h2 id="sources-title">Primary and transport sources</h2><p class="x-under">Source ledger</p></div>
           <p>The Federal Reserve is the publishing authority for H.10. FRED is the public transport used by Seiche for these configured series. BIS is the official statistical source for broader international FX statistics.</p>
         </div>
         <div class="source-grid">
@@ -260,7 +259,7 @@
 
       <section aria-labelledby="api-title">
         <div class="section-head">
-          <div><span class="label">Retrieval</span><h2 id="api-title">Ask for forex, receive its boundary</h2></div>
+          <div><h2 id="api-title">Ask for forex, receive its boundary</h2><p class="x-under">Retrieval</p></div>
           <p>The world-markets contract returns the forex panel, indexes, source registry, status and methodology together. The older Estuary route remains the focused FX × materials transmission view.</p>
         </div>
         <div class="api-grid">
@@ -273,7 +272,7 @@
 
       <section aria-labelledby="faq-visible-title">
         <div class="section-head">
-          <div><span class="label">Frequently asked questions</span><h2 id="faq-visible-title">Use the reference panel correctly</h2></div>
+          <div><h2 id="faq-visible-title">Use the reference panel correctly</h2><p class="x-under">Frequently asked questions</p></div>
           <p>These visible answers are the same answers published in the page's structured FAQ data.</p>
         </div>
         <div class="limitations">
@@ -285,7 +284,7 @@
 
       <section aria-labelledby="cite-title">
         <div class="section-head">
-          <div><span class="label">Citation protocol</span><h2 id="cite-title">Quote the orientation</h2></div>
+          <div><h2 id="cite-title">Quote the orientation</h2><p class="x-under">Citation protocol</p></div>
           <p>An FX number without a pair convention can reverse the meaning of a move. Always retain the unit and source date.</p>
         </div>
         <div class="citation">

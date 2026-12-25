@@ -56,6 +56,7 @@ html.research-interface body { background: var(--research-bg); color: var(--rese
 @media (max-width: 760px) {
   html.research-interface :is(header.topbar, header.mast, body > .top, main > .top, header.support-header, body > header:not(.research-header)):not(:has(h1)) { margin-top: 8px; padding: 8px 16px; }
   html.research-interface body > nav[aria-label="Primary"] { padding: 0 16px; }
+  html.research-interface :is(header.topbar, .top) > nav { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
   html.research-interface * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

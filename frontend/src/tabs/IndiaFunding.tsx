@@ -41,14 +41,14 @@ export default function IndiaFunding({ data }: { data?: IndiaDesk }) {
   const y = (value: number) => 220 - (value - minimum) / (maximum - minimum) * 180;
   const selected = data.sections.find(item => item.id === section) || data.sections[0];
   return <section className="india-desk" aria-labelledby="india-title">
-    <div className="india-heading"><span>IN-INR · FUNDING → SOVEREIGN CURVE</span>
-      <h2 id="india-title">{data.headline}</h2>
+    <div className="india-heading"><h2 id="india-title">{data.headline}</h2>
+      <p className="x-under">The rupee, from funding to the sovereign curve</p>
       <p>{data.coverage.available} of {data.coverage.declared} declared series have observations; {data.coverage.current} are current under their source schedules.</p>
     </div>
     <div className="india-summary">
       <article><span>CALL − DATED REPO REFERENCE</span><strong>{number(data.policy_comparison.value_bp)} bp</strong>
         <p>{data.policy_comparison.interpretation}</p><small>Call: {data.policy_comparison.asof || "unavailable"} · policy reference: {data.policy_comparison.policy_asof || "unavailable"}</small></article>
-      <article><span>RBI NET INJECTION / ABSORPTION</span><strong>₹{number(data.liquidity_summary.net_injection_crore)} crore</strong>
+      <article><span>RBI's net injection or absorption</span><strong>₹{number(data.liquidity_summary.net_injection_crore)} crore</strong>
         <p>Positive means injection; negative means absorption.</p><small>{data.liquidity_summary.asof || "Observation unavailable"} · {words(data.liquidity_summary.direction)}</small></article>
       <article><span>MECHANISM · {words(data.mechanism.status).toUpperCase()}</span>
         <p>{data.mechanism.explanation}</p><small>Other explanations: {data.mechanism.alternative_explanations.join("; ")}.</small></article>

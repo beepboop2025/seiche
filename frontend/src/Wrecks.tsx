@@ -45,7 +45,7 @@ export default function Wrecks({ variant }: { variant: "card" | "free" }) {
     return variant === "card" ? (
       <div className="card span12">
         <h2>Wrecks: the crypto record</h2>
-        <div className="faults">unavailable: not computed on this deployment</div>
+        <div className="faults">No reading. Not computed on this deployment.</div>
       </div>
     ) : null;
   }
@@ -93,7 +93,7 @@ export default function Wrecks({ variant }: { variant: "card" | "free" }) {
   if (variant === "free") {
     return (
       <div className="free-proof">
-        <div className="free-kicker">THE CRYPTO RECORD · what the board read as crypto broke</div>
+        <div className="free-kicker">The crypto record: what the board read as crypto broke</div>
         <div className="dimsmall" style={{ marginBottom: 8 }}>
           Six labelled crypto stress episodes, reconstructed from final/current-vintage inputs dated
           through T−21 to T−0 business days: no transform lookahead, but not an as-published vintage

@@ -101,13 +101,13 @@ export default function Descent({ snap, onDone }: { snap: Any; onDone: () => voi
           aria-label="Skip the introduction and enter the terminal"
           style={{
             position: "absolute", top: 22, right: 26, pointerEvents: "auto", cursor: "pointer",
-            fontFamily: "var(--display)", fontSize: 11, fontWeight: 500, letterSpacing: "0.08em",
+            fontFamily: "var(--display)", fontSize: 12, fontWeight: 500,
             color: "var(--accent-bright)", background: "rgba(5, 6, 12, 0.62)",
             border: "1px solid var(--accent-deep)", borderRadius: 999, padding: "8px 18px",
             backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
           }}
         >
-          skip to the terminal <span aria-hidden="true" style={{ opacity: 0.55, fontSize: 9.5 }}>· esc</span>
+          skip to the terminal <span aria-hidden="true" style={{ opacity: 0.55, fontSize: 12.5 }}>· esc</span>
         </button>
 
         <div className="descent-gauge" aria-hidden="true">
@@ -120,7 +120,7 @@ export default function Descent({ snap, onDone }: { snap: Any; onDone: () => voi
         </div>
 
         <div className="descent-frame" ref={(el) => (frameEls.current[0] = el)}>
-          <div className="descent-kicker">THE SURFACE · what markets price</div>
+          <div className="descent-kicker">The surface: what markets price</div>
           <div className="descent-big">
             {fmt(c.value, 0)} <span className={`regime ${c.regime}`}>{c.regime}</span>
           </div>
@@ -140,7 +140,7 @@ export default function Descent({ snap, onDone }: { snap: Any; onDone: () => voi
         </div>
 
         <div className="descent-frame" ref={(el) => (frameEls.current[1] = el)}>
-          <div className="descent-kicker">THE PLUMBING · what the floor knows</div>
+          <div className="descent-kicker">The plumbing: what the floor knows</div>
           <div className="descent-big">
             {tell.tell > 0 ? "+" : ""}
             {fmt(tell.tell, 0)}
@@ -153,7 +153,7 @@ export default function Descent({ snap, onDone }: { snap: Any; onDone: () => voi
         </div>
 
         <div className="descent-frame" ref={(el) => (frameEls.current[2] = el)}>
-          <div className="descent-kicker">THE RECORD · why believe any of it</div>
+          <div className="descent-kicker">The record: why believe any of it</div>
           <div className="descent-big">
             {bt.recall != null ? `${fmt(bt.recall * 100, 0)}%` : "Unavailable"}
             <span className="descent-unit"> of spikes alerted early</span>

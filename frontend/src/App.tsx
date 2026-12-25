@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { API_BASE } from "./apiBase";
 import { authHeaders } from "./auth";
 import { BoardWithheldError, refreshBoardSources } from "./boardRequest";
+import { announceBoard } from "./boardFeed";
 import { apiCheckStatus } from "./snapshotStatus";
 import { Any } from "./lib";
 import { AppSkeleton, TabSkeleton } from "./Skeleton";
@@ -11,6 +12,7 @@ import { useDepth, DepthDial } from "./depth";
 import { useAttentionMarks } from "./attention";
 import { MotionProvider, MotionToggle } from "./motion/motionMode";
 import { tabSharePath } from "./shareRoutes";
+import ScreenHead from "./ScreenHead";
 import { TERMINAL_TABS as TABS, terminalTabFromHash, type TerminalTab as Tab } from "./productRoutes";
 
 const CommandPalette = lazy(() => import("./CommandPalette"));
@@ -190,6 +192,7 @@ function AppInner() {
           if (snapshot.current && Date.parse(data.generated_at) < Date.parse(snapshot.current.generated_at)) return;
           snapshot.current = data;
           setSnap(data); setLive(liveSource); setErr(null); setWithheld(false);
+          announceBoard("ready", data);
         },
       });
       if (epoch !== generation.current || controller.signal.aborted) return;
@@ -204,10 +207,11 @@ function AppInner() {
         snapshot.current = null;
         setSnap(null); setLive(false); setRefreshError(null);
         setWithheld(true); setErr(reason.message);
+        announceBoard("withheld");
         return;
       }
       const message = reason instanceof Error ? reason.message : "The source could not be refreshed.";
-      if (snapshot.current) setRefreshError(message); else setErr(message);
+      if (snapshot.current) setRefreshError(message); else { setErr(message); announceBoard("failed"); }
     } finally {
       if (pending.current === controller) pending.current = null;
     }
@@ -254,7 +258,7 @@ function AppInner() {
     };
   }, [compactDevice]);
 
-  // The command line: ⌘K / Ctrl+K anywhere, `/` outside inputs, Ctrl+1..9 tabs,
+  // The command line: ⌘K / Ctrl+K anywhere. `/` outside inputs finds a page, as on every other page. Ctrl+1..9 tabs,
   // `[` / `]` step the sounding shallower / deeper, `?` the shortcut overlay.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -265,7 +269,7 @@ function AppInner() {
         setPalette((p) => !p);
       } else if (e.key === "/" && !typing) {
         e.preventDefault();
-        setPalette(true);
+        document.dispatchEvent(new Event("seiche:open-find"));
       } else if (e.key === "?" && !typing) {
         e.preventDefault();
         setHelp((h) => !h);
@@ -310,7 +314,7 @@ function AppInner() {
   if (tab === "CORPUS" || tab === "DISPATCHES" || tab === "ACCOUNT") {
     return <main className="app research-app" id="main" data-tab={tab}>
       <Suspense fallback={<TabSkeleton />}>
-        {tab === "CORPUS" ? <Corpus /> : tab === "DISPATCHES" ? <Dispatches /> : <Account />}
+        {tab === "CORPUS" ? <Corpus /> : tab === "DISPATCHES" ? <Dispatches /> : <><ScreenHead tab="ACCOUNT" /><Account /></>}
       </Suspense></main>;
   }
   if (!snap && (tab === "TODAY" || tab === "SYSTEM")) {
@@ -344,12 +348,12 @@ function AppInner() {
   const compositeFaulted = compositeUnavailable || (c.dead_inputs?.length ?? 0) > 0
     || (compositeCoverage !== null && compositeCoverage < 100);
   const faultImpact = compositeUnavailable
-    ? `composite unavailable${c.reason ? `: ${c.reason}` : ""}`
+    ? `The composite is unavailable${c.reason ? `: ${c.reason}` : ""}`
     : compositeFaulted
-    ? `affected composite inputs degraded or dead; composite coverage${compositeCoverage === null ? " reduced" : ` reduced to ${compositeCoverage.toFixed(1)}%`}`
+    ? `Composite inputs that use it are degraded or missing${compositeCoverage === null ? ", and its coverage is reduced" : `; the composite covers ${compositeCoverage.toFixed(1)}% of its weights`}`
     : compositeCoverage === null
-      ? "dependent views may be degraded"
-      : `dependent views may be degraded; composite coverage remains ${compositeCoverage.toFixed(1)}%`;
+      ? "Views that depend on it may be degraded"
+      : `Views that depend on it may be degraded; the composite still covers ${compositeCoverage.toFixed(1)}% of its weights`;
   const tabCardPath = tabSharePath(tab);
 
   return (
@@ -367,7 +371,7 @@ function AppInner() {
           <div className="kshort" role="dialog" aria-label="keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
             <h2>Keyboard shortcuts</h2>
             <div className="row"><span>command line: function codes (BRD, FCT, SWELL…) or search</span><kbd>⌘K</kbd></div>
-            <div className="row"><span>command line (same)</span><kbd>/</kbd></div>
+            <div className="row"><span>find a page, a market, a currency or an article</span><kbd>/</kbd></div>
             <div className="row"><span>this panel</span><kbd>?</kbd></div>
             <div className="row"><span>sounding shallower / deeper (glance · desk · deep)</span><kbd>[ &nbsp; ]</kbd></div>
             <div className="row"><span>jump to tabs 1 to 9</span><kbd>Ctrl/⌘ 1 to 9</kbd></div>
@@ -386,8 +390,8 @@ function AppInner() {
 
       {snap.faults?.length > 0 && tab !== "SYSTEM" && (
         <div className="faults">
-          {snap.faults.length} source fault(s): {snap.faults.map((f: Any) => f.source).join(", ")}{"; "}
-          {faultImpact} (details in SYSTEM)
+          {snap.faults.length === 1 ? "One source has a fault" : `${snap.faults.length} sources have a fault`}: {snap.faults.map((f: Any) => f.source).join(", ")}.{" "}
+          {faultImpact}. <a href="#system">See every source and its clock</a>
         </div>
       )}
 
@@ -398,6 +402,8 @@ function AppInner() {
           data-share-path={tabCardPath ?? undefined}
           data-share-disabled={tabCardPath ? undefined : "true"}
         >
+          {/* These two open with a headline of their own whenever they have data. */}
+          {tab !== "FX×MATERIALS" && tab !== "OIL×FUNDING" && <ScreenHead tab={tab} />}
           {tab === "TODAY" && <Today snap={snap} live={live} />}
           {tab === "BOARD" && <Board snap={snap} live={live} />}
           {tab === "MONEY MARKETS" && <MoneyMarkets snap={snap} />}
@@ -424,22 +430,22 @@ function AppInner() {
 
       <aside className="network-rail" aria-labelledby="network-rail-title">
         <div className="network-rail__head">
-          <span>THE STRESS CHAIN</span>
+          <span>The stress chain</span>
           <strong id="network-rail-title">Follow the pressure after it leaves the plumbing.</strong>
         </div>
         <div className="network-rail__links">
           <a href="https://liquilens.in/">
-            <b>02 / INSTITUTION</b>
+            <b>Institutions</b>
             <span>LiquiLens</span>
             <small>See which lender should feel funding stress first.</small>
           </a>
           <a href="https://liquilens-undertow.com/">
-            <b>03 / MARKET</b>
+            <b>Markets</b>
             <span>Undertow</span>
             <small>See what a position-sized exit could cost.</small>
           </a>
           <a href="https://myquantdoesntspeakenglish.com/">
-            <b>04 / EDITORIAL WIRE</b>
+            <b>Plain English</b>
             <span>My Quant Doesn’t Speak English</span>
             <small>Read every Seiche, LiquiLens and Undertow dispatch together.</small>
           </a>
@@ -448,22 +454,22 @@ function AppInner() {
 
       <aside className="telegram-rail" aria-labelledby="telegram-rail-title">
         <div className="telegram-rail__head">
-          <span>THE SONAR INBOX</span>
+          <span>The sonar inbox</span>
           <strong id="telegram-rail-title">Choose the alert surface that matches the question.</strong>
           <small>Every destination is opt-in. The website shares no visitor data with Telegram.</small>
         </div>
         <div className="telegram-rail__links">
           <a className="primary" href="https://t.me/LiquidityLabDesk" target="_blank" rel="noopener noreferrer">
-            <b>FREE DAILY CHANNEL</b><span>@LiquidityLabDesk</span><small>One reviewed read across the whole stress chain.</small>
+            <b>Free daily channel</b><span>@LiquidityLabDesk</span><small>One reviewed read across the whole stress chain.</small>
           </a>
           <a href="https://t.me/seiche_desk_bot?start=site_ecosystem" target="_blank" rel="noopener noreferrer">
-            <b>THIS INSTRUMENT</b><span>@seiche_desk_bot</span><small>Funding regime, week ahead, sources, and the public record.</small>
+            <b>This instrument</b><span>@seiche_desk_bot</span><small>Funding regime, week ahead, sources, and the public record.</small>
           </a>
           <a href="https://t.me/LiquiLens_bot?start=seiche_ecosystem" target="_blank" rel="noopener noreferrer">
-            <b>INSTITUTIONS</b><span>@LiquiLens_bot</span><small>Which lender should feel the pressure first?</small>
+            <b>Institutions</b><span>@LiquiLens_bot</span><small>Which lender should feel the pressure first?</small>
           </a>
           <a href="https://t.me/undertow_LiquiLens_bot?start=ref_seiche_ecosystem" target="_blank" rel="noopener noreferrer">
-            <b>MARKET EXITS</b><span>@undertow_LiquiLens_bot</span><small>What could a position-sized exit cost?</small>
+            <b>Market exits</b><span>@undertow_LiquiLens_bot</span><small>What could a position-sized exit cost?</small>
           </a>
         </div>
       </aside>

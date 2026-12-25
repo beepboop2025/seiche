@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="research-interface" data-product="seiche">
+<html lang="en" class="research-interface" data-product="seiche" data-explore>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- SITE-ICONS:START --><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><!-- SITE-ICONS:END -->
@@ -156,7 +156,7 @@
   }
   </script>
   <script src="/seiche-web.js" defer></script>
-</head>
+<link rel="stylesheet" href="/research-ui/explore/explore.css"><link rel="stylesheet" href="/research-ui/explore/pages.css"><script type="module" src="/research-ui/explore/main.js"></script></head>
 <body><a class="research-skip" href="#main">Skip to content</a><header class="research-header"><div class="research-mast"><a class="research-identity" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><path d="M7 17c5-8 9 8 14 0s7-5 8-2M7 23c5-8 9 8 14 0s7-5 8-2"/></svg><span><strong>Seiche</strong></span></a><nav class="research-network" aria-label="Products"><a href="https://liquilens.in/">LiquiLens</a><a href="/" aria-current="page">Seiche</a><a href="https://liquilens-undertow.com/">Undertow</a></nav><a class="research-api" href="/developers">API &amp; MCP</a></div><nav class="research-tabs" aria-label="Seiche sections"><a href="/">Overview</a><a href="/money-markets/">Money markets</a><a href="/markets/" aria-current="page">Markets</a><a href="/gift-city/">India</a><a href="/articles/">Research</a><a href="https://liquilens.in/about/">Company</a></nav><nav class="research-subtabs" aria-label="Markets"><a href="/markets/" aria-current="page">World markets</a><a href="/markets/forex/">Forex</a><a href="/markets/capital-markets/">Capital markets</a><a href="/markets/china-macro/">China macro</a><a href="/#corpus">Market atlas</a><a href="/#workbench">Workbench</a></nav></header>
   <header class="shell topbar">
     <a class="wordmark" href="/">SEI<span>CHE</span></a>
@@ -175,8 +175,7 @@
     <article>
       <header class="hero">
         <div>
-          <p class="kicker">World markets / evidence atlas / schema v1</p>
-          <h1>One market is never just one market.</h1>
+          <h1>One market is never just one market.</h1><p class="x-under">World markets, evidence atlas, schema v1</p>
           <p class="lede">Seiche connects the price of cash, the price of currency and the price of duration, then keeps slower macro evidence in its own signed side projection. Money-market funding is the pressure source; forex is the transmission channel; capital markets are the balance-sheet expression. Evidence status, rights and clocks stay attached.</p>
         </div>
         <aside class="receipt" aria-label="Coverage receipt">
@@ -186,7 +185,7 @@
         </aside>
       </header>
 
-      <dl class="pulse" aria-label="Coverage summary">
+      <div class="x-stage is-markets" data-x-stage></div><dl class="pulse" aria-label="Coverage summary">
         <div><dt>Registered money-market packs</dt><dd>11</dd><small>live, reference and gap states</small></div>
         <div><dt>Registered FX reference series</dt><dd>22</dd><small>daily H.10 source series</small></div>
         <div><dt>China macro identities</dt><dd>4</dd><small>reviewed metadata; zero values</small></div>
@@ -196,7 +195,7 @@
 
       <section aria-labelledby="answer-title">
         <div class="section-head">
-          <div><span class="label">Direct answer</span><h2 id="answer-title">What Seiche covers</h2></div>
+          <div><h2 id="answer-title">What Seiche covers</h2><p class="x-under">Direct answer</p></div>
           <p>A useful financial-market answer needs more than a value. It needs to say whether the value was observed or inferred, when the publisher knew it, whether it may be redistributed, and what the evidence cannot establish.</p>
         </div>
         <div class="answer-block">
@@ -207,7 +206,7 @@
 
       <section aria-labelledby="domains-title">
         <div class="section-head">
-          <div><span class="label">Three market ledgers + one evidence sidecar</span><h2 id="domains-title">The market transmission map</h2></div>
+          <div><h2 id="domains-title">The market transmission map</h2><p class="x-under">Three market ledgers + one evidence sidecar</p></div>
           <p>These are not separate product silos. The unified response preserves each domain as its own bounded section so a model can select only the evidence relevant to the question.</p>
         </div>
         <div class="constellation">
@@ -266,7 +265,7 @@
 
       <section aria-labelledby="states-title">
         <div class="section-head">
-          <div><span class="label">Epistemic contract</span><h2 id="states-title">Five states, no false precision</h2></div>
+          <div><h2 id="states-title">Five states, no false precision</h2><p class="x-under">Epistemic contract</p></div>
           <p>Each returned world-markets section and source record declares one of these statuses. That lets a human or an AI distinguish a measured fact from an interpretation, a stable definition or a genuine evidence gap.</p>
         </div>
         <div class="ledger">
@@ -280,7 +279,7 @@
 
       <section aria-labelledby="clocks-title">
         <div class="section-head">
-          <div><span class="label">Temporal integrity</span><h2 id="clocks-title">A value has more than one time</h2></div>
+          <div><h2 id="clocks-title">A value has more than one time</h2><p class="x-under">Temporal integrity</p></div>
           <p>Market answers often fail because “latest” is treated as one timestamp. Seiche carries the distinct clocks needed to audit what was known and when.</p>
         </div>
         <dl class="clock-list">
@@ -293,7 +292,7 @@
 
       <section aria-labelledby="sources-title">
         <div class="section-head">
-          <div><span class="label">Primary publishers</span><h2 id="sources-title">The source spine</h2></div>
+          <div><h2 id="sources-title">The source spine</h2><p class="x-under">Primary publishers</p></div>
           <p>Seiche is the integration and interpretation layer. Observed facts retain direct links to their original public publishers.</p>
         </div>
         <div class="source-grid">
@@ -309,7 +308,7 @@
 
       <section aria-labelledby="api-title">
         <div class="section-head">
-          <div><span class="label">One contract, many readers</span><h2 id="api-title">Human page, REST and MCP</h2></div>
+          <div><h2 id="api-title">Human page, REST and MCP</h2><p class="x-under">One contract, many readers</p></div>
           <p>The same bounded worldview is exposed in three forms. Use the page for citation, REST for deterministic retrieval, and MCP when an agent should choose a relevant market section.</p>
         </div>
         <div class="api-grid">
@@ -322,7 +321,7 @@
 
       <section aria-labelledby="limits-title">
         <div class="section-head">
-          <div><span class="label">Boundary</span><h2 id="limits-title">What this atlas is not</h2></div>
+          <div><h2 id="limits-title">What this atlas is not</h2><p class="x-under">Boundary</p></div>
           <p>Dense coverage is useful only when its perimeter is visible. These limits apply to every page and machine response.</p>
         </div>
         <div class="limitations">
@@ -335,7 +334,7 @@
 
       <section aria-labelledby="faq-visible-title">
         <div class="section-head">
-          <div><span class="label">Frequently asked questions</span><h2 id="faq-visible-title">Scope before citation</h2></div>
+          <div><h2 id="faq-visible-title">Scope before citation</h2><p class="x-under">Frequently asked questions</p></div>
           <p>These visible answers are the same answers published in the page's structured FAQ data.</p>
         </div>
         <div class="limitations">
@@ -347,7 +346,7 @@
 
       <section aria-labelledby="cite-title">
         <div class="section-head">
-          <div><span class="label">Citation protocol</span><h2 id="cite-title">Cite the claim, clock and source</h2></div>
+          <div><h2 id="cite-title">Cite the claim, clock and source</h2><p class="x-under">Citation protocol</p></div>
           <p>For a general scope statement, cite this atlas. For a live numerical claim, also cite the API generation time, the observation's as-of time and the original publisher.</p>
         </div>
         <div class="citation">

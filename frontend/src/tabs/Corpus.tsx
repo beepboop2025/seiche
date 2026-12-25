@@ -352,8 +352,8 @@ export default function Corpus() {
     <section className="corpus-shell" aria-labelledby="corpus-title">
       <header className="corpus-hero">
         <div className="corpus-hero__copy">
-          <span>SEICHE MARKET ATLAS / HETZNER EVIDENCE LAKE</span>
           <h1 id="corpus-title">Descend from the whole market to the exact row.</h1>
+          <p className="x-under">Seiche market atlas</p>
           <p>
             Explore Seiche’s public money, forex and capital-market evidence as one navigable
             survey: markets, instruments, observations, BIS transmission flows, revisions,
@@ -366,16 +366,16 @@ export default function Corpus() {
           </div>
         </div>
         <div className="corpus-hero__clock">
-          <span>CATALOG GENERATED</span>
+          <span>Catalog generated</span>
           <Clock value={catalog?.generated_at} />
-          <span>BIS INVENTORY KNOWLEDGE</span>
+          <span>BIS inventory knowledge</span>
           <Clock value={catalog?.knowledge_time} />
           <small>Catalog-generation and BIS-inventory clocks are distinct; each row keeps its own evidence clocks.</small>
         </div>
       </header>
 
       <aside className="corpus-boundary" aria-label="Corpus permission boundary">
-        <b>READ THIS AS A CATALOG, NOT AN APPROVAL.</b>
+        <b>Read this as a catalog, not an approval.</b>
         <span>
           <code>train_candidate</code>, <code>evaluation_only</code>, <code>research_only</code>
           and every other data class remain descriptive classifications. Model, training,
@@ -396,10 +396,10 @@ export default function Corpus() {
       )}
 
       <div className="corpus-kpis corpus-transect" aria-label="Market atlas depth transect">
-        <a href="#canonical-market-series"><span>INDEXED OBSERVATIONS</span><strong>{seiche?.market_count ?? "Unavailable"} markets</strong><small>{seiche?.source_count === undefined ? "source count unavailable" : `${seiche.source_count} official source families`}</small></a>
-        <a href="#bis-observations-title"><span>BULK TRANSMISSION</span><strong>{bis?.flows ?? "Unavailable"} BIS flows</strong><small>{bis ? `${bis.bulk_flat ?? 0} bulk · ${bis.api_only ?? 0} API · ${bis.registry_only ?? 0} registry` : "inventory unavailable"}</small></a>
-        <a href="#corpus-datasets-title"><span>VERIFIED OBJECTS</span><strong>{engine?.verified_objects ?? engine?.objects ?? "Unavailable"} objects</strong><small>{engine?.attempts === undefined ? "attempt ledger unavailable" : `${engine.attempts.toLocaleString()} attempts · ${engine.recovered_objects ?? 0} recovered · ${engine.restricted?.collections ?? 0} restricted collections`}</small></a>
-        <a href="#corpus-exports-title"><span>EVIDENCE STATES</span><strong>{catalog?.evidence_classes?.length ?? "Unavailable"} states</strong><small>{catalog?.evidence_classes?.join(" · ") || "vocabulary unavailable"}</small></a>
+        <a href="#canonical-market-series"><span>Indexed observations</span><strong>{seiche?.market_count ?? "Unavailable"} markets</strong><small>{seiche?.source_count === undefined ? "source count unavailable" : `${seiche.source_count} official source families`}</small></a>
+        <a href="#bis-observations-title"><span>Bulk transmission</span><strong>{bis?.flows ?? "Unavailable"} BIS flows</strong><small>{bis ? `${bis.bulk_flat ?? 0} bulk · ${bis.api_only ?? 0} API · ${bis.registry_only ?? 0} registry` : "inventory unavailable"}</small></a>
+        <a href="#corpus-datasets-title"><span>Verified objects</span><strong>{engine?.verified_objects ?? engine?.objects ?? "Unavailable"} objects</strong><small>{engine?.attempts === undefined ? "attempt ledger unavailable" : `${engine.attempts.toLocaleString()} attempts · ${engine.recovered_objects ?? 0} recovered · ${engine.restricted?.collections ?? 0} restricted collections`}</small></a>
+        <a href="#corpus-exports-title"><span>Evidence states</span><strong>{catalog?.evidence_classes?.length ?? "Unavailable"} states</strong><small>{catalog?.evidence_classes?.join(" · ") || "vocabulary unavailable"}</small></a>
       </div>
 
       <div id="canonical-market-series"><MarketSeriesExplorer /></div>
@@ -417,7 +417,7 @@ export default function Corpus() {
 
       <div className="corpus-split">
         <section className="corpus-panel" aria-labelledby="corpus-markets-title" ref={marketSection}>
-          <header className="corpus-panel__head"><div><span>OBSERVED PARTITIONS</span><h2 id="corpus-markets-title">Seiche market lake</h2></div><a href={`${CORPUS_API_BASE}/v1/seiche/markets`}>Detailed JSON</a></header>
+          <header className="corpus-panel__head"><div><h2 id="corpus-markets-title">Seiche market lake</h2><p className="x-under">Observed partitions</p></div><a href={`${CORPUS_API_BASE}/v1/seiche/markets`}>Detailed JSON</a></header>
           {resources.markets.status === "idle" && (
             <div className="corpus-lazy-inventory">
               <p>Detailed file counts load only when this section approaches the viewport. The shallow catalog remains visible meanwhile.</p>
@@ -439,7 +439,7 @@ export default function Corpus() {
         </section>
 
         <section className="corpus-panel corpus-exports" aria-labelledby="corpus-exports-title">
-          <header className="corpus-panel__head"><div><span>PUBLICATION GATE</span><h2 id="corpus-exports-title">Product exports</h2></div></header>
+          <header className="corpus-panel__head"><div><h2 id="corpus-exports-title">Product exports</h2><p className="x-under">Publication gate</p></div></header>
           {resources.exports.status === "loading" && <p className="corpus-loading">Checking export grants…</p>}
           {resources.exports.status === "ready" && resources.exports.data.exports.map((entry) => {
             const downloadPath = safeCorpusExportHref(entry.download);
@@ -460,7 +460,7 @@ export default function Corpus() {
       </div>
 
       <footer className="corpus-footer">
-        <span>CANONICAL CONTRACT <code>{CORPUS_API_BASE}</code> · MCP <code>{CORPUS_API_BASE}/mcp</code></span>
+        <span>Canonical contract <code>{CORPUS_API_BASE}</code> · MCP <code>{CORPUS_API_BASE}/mcp</code></span>
         <p>Public research data and provenance, not investment advice or an executable quote.</p>
       </footer>
     </section>
