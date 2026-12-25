@@ -12,6 +12,7 @@ from copy import deepcopy
 import inspect
 import json
 from pathlib import Path
+import re
 
 import pandas as pd
 import pytest
@@ -1521,3 +1522,110 @@ def test_string_cache_saturation_and_long_identity_do_not_admit_restricted_data(
     assert not assemble._snapshot_contains_restricted_cfets(payload)
     payload["rows"].append({"source": "x" * 300 + "SHIBOR", "value": 1})
     assert assemble._snapshot_contains_restricted_cfets(payload)
+
+
+@pytest.fixture
+def walks(monkeypatch):
+    """How often the whole payload is really walked, with nothing remembered from other tests."""
+    monkeypatch.setattr(assemble, "_clean_contents", type(assemble._clean_contents)())
+    seen, real = [], assemble._walk_for_restricted_cfets
+
+    def counted(payload):
+        seen.append(payload)
+        return real(payload)
+
+    monkeypatch.setattr(assemble, "_walk_for_restricted_cfets", counted)
+    return seen
+
+
+def _board_of(rows: int = 40) -> dict:
+    return {"engines": {"harbors": {"rows": [{"source": "FRED", "value": float(i)} for i in range(rows)]}}}
+
+
+def test_a_clean_content_is_walked_once_and_any_change_is_walked_again(walks):
+    payload = _board_of()
+    for _ in range(5):
+        assert not assemble._snapshot_contains_restricted_cfets(payload)
+    assert not assemble._snapshot_contains_restricted_cfets(deepcopy(payload))
+    assert len(walks) == 1
+    payload["engines"]["harbors"]["rows"][-1]["value"] = 41.5
+    assert not assemble._snapshot_contains_restricted_cfets(payload)
+    assert len(walks) == 2
+
+
+def test_a_poisoned_content_is_walked_and_refused_every_time(walks):
+    payload = _board_of()
+    assert not assemble._snapshot_contains_restricted_cfets(payload)
+    payload["engines"]["harbors"]["rows"][7]["source"] = "SHIBOR"
+    for _ in range(3):
+        assert assemble._snapshot_contains_restricted_cfets(payload)
+    assert len(walks) == 4
+    payload["engines"]["harbors"]["rows"][7]["source"] = "FRED"
+    assert not assemble._snapshot_contains_restricted_cfets(payload)
+    assert len(walks) == 4
+
+
+@pytest.mark.parametrize("value", [pd.Timestamp("2026-12-25"), {1, 2}, object()])
+def test_what_is_not_plain_json_is_walked_on_every_read(walks, value):
+    payload = {**_board_of(3), "extra": value}
+    for _ in range(3):
+        assert not assemble._snapshot_contains_restricted_cfets(payload)
+    assert len(walks) == 3 and not assemble._clean_contents
+
+
+def test_a_board_with_missing_numbers_is_walked_once_too(walks):
+    payload = {**_board_of(3), "gap": float("nan"), "bound": float("inf")}
+    for _ in range(3):
+        assert not assemble._snapshot_contains_restricted_cfets(payload)
+    assert len(walks) == 1
+    for changed in (1.5, float("inf"), "NaN", None):
+        payload["gap"] = changed
+        assert not assemble._snapshot_contains_restricted_cfets(payload)
+    assert len(walks) == 5
+
+
+@pytest.mark.parametrize("kind", [list, tuple])
+def test_a_row_of_labels_is_refused_as_a_list_and_as_a_tuple(walks, kind):
+    assert assemble._snapshot_contains_restricted_cfets({"harbors": [], "rate_labels": kind(["US", "China"])})
+    assert not assemble._snapshot_contains_restricted_cfets({"harbors": [], "rate_labels": kind(["US", "Japan"])})
+
+
+def test_the_walk_tells_no_list_from_a_tuple():
+    # The digest cannot tell them apart, so neither may a rule of the walk.
+    source = inspect.getsource(assemble._walk_for_restricted_cfets)
+    assert not re.search(r"isinstance\(\s*\w+,\s*(list|tuple)\s*,?\s*\)", source)
+
+
+def test_a_payload_changed_during_the_walk_leaves_no_approval(monkeypatch, walks):
+    payload, counted = _board_of(), assemble._walk_for_restricted_cfets
+    payload["engines"]["harbors"]["rows"][3]["source"] = "SHIBOR"
+
+    def cleaned_meanwhile(value):
+        value["engines"]["harbors"]["rows"][3]["source"] = "FRED"
+        return counted(value)
+
+    monkeypatch.setattr(assemble, "_walk_for_restricted_cfets", cleaned_meanwhile)
+    assert not assemble._snapshot_contains_restricted_cfets(payload)
+    assert not assemble._clean_contents
+    monkeypatch.setattr(assemble, "_walk_for_restricted_cfets", counted)
+    payload["engines"]["harbors"]["rows"][3]["source"] = "SHIBOR"
+    assert assemble._snapshot_contains_restricted_cfets(payload)
+
+
+def test_only_a_few_digests_are_kept_and_never_a_payload(walks):
+    for rows in range(1, assemble._CLEAN_CONTENTS_KEPT + 10):
+        assert not assemble._snapshot_contains_restricted_cfets(_board_of(rows))
+    assert len(assemble._clean_contents) == assemble._CLEAN_CONTENTS_KEPT
+    assert all(isinstance(key, str) and len(key) == 64 and kept is None for key, kept in assemble._clean_contents.items())
+
+
+def test_reads_of_an_unchanged_board_do_not_walk_it_again(fake_snap, monkeypatch, walks):
+    monkeypatch.delenv("SEICHE_BOARD_AUTH", raising=False)
+    assemble._cache.clear()
+    assemble._cache.update(at=assemble.time.time(), payload=deepcopy(fake_snap), source="live")
+    with TestClient(api.app) as client:
+        assert client.get("/api/health").status_code == 200
+        first = len(walks)
+        for _ in range(3):
+            assert client.get("/api/health").status_code == 200
+    assert len(walks) == first

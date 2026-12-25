@@ -29,10 +29,12 @@ import math
 import os
 import re
 import subprocess
+import threading
 import time
 import traceback
 import unicodedata
 import urllib.parse
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -2371,7 +2373,58 @@ def _attest(day: str, record: dict) -> None:
 # Entry points
 # ---------------------------------------------------------------------------
 
+# The contents that were walked last and found clean, by their digest. Only the
+# digest is kept, never the payload, and never a restricted content: that one is
+# walked, and refused, every time.
+_CLEAN_CONTENTS_KEPT = 16
+_clean_contents: OrderedDict[str, None] = OrderedDict()
+_clean_contents_lock = threading.Lock()
+
+
+def _content_digest(payload: object) -> str | None:
+    """A digest of everything the walk can tell apart; None for anything but plain JSON.
+
+    Unlike a handoff's digest it accepts NaN and infinities, which a live board
+    may hold, and writes them down as what they are. JSON writes a tuple as a
+    list, so no rule of the walk may treat the two differently.
+    """
+
+    try:
+        text = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+        return hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()
+    except (TypeError, ValueError, RecursionError, RuntimeError):
+        return None
+
+
 def _snapshot_contains_restricted_cfets(payload: object) -> bool:
+    """Whether restricted data, or a row derived from it, stands anywhere in a payload.
+
+    Every public read asks this, on the one event loop that serves everybody,
+    and the walk over a whole board takes about half a second there. So the
+    walk is bound to the content: the digest is taken again on every call, one
+    changed value gives another digest and is walked at once, and only a content
+    that was already walked and found clean is let through on its digest.
+    """
+
+    digest = _content_digest(payload)
+    if digest is not None:
+        with _clean_contents_lock:
+            if digest in _clean_contents:
+                _clean_contents.move_to_end(digest)
+                return False
+    if _walk_for_restricted_cfets(payload):
+        return True
+    # Taken once more: a payload that changed during the walk must not leave its
+    # approval to the content it had before.
+    if digest is not None and _content_digest(payload) == digest:
+        with _clean_contents_lock:
+            _clean_contents[digest] = None
+            while len(_clean_contents) > _CLEAN_CONTENTS_KEPT:
+                _clean_contents.popitem(last=False)
+    return False
+
+
+def _walk_for_restricted_cfets(payload: object) -> bool:
     """Recursively detect restricted data identities and derived engine rows.
 
     Ordinary prose leaves are exempt unless their containing mapping is
@@ -2382,9 +2435,8 @@ def _snapshot_contains_restricted_cfets(payload: object) -> bool:
     that happens to discuss a benchmark.
     """
 
-    # Health and public reads must inspect the current structure on every call.
     # Reuse only pure classifications of short, immutable strings within this
-    # invocation; never retain an approval for a mutable payload between reads.
+    # invocation; an approval belongs to a content's digest, never to a payload.
     folded_cache: dict[str, str] = {}
     identifier_cache: dict[tuple[str, bool, bool], bool] = {}
     mirror_cache: dict[str, bool] = {}
@@ -2549,7 +2601,7 @@ def _snapshot_contains_restricted_cfets(payload: object) -> bool:
             return True
         rate_labels = value.get("rate_labels")
         if (
-            isinstance(rate_labels, list)
+            isinstance(rate_labels, (list, tuple))
             and ("harbors" in value or "rate_rows" in value)
             and any(str(label).upper() == "CHINA" for label in rate_labels)
         ):
