@@ -38,6 +38,16 @@ test("the operator JSON-LD carries the CIN and the DPIIT certificate with its ch
   assert.doesNotMatch(JSON.stringify(ids.DPIIT), OVERCLAIM);
 });
 
+test("search engines are told which accounts are Seiche's own, and the terminal footer links them", () => {
+  const seiche = graph().find((node) => node["@id"] === "https://seiche.info/#organization");
+  assert.deepEqual(seiche.sameAs, ["https://github.com/beepboop2025/seiche", "https://x.com/undertow_seiche",
+    "https://t.me/USFundingStress", "https://t.me/seiche_desk_bot"]);
+  const footer = terminal.match(/<div className="footer">[\s\S]*?<\/div>/)?.[0] ?? "";
+  for (const link of [...seiche.sameAs.slice(1), "https://t.me/LiquidityLabDesk", "https://liquilens.in/telegram/"]) {
+    assert.ok(footer.includes(`href="${link}"`), link);
+  }
+});
+
 test("the terminal footer names the recognition beside the operator and nothing more", () => {
   const footer = terminal.match(/<div className="footer">[\s\S]*?<\/div>/)?.[0] ?? "";
   const lines = [...footer.matchAll(/<span className="company-line">([^<]*)<\/span>/g)].map((m) => m[1]);

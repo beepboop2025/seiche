@@ -485,6 +485,9 @@ function AppInner() {
         <a href="/support" style={{ color: "var(--dim)" }}>support</a> ·{" "}
         <a href="https://t.me/seiche_desk_bot" style={{ color: "var(--dim)" }}>@seiche_desk_bot on Telegram</a> ·{" "}
         <a href="https://t.me/LiquidityLabDesk" style={{ color: "var(--dim)" }}>the daily read on Telegram</a> ·{" "}
+        <a href="https://t.me/USFundingStress" style={{ color: "var(--dim)" }}>US funding stress on Telegram</a> ·{" "}
+        <a href="https://x.com/undertow_seiche" style={{ color: "var(--dim)" }}>@undertow_seiche on X</a> ·{" "}
+        <a href="https://liquilens.in/telegram/" style={{ color: "var(--dim)" }}>all our accounts</a> ·{" "}
         <a href="/terms" style={{ color: "var(--faint)" }}>terms</a> ·{" "}
         <a href="/privacy" style={{ color: "var(--faint)" }}>privacy</a>
         <br />
