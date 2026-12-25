@@ -26,6 +26,7 @@ from time import monotonic
 from typing import Any
 
 from fastapi import Body, Depends, FastAPI, Header, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import (
     JSONResponse,
     PlainTextResponse,
@@ -2513,7 +2514,6 @@ def global_tide_v2(response: Response):
     }
 
 
-@app.get("/api/v2/money-markets")
 def global_money_markets_v2(response: Response):
     """Read a canonical, licence-aware atlas without collecting on request."""
 
@@ -2598,8 +2598,74 @@ def global_money_markets_v2(response: Response):
     payload["read_faults"] = read_faults
     if read_faults:
         payload["status"] = "PARTIAL"
-    response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=240"
+    response.headers["Cache-Control"] = _ATLAS_CACHE_CONTROL
     return sanitize_public_fault_payload(payload)
+
+
+# ---- the atlas, kept ready -----------------------------------------------------
+# Building it reads three years of twenty markets: 8 to 22 seconds on the
+# production host on 25 December 2026. Every request built its own, and more than
+# half of the readers had gone before it came. Now one build serves everybody who
+# asks, and its finished bytes are kept. For five minutes they are sent as they
+# are: 60 + 240 seconds is what Cache-Control has always let a cache do here.
+# Up to the board's own limit they are still sent at once, while one new build
+# runs. Older ones are never sent. The answer states when it was built.
+
+_ATLAS_CACHE_CONTROL = "public, max-age=60, stale-while-revalidate=240"
+_ATLAS_RENEW_S = 300.0
+_ATLAS_KEEP_S = assemble.CACHE_MIN * 60.0
+_atlas_kept: dict[str, Any] | None = None
+_atlas_build: asyncio.Task[dict[str, Any]] | None = None
+
+
+def _build_atlas_wire() -> dict[str, Any]:
+    begun = monotonic()
+    payload = global_money_markets_v2(Response())
+    body = JSONResponse(jsonable_encoder(payload)).body
+    return {"at": begun, "body": body, "gz": gzip.compress(body, 6),
+            "whole": not payload["read_faults"]}
+
+
+async def _renew_atlas() -> dict[str, Any]:
+    global _atlas_kept
+    wire = await asyncio.to_thread(_build_atlas_wire)
+    # An answer that could not read every market is sent to those who waited for
+    # it and never kept, and it ends the older one too: a fault is not hidden
+    # behind a better answer from before.
+    _atlas_kept = wire if wire["whole"] else None
+    return wire
+
+
+def _note_atlas_fault(task: asyncio.Task[dict[str, Any]]) -> None:
+    if not task.cancelled() and task.exception() is not None:
+        logging.getLogger("seiche.api").error("canonical atlas build failed", exc_info=task.exception())
+
+
+def _atlas_under_way() -> asyncio.Task[dict[str, Any]]:
+    """The one build that is running, or a new one."""
+    global _atlas_build
+    loop = asyncio.get_running_loop()
+    if _atlas_build is None or _atlas_build.done() or _atlas_build.get_loop() is not loop:
+        _atlas_build = loop.create_task(_renew_atlas(), name="seiche-atlas")
+        _atlas_build.add_done_callback(_note_atlas_fault)
+    return _atlas_build
+
+
+@app.get("/api/v2/money-markets")
+async def global_money_markets_kept(request: Request) -> Response:
+    """The canonical, licence-aware atlas, sent from its last finished build."""
+    kept = _atlas_kept
+    if kept is None or monotonic() - kept["at"] >= _ATLAS_KEEP_S:
+        # Shielded: a reader who gives up must not end the build for the others.
+        kept = await asyncio.shield(_atlas_under_way())
+    elif monotonic() - kept["at"] >= _ATLAS_RENEW_S:
+        _atlas_under_way()
+    headers = {"Cache-Control": _ATLAS_CACHE_CONTROL, "Vary": "Accept-Encoding",
+               "Age": str(int(monotonic() - kept["at"]))}
+    if "gzip" in (request.headers.get("accept-encoding") or "").lower():
+        return Response(content=kept["gz"], media_type="application/json",
+                        headers={**headers, "Content-Encoding": "gzip"})
+    return Response(content=kept["body"], media_type="application/json", headers=headers)
 
 
 def _completed_world_markets_snapshot() -> dict[str, Any] | None:

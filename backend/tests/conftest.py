@@ -6,6 +6,8 @@ works regardless of the working directory pytest is invoked from (the box runs
 `pytest backend/tests` from the repo root, where `tests` is not importable).
 """
 
+import sys
+
 import pytest
 
 
@@ -288,3 +290,12 @@ def fake_snap():
 @pytest.fixture()
 def asof_snap():
     return _ASOF_SNAP
+
+
+@pytest.fixture(autouse=True)
+def _no_atlas_kept_between_tests():
+    """The API keeps its finished atlas for minutes; no test may read another's."""
+    api = sys.modules.get("seiche.api")
+    if api is not None and hasattr(api, "_atlas_kept"):
+        api._atlas_kept = api._atlas_build = None
+    yield
