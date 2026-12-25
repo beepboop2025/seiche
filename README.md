@@ -1,5 +1,7 @@
 # SEICHE
 
+Free on Telegram: [US dollar funding, a card a day and every change of state](https://t.me/USFundingStress) · On X: [@undertow_seiche](https://x.com/undertow_seiche) · [All our accounts](https://liquilens.in/telegram/)
+
 ## Release scope: 28 October 2026
 
 Eight public research tools are available: `source_rights_status`, `money_market_context`, `market_workbench`, `world_markets_context`, `gift_city_context`, `gold_inventory_carry`, `research_network`, `data_health`.
