@@ -20,7 +20,7 @@ html[data-explore] :is(.x-graph, .x-stage, .x-clock, .x-tools, .x-tabs, .x-find)
 .x-graph.has-near .x-lines path:not(.is-near, .is-lit) { opacity: .35; }
 .x-graph .x-lines path.is-near { stroke: var(--research-text); opacity: 1; }
 .x-graph .x-lines path.is-lit { stroke: var(--x-lit); opacity: 1; }
-.x-graph.is-still .x-lines path { animation: none; stroke-dashoffset: 0; }
+.x-graph.is-still .x-lines path, :root[data-motion="paused"] .x-graph .x-lines path { animation: none; stroke-dashoffset: 0; }      /* a page told to hold still gets its lines drawn, not held back */
 @keyframes x-draw { to { stroke-dashoffset: 0; } }
 .x-core { position: absolute; left: 50%; top: calc(var(--x-tall, 430px) / 2); width: 0; height: 0; }
 .x-core i { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--x-quiet); background: radial-gradient(circle, var(--research-text) 0 6px, transparent 6.5px 12px, rgba(242,241,236,.5) 12.5px 13px, transparent 13.5px) #000; }
@@ -35,6 +35,7 @@ html[data-explore] .x-graph li > :is(a, button, span) { position: static; displa
 .x-graph li.is-left i { right: -4.5px; }
 .x-graph li.is-right i { left: -4.5px; }
 .x-graph li b { display: block; font-size: 14px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.x-graph li > a > b { color: var(--research-text); }
 .x-graph li small { display: block; margin-top: 2px; color: var(--research-muted); font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere; }
 .x-graph li small.is-code { font-size: 11.5px; letter-spacing: -.01em; }
 .x-graph li > :is(a, button):hover i { border-color: var(--research-text); background: var(--research-text); }
@@ -53,15 +54,17 @@ html[data-explore] .x-graph li > :is(a, button, span) { position: static; displa
 /* a drawing across the page */
 .x-stage { min-height: var(--x-room, 800px); padding: clamp(30px, 3.4vw, 48px) 0; border-top: 1px solid var(--research-line); }
 .x-stage + .x-stage { border-top: 1px solid var(--research-line); }
-.x-head { display: grid; gap: 12px clamp(32px, 4.4vw, 72px); margin-bottom: 22px; }
+.x-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px clamp(32px, 4.4vw, 72px); margin-bottom: 22px; }
 html[data-explore] .x-stage .x-head h2 { margin: 0; font-family: var(--research-display); font-size: clamp(27px, 3vw, 44px); font-weight: 300; line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; }
 html[data-explore] .x-stage .x-head h3 { margin: 0; font-size: 18px; font-weight: 500; }
 .x-stage .x-second { margin: 34px 0 14px; align-items: baseline; }
 .x-stage .x-second .x-read { min-height: 0; }
 .x-read { min-height: 3.1em; margin: 0; max-width: 72ch; color: var(--research-muted); font-size: 15.5px; line-height: 1.55; }
 .x-read b { color: var(--research-text); font-weight: 550; }
+.x-read .x-who { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.x-read .x-who a:focus-visible { outline-offset: -2px; }
 html[data-explore] .x-read a { color: var(--x-lit); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-@media (min-width: 900px) { .x-head { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: end; } }
+@media (min-width: 900px) { .x-head { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: first baseline; } }
 .x-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 14px; }
 .x-choices { display: flex; flex-wrap: wrap; padding: 3px; gap: 2px; border: 1px solid var(--research-line); border-radius: 6px; background: var(--research-surface); }
 html[data-explore] .x-choices button { min-height: 36px; padding: 6px 13px; border-radius: 4px; color: var(--research-muted); font-size: 13.5px; }
@@ -72,6 +75,13 @@ html[data-explore] .x-chips button, html[data-explore] .x-play { min-height: 36p
 html[data-explore] :is(.x-chips button, .x-play):hover { border-color: var(--research-text); }
 html[data-explore] .x-chips button[aria-pressed=true] { border-color: var(--x-lit); background: rgba(171,199,255,.12); color: var(--x-lit); }
 html[data-explore] .x-chips .is-clear { border-color: transparent; color: var(--research-muted); }
+.x-chips .is-off { visibility: hidden; }
+/* facts that come and go stand on one line that scrolls, so the picture under them stays where it is */
+@media (max-width: 760px) {
+  .x-chips.is-line { flex: 1 0 100%; flex-wrap: nowrap; min-height: 52px; margin: -6px; padding: 6px; overflow-x: auto; scrollbar-width: none; }
+  .x-chips.is-line::-webkit-scrollbar { display: none; }
+  .x-chips.is-line > * { flex: none; }
+}
 .x-plot { position: relative; min-width: 0; }
 .x-plot canvas { display: block; width: 100%; cursor: pointer; touch-action: pan-y; }
 .x-plot svg, .x-strips svg { display: block; max-width: 100%; touch-action: pan-y; }
@@ -141,8 +151,16 @@ html[data-explore] .x-clock.is-lead { padding: 26px 0 30px; border-block: 1px so
 html[data-explore] .x-clock.is-lead > h2 { font-size: 15px; font-weight: 500; letter-spacing: 0; }
 html[data-explore] .x-clock.is-lead { min-height: 226px; }
 html[data-explore] .x-clock.is-lead .x-read { min-height: 3.1em; }
-main:not(.shell, .wrap, .hub-shell, .lc, .ss, .investor-page, .usage-report, .resource-guide, .research-page, :has(> .copy), :has(> :is(header, .intro, .opening)), .family-page:has(> main > section:not([class]) > h2) > main) > :is(.x-clock, .x-links, .x-stage), body > :is(.x-clock, .x-links, .x-stage), #record > .x-stage { width: min(1320px, calc(100% - 2 * var(--x-gutter))); margin-inline: auto; }
+main:not(.shell, .wrap, .hub-shell, .lc, .investor-page, .usage-report, .resource-guide, .research-page, :has(> .copy), :has(> :is(header, .intro, .opening)), .family-page:has(> main > section:not([class]) > h2) > main) > :is(.x-clock, .x-links, .x-stage), body > :is(.x-clock, .x-links, .x-stage), #record > .x-stage { width: min(1320px, calc(100% - 2 * var(--x-gutter))); margin-inline: auto; }
 .x-graph.is-wide { max-width: 860px; margin-inline: auto; }
+/* beside the heading, where the page leaves that room empty: placed over nothing, so no text moves */
+@media (min-width: 1180px) {
+  /* an opening that ran the whole width of the page: a readable line, and room for that drawing */
+  html[data-explore] body.family-page > header:not(.research-header, .mast) > :is(p, ul, details), html[data-explore] main.shell > .hero > :is(p, details, .actions), html[data-explore] body header.hero.hero.hero > .wrap > p, html[data-explore] body main > .intro.intro.intro > p, html[data-explore] main#main > header > p, html[data-explore] .hub-hero > p { max-width: min(760px, calc(100vw - 2 * var(--x-gutter) - 460px)); }
+}
+html[data-explore] body .x-links.x-links.x-links.is-beside { display: block; position: absolute; min-height: 0; max-width: none; margin: 0; padding: 0; border: 0; background: none; }
+.x-links.is-beside > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.x-links.is-beside > .x-graph { max-width: none; margin: 0; }
 
 /* the map beside an article */
 .x-rail { position: relative; font-family: var(--research-font); }
@@ -169,13 +187,11 @@ html[data-explore] .x-near { background-color: rgba(171,199,255,.16); box-shadow
 .x-said { margin: 0; padding-bottom: 11px; color: var(--research-muted); font-size: 13px; }
 .x-facets { flex: 1 0 100%; display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; gap: 4px 16px; }
 .x-facets > span { color: var(--research-muted); font-size: 13px; }
-.x-facet { display: flex; gap: 2px; min-width: 0; }
-html[data-explore] .x-facet button { flex: 1 1 0; min-width: 30px; height: 40px; padding: 4px 8px; overflow: hidden; background: #171b22; text-align: left; line-height: 1.2; }
-.x-facet button:first-child { border-radius: 4px 0 0 4px; }
-.x-facet button:last-child { border-radius: 0 4px 4px 0; }
-.x-facet b, .x-facet small { display: block; overflow: hidden; white-space: nowrap; text-overflow: clip; font-size: 12px; font-weight: 500; }
-.x-facet small { color: var(--research-muted); font-weight: 400; }
-html[data-explore] .x-facet button:hover { background: #222833; }
+.x-facet { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+html[data-explore] .x-facet button { flex: 1 1 auto; min-width: max-content; max-width: 100%; height: 40px; padding: 4px 10px; overflow: hidden; border-radius: 4px; background: linear-gradient(90deg, #262e3b var(--share), #14171c 0); text-align: left; line-height: 1.2; }
+.x-facet b, .x-facet small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; font-weight: 500; }
+.x-facet small { color: #aeb3bb; font-weight: 400; }
+html[data-explore] .x-facet button:hover { box-shadow: inset 0 0 0 1px #5d636d; }
 .x-facet.has-choice button { opacity: .5; }
 html[data-explore] .x-facet button[aria-pressed=true] { background: var(--x-lit); color: #000; opacity: 1; }
 .x-facet button[aria-pressed=true] small { color: #1b2740; }
@@ -196,9 +212,12 @@ tr:hover .x-amount i { background: var(--x-lit); }
 /* the bar that follows the reader */
 .x-tabs { position: fixed; inset: 0 0 auto; z-index: 70; display: flex; align-items: stretch; gap: 22px; height: 52px; padding: 0 max(var(--x-gutter), calc((100vw - 1320px) / 2)); border-bottom: 1px solid var(--research-line); background: rgba(0,0,0,.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); transform: translateY(-101%); visibility: hidden; transition: transform 180ms cubic-bezier(.2, .7, .2, 1), visibility 0s 180ms; }
 .x-tabs.is-up { transform: none; visibility: visible; transition: transform 180ms cubic-bezier(.2, .7, .2, 1), visibility 0s; }
+html:has(> body > .x-tabs.is-up) .ls-score .ls-now { top: 52px; }        /* the strips' own reading line stands under the bar */
+html[data-explore] [data-x-part][tabindex="-1"]:focus { outline: none; }        /* where the reader lands, not something to press */
 html[data-explore] .x-tabs .x-who { display: block; flex: 0 1 auto; max-width: 28vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 550; }
 .x-parts { position: relative; flex: 1 1 0; min-width: 0; display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; }
 .x-parts::-webkit-scrollbar { display: none; }
+.x-tabs .x-parts::after { content: ""; flex: 0 0 16px; }        /* the last name clears the fade at the strip's end */
 html[data-explore] .x-parts button { flex: 0 0 auto; padding: 2px 0 0; border-bottom: 2px solid transparent; color: var(--research-muted); font-size: 13px; white-space: nowrap; }
 html[data-explore] .x-parts button:hover { color: var(--research-text); }
 html[data-explore] .x-parts button[aria-current] { color: var(--research-text); border-bottom-color: var(--research-text); }
@@ -249,6 +268,7 @@ html[data-explore] .family-page > header.mast nav a:hover { color: var(--researc
   .x-graph li.is-left { padding-right: 12px; }
   .x-graph li.is-right { padding-left: 12px; }
   html[data-explore] :is(.x-choices, .x-chips) button { min-height: 40px; }
+  html[data-explore] .x-choices button { padding: 6px 10px; }
   .x-facets { grid-template-columns: minmax(0, 1fr); }
   .x-tabs { gap: 14px; }
   html[data-explore] .x-tabs .x-who { max-width: 38vw; }

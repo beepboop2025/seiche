@@ -88,6 +88,34 @@ export function onWidth(node, draw) {
   }).observe(node);
 }
 
+// The thing a drawing is read for: its name on a line of its own, cut where it is too long, and a link where it has a page.
+// So every answer takes about the same room, whatever a name is like.
+export const who = (name, path = null) => el("b", { class: "x-who" }, path ? el("a", { href: path, text: name }) : name);
+
+// What a drawing says changes under the reader's hand and nothing below it may move, so its place keeps the height of its
+// tallest version. A version is a text or the parts of a sentence; the longest ones are laid out once, hidden, and measured.
+export function still(node, versions) {
+  const size = (parts) => parts.reduce((sum, part) => sum + (part.className === "x-who" ? 0 : (part.textContent ?? String(part)).length), 0);
+  const longest = versions.map((one) => [one].flat().filter(Boolean)).map((parts) => [size(parts), parts]).sort((a, b) => b[0] - a[0]).slice(0, 24);
+  const hold = () => {
+    const wide = node.getBoundingClientRect().width;
+    if (!wide) return;
+    const rack = el("div", { style: { position: "absolute", visibility: "hidden", width: `${wide}px` } }, longest.map(([, parts]) => {
+      const copy = node.cloneNode();
+      copy.style.minHeight = "";
+      copy.append(...parts.map((part) => part.cloneNode?.(true) ?? String(part)));
+      return copy;
+    }));
+    node.after(rack);
+    const tall = Math.max(...[...rack.children].map((copy) => copy.getBoundingClientRect().height));
+    rack.remove();
+    node.style.minHeight = `${Math.ceil(tall)}px`;
+  };
+  hold();
+  onWidth(node, () => requestAnimationFrame(hold));
+  document.fonts?.ready.then(hold);
+}
+
 // Take the reader to a part of the page and show which one it is.
 export function goTo(node) {
   if (!node) return;
@@ -97,6 +125,20 @@ export function goTo(node) {
   node.classList.add("x-found");
   if (!node.hasAttribute("tabindex")) node.setAttribute("tabindex", "-1");
   node.focus({ preventScroll: true });
+}
+
+// Go to a part of a page that still grows while its drawings load: the part is held in place until the reader moves.
+let release = () => {};
+export function land(node) {
+  release();
+  if (!node) return;
+  const go = () => node.scrollIntoView({ block: "start", behavior: "instant" }), watch = new ResizeObserver(go), moves = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const quit = () => { watch.disconnect(); moves.forEach((kind) => removeEventListener(kind, quit)); };
+  go();
+  moves.forEach((kind) => addEventListener(kind, quit, { passive: true }));
+  watch.observe(document.body);
+  setTimeout(quit, 6000);
+  release = quit;
 }
 
 export function choices(label, options, chosen, pick) {

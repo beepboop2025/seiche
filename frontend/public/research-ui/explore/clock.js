@@ -1,6 +1,6 @@
 // Shared with liquilens.in: change it there, then run scripts/sync_explore.py.
 // Every date the page prints, on one line. A mark is a date; its words are the page's own sentence around it.
-import { day, el, goTo, longDate, onWidth, svg } from "./dom.js";
+import { day, el, goTo, longDate, onWidth, still, svg } from "./dom.js";
 
 const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const SHORT = LONG.map((name) => name.slice(0, 3));
@@ -54,12 +54,12 @@ export function drawClock(main, place, title = "Every date on this page") {
   let chosen = list.findLastIndex((one) => one.iso <= now);
   if (chosen < 0) chosen = 0;
   const marks = list.map((one, i) => el("button", { type: "button", tabindex: i === chosen ? "0" : "-1", class: one.iso > now ? "is-ahead" : null, "aria-label": longDate(one.iso), onclick: () => { pick(i); goTo(list[i].places[0].block); }, onpointerenter: () => pick(i), onfocus: () => pick(i) }));
+  const told = (one) => [el("b", { text: longDate(one.iso) + (one.iso > now ? ", still ahead" : "") }), " ", one.places[0].text, " ",
+    el("button", { type: "button", class: "x-link", text: one.places.length > 1 ? `Show it on the page (${one.places.length} places)` : "Show it on the page", onclick: () => goTo(one.places[0].block) })];
   function pick(i) {
     chosen = i;
     marks.forEach((mark, k) => { mark.classList.toggle("is-on", k === i); mark.setAttribute("tabindex", k === i ? "0" : "-1"); });
-    const one = list[i];
-    read.replaceChildren(el("b", { text: longDate(one.iso) + (one.iso > now ? ", still ahead" : "") }), " ", one.places[0].text, " ",
-      el("button", { type: "button", class: "x-link", text: one.places.length > 1 ? `Show it on the page (${one.places.length} places)` : "Show it on the page", onclick: () => goTo(one.places[0].block) }));
+    read.replaceChildren(...told(list[i]));
   }
   plot.addEventListener("keydown", (event) => {
     const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
@@ -98,6 +98,7 @@ export function drawClock(main, place, title = "Every date on this page") {
   });
   place(holder);
   pick(chosen);
+  still(read, list.map(told));
   return holder;
 }
 

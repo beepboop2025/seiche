@@ -23,7 +23,7 @@ const VENDORED = [
   ["public/research-ui/research.css", "bb10f8141177510140ae8dbd7fc5c8a1e504e446"],
   ["src/family-tokens.css", "ba1c78e2c2eab22d9435beb5e90013bdbbd0d095"],
   ["public/research-ui/family-tokens.css", "ba1c78e2c2eab22d9435beb5e90013bdbbd0d095"],
-  ["public/research-ui/context.js", "ee3bca05a61e5fbdce0b60cab07d9c59adef3c28"],
+  ["public/research-ui/context.js", "cf4d6ee6da3469e52639d2e558a3c97f55204e65"],
 ];
 
 test("vendored family files are byte for byte the blobs their headers name", () => {

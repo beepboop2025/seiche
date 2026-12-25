@@ -3,9 +3,12 @@
 // about it on the right. Every line is a fact or a link the page itself carries.
 import { calm, el, onWidth, svg } from "./dom.js";
 
+// A long word in a name may break after a sign or before a capital, not in the middle of a syllable.
+const loose = (text) => text.replace(/\S{15,}/g, (word) => word.replace(/[a-z0-9](?=[A-Z])|[_/.@-](?=\w)/g, "$&\u200b"));
+
 // node: { side: "left" | "right", name, note, weight } and at most one of press (a switch, with lit), act (a button) and href
-// row is the room one name takes; rows is how many the drawing keeps room for, so its middle stays where it is.
-export function drawGraph(holder, { name, note, nodes, label, hint, row = 62, rows = 0 }) {
+// row is the room one name takes; rows is how many the drawing keeps room for, so its middle stays where it is; least is how tall it is with few names.
+export function drawGraph(holder, { name, note, nodes, label, hint, row = 62, rows = 0, least = 0 }) {
   const sides = { left: nodes.filter((n) => n.side === "left"), right: nodes.filter((n) => n.side === "right") };
   if (!sides.left.length && !sides.right.length) return null;
   const lines = svg("svg", { class: "x-lines", "aria-hidden": "true", focusable: "false" });
@@ -13,7 +16,7 @@ export function drawGraph(holder, { name, note, nodes, label, hint, row = 62, ro
   const list = el("ul", { "aria-label": label });
   const heaviest = Math.max(...nodes.map((n) => n.weight || 0));
   const items = nodes.map((node, i) => {
-    const body = [el("i", { "aria-hidden": "true" }), el("b", { text: node.name }), node.note ? el("small", { class: node.code ? "is-code" : null, text: node.note }) : null];
+    const body = [el("i", { "aria-hidden": "true" }), el("b", { text: loose(node.name) }), node.note ? el("small", { class: node.code ? "is-code" : null, text: node.note }) : null];
     const mark = node.press
       ? el("button", { type: "button", "aria-pressed": String(Boolean(node.lit)), onclick: () => { const on = mark.getAttribute("aria-pressed") !== "true"; mark.setAttribute("aria-pressed", String(on)); path.classList.toggle("is-lit", on); node.press(on); } }, body)
       : node.act ? el("button", { type: "button", class: node.more ? "is-more" : null, onclick: node.act }, body)
@@ -42,7 +45,7 @@ export function drawGraph(holder, { name, note, nodes, label, hint, row = 62, ro
     // A name that breaks over several lines asks for more room, so two neighbours never run into each other.
     const apart = ["left", "right"].map((side) => items.filter((one) => one.node.side === side).map((one) => one.item.offsetHeight))
       .flatMap((high) => high.slice(1).map((one, i) => Math.ceil((one + high[i]) / 2) - 2));
-    const room = Math.max(row, ...apart), tall = Math.max(width < 420 ? 330 : 400, rows * row, most * room);
+    const room = Math.max(row, ...apart), tall = Math.max(least || (width < 420 ? 330 : 400), rows * row, most * room);
     holder.style.setProperty("--x-tall", `${tall}px`);
     lines.setAttribute("viewBox", `0 0 ${width} ${tall}`);
     lines.setAttribute("width", width);
@@ -57,6 +60,8 @@ export function drawGraph(holder, { name, note, nodes, label, hint, row = 62, ro
       });
     }
   };
+  const now = Math.round(holder.getBoundingClientRect().width);
+  if (now > 80) place(now);
   onWidth(holder, place);
   return { say(...parts) { said.replaceChildren(...parts); }, press(name, on) { const one = items.find((i) => i.node.name === name); if (one) { one.mark.setAttribute("aria-pressed", String(on)); one.path.classList.toggle("is-lit", on); } } };
 }

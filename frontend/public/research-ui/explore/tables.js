@@ -60,9 +60,9 @@ function bars(rows, index, column, whole) {
   return true;
 }
 
-// A row of blocks, as wide as the number of rows they hold: choose one to see only its rows.
+// A row of blocks, each with its whole name and filled as far as its share of the rows: choose one to see only its rows.
 function facet(name, kinds, pick) {
-  const all = [...kinds].sort((a, b) => b[1] - a[1]), shown = all.slice(0, 7), rest = all.slice(7);
+  const all = [...kinds].sort((a, b) => b[1] - a[1]), shown = all.slice(0, 7), rest = all.slice(7), total = all.reduce((sum, [, n]) => sum + n, 0);
   const holder = el("div", { class: "x-facet", role: "group", "aria-label": name }), blocks = [];
   let chosen = null;
   const add = (text, n, test) => {
@@ -73,6 +73,7 @@ function facet(name, kinds, pick) {
       pick(chosen ? test : null);
     } }, el("b", { text: text || "Not printed" }), el("small", { text: count(n) }));
     block.style.setProperty("flex-grow", String(n));
+    block.style.setProperty("--share", `${(n / total) * 100}%`);
     blocks.push(block);
   };
   shown.forEach(([text, n]) => add(text, n, (cell) => cell === text));
@@ -129,7 +130,8 @@ export function upgrade(table) {
     return button;
   });
 
-  if (rows.length < MANY) return true;
+  // A table whose page searches it itself keeps that search: two of them over the same rows would undo each other.
+  if (rows.length < MANY || table.matches("[data-rbi-list]")) return true;
   // Find and light: only for long tables.
   let asked = [], tests = new Map();
   const said = el("p", { class: "x-said", "aria-live": "polite" });

@@ -1,6 +1,6 @@
 /* VENDORED. Source: beepboop2025/liquilens-site research-ui/context.js at commit
-   dc3bdec46de6327bf5243b403fb223f2b0ab71dc (main, after PR #310 and #311), blob
-   ee3bca05a61e5fbdce0b60cab07d9c59adef3c28. Every byte after this comment is that blob,
+   2ddd0072f6334fc5272801f34b13f328627e95a2 (main, PR #460), blob
+   cf4d6ee6da3469e52639d2e558a3c97f55204e65. Every byte after this comment is that blob,
    unedited. Do not edit here: re-vendor from the source (and update this header) whenever
    the family file changes. On Seiche pages it reads no API: return link, prefetch, current tab. */
 /* One institution context across every tab.
@@ -64,9 +64,17 @@ export function prefetchable(href, base) {
     here = new URL(base);
   } catch { return false; }
   if (url.origin !== here.origin || !/^https?:$/.test(url.protocol)) return false;
+  // The lender check sends nothing that is typed, and a link in its answer names the company that was typed.
+  if (here.pathname.startsWith('/lender-check/')) return false;
   if (url.pathname === here.pathname && url.search === here.search) return false;
   return /\/$|\.html$/.test(url.pathname);
 }
+
+/**
+ * Whether a link stands in an answer to something the reader typed. Fetching it ahead would tell the server what was typed
+ * before anybody opened it. Such answers carry ph-no-capture, the class that keeps the visit counter from reading them too.
+ */
+export const answersTyped = link => Boolean(link.closest('.ph-no-capture'));
 
 function readName(slug) {
   try { return sessionStorage.getItem(NAME_KEY + slug) || ''; } catch { return ''; }
@@ -196,7 +204,7 @@ function prefetchOnIntent() {
   const done = new Set();
   const hint = event => {
     const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-    if (!link || link.target === '_blank' || link.hasAttribute('download') || done.size >= 24) return;
+    if (!link || link.target === '_blank' || link.hasAttribute('download') || answersTyped(link) || done.size >= 24) return;
     if (!prefetchable(link.href, location.href)) return;
     const url = new URL(link.href, location.href);
     url.hash = '';

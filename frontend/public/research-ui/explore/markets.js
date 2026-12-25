@@ -1,7 +1,7 @@
 // Overnight money in ten markets, each against its own central bank. A row is a market: what overnight money costs, what
 // the central bank sets, and where today stands in that market's own past. Levels in different currencies stand side by
 // side and are never ranked, so the rows keep the API's own order. Pressing a row opens that market day by day.
-import { el, longDate, onWidth, svg } from "./dom.js";
+import { el, longDate, onWidth, still, svg } from "./dom.js";
 import { bars, heights, spans, steps } from "./funding-days.js";
 import { again, asSet, ask, credits, percent, points, signedPoints, silent, why } from "./rates.js";
 import { brief, daily, dayOf, daysTable, drawStrips, isoOf, standing, termsOf } from "./strips.js";
@@ -80,7 +80,9 @@ export async function drawMarkets(holder) {
   }
   function fill() {
     const found = new Map(answer.markets.map((market) => [market.market_id, reading(market, decided[market.market_id])])), all = shells.map(({ id }) => found.get(id)).filter(Boolean), most = top(all);
+    const told = (one) => [el("b", { text: `${one.name}. ` }), sentence(one)];
     read.textContent = idle;
+    still(read, [idle, ...all.map(told)]);        // the longest sentence keeps its room, so no row moves under a finger
     shells.forEach(({ id, row, plot, gap, past, when }) => {
       const one = found.get(id);
       if (!one) { gap.textContent = "Not in this answer"; row.disabled = true; return; }
@@ -88,7 +90,7 @@ export async function drawMarkets(holder) {
       gap.replaceChildren(...(one.gap ? [el("b", { class: one.gap.value > .05 ? "is-over" : null, text: signedPoints(one.gap.value) }), el("small", { text: `${called(one.bank)}${one.gap.on === one.night?.on ? "" : `, ${brief(one.gap.on, false)}`}` })] : [el("small", { text: one.night ? "No rate to compare with" : "No overnight rate shown" })]));
       past.replaceChildren(...(one.past ? [meter(one.past.value), el("small", { text: `${lower(one.past.value)} of days in ${spell(one.past.window)} were lower` })] : []));
       row.setAttribute("aria-label", `${one.name}. ${sentence(one)} Press to open its history.`);
-      const tell = () => read.replaceChildren(el("b", { text: `${one.name}. ` }), sentence(one));
+      const tell = () => read.replaceChildren(...told(one));
       row.addEventListener("pointerenter", tell);
       row.addEventListener("focus", tell);
       row.addEventListener("click", () => { shells.forEach((other) => other.row.setAttribute("aria-pressed", String(other.row === row))); open(one); });
