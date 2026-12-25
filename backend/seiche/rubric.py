@@ -144,13 +144,12 @@ def self_grade() -> dict:
              "data that now grades it. Disclosed, but not separated."),
         _row("held_out_evaluation", PARTIAL,
              "The genuinely held out sample is the live record since first "
-             "publication: the PIT ledger commits one record per day per "
-             "stream, and the attest layer signs each committed record "
-             "(Ed25519) and anchors it to Bitcoin through OpenTimestamps, so "
-             "a post publication reading is sealed before its outcome. The "
-             "backtest window itself is not held out: the design saw it. The "
-             "true out of sample record is the attested one, and it is still "
-             "short."),
+             "publication: every published reading is chained in the order it "
+             "came out, so a post publication reading is sealed before its "
+             "outcome. Not every reading also has a signature or an outside "
+             "proof of its date; /api/notary says which. The backtest window "
+             "itself is not held out: the design saw it. The true out of "
+             "sample record is the sealed one, and it is still short."),
         _row("universe_definition", PASS,
              "Every input is a registered SeriesSpec in config.py with "
              "mnemonic, source ID, fetch start and native lag. The funding "
@@ -189,8 +188,8 @@ def self_grade() -> dict:
         _row("verdict_revision_policy", PASS,
              "Published readings are append only: the notary hash chains "
              "every reading so editing any past day breaks every link after "
-             "it, and the attest layer makes a rewrite attributable "
-             "(signature) and undatable (Bitcoin anchor). The referee, "
+             "it, a signed day cannot be denied, and a reading with an "
+             "outside proof cannot be backdated. The referee, "
              "methodology and skeptic pages carry dated changelogs, and the "
              "PROOF page's stated contract is that unimpressive numbers "
              "publish anyway."),

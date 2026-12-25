@@ -426,9 +426,10 @@ and forecasts are context, not evidence of stress now.</p>
 <ul>
 <li>Every published reading is frozen into a forward-accruing as-published
 record the moment it is computed. No later recomputation can revise it.</li>
-<li>Each reading is hashed into a tamper-evident chain and anchored to
-Bitcoin via OpenTimestamps; anyone can verify at <code>/api/notary</code>
-that no past reading was altered or backdated.</li>
+<li>Each reading is hashed into a tamper-evident chain; anyone can verify at
+<code>/api/notary</code> that no past reading was altered. The same address
+says for each reading whether an outside proof of its date exists: a receipt
+from a public time calendar, or a way into a Bitcoin block.</li>
 <li>Historical replays (the Time Machine) use final-vintage data and say so
 in the payload. Weekly aggregates are lightly revised versus what was on
 screens that day; the replay never pretends otherwise.</li>
