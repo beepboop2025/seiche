@@ -395,6 +395,29 @@ def test_page_chrome_has_no_dashes(repo):
     assert "—" not in sm and "–" not in sm
 
 
+def test_two_letters_with_the_same_reading_still_describe_themselves_differently():
+    from seiche.dispatch_pages import _letter_snippet
+
+    summary = ("The board reads 45 out of 100, EROSION; the dated reserve path contributes 11.0 points; "
+               "the pooled five-business-day event read is 6.4%; plumbing leads market pricing by +47 "
+               "percentile points. The index is +0.0 against the last published letter.")
+    first, second = _letter_snippet("2026-09-14", summary), _letter_snippet("2026-09-15", summary)
+    assert first != second
+    assert first == ("14 September 2026: The board reads 45 out of 100, EROSION; the dated reserve path "
+                     "contributes 11.0 points; the pooled five-business-day event read is 6.4%.")
+    # Nothing is cut inside a figure or a word, and a short or unbroken summary stays whole.
+    assert len(first) <= 160 and first.removeprefix("14 September 2026: ").rstrip(".") in summary
+    assert _letter_snippet("2026-06-01", "Archive.") == "1 June 2026: Archive."
+    assert _letter_snippet("undated", "Archive.") == "Archive."
+    unbroken = "word " * 60
+    assert _letter_snippet("2026-06-01", unbroken) == "1 June 2026: " + unbroken.strip()
+
+    meta = {"slug": "x", "title": "t", "date": "2026-09-14", "tag": "EROSION", "summary": summary}
+    page = render_letter_page(meta, "body", None)
+    assert f'<meta name="description" content="{first}">' in page
+    assert f'<p class="lede">{summary}</p>' in page, "the reader still gets the whole summary"
+
+
 def test_package_block_names_this_release_and_no_other_products_version():
     """The block is rendered by the release it describes, so it cannot name an older one.
 

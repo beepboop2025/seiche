@@ -80,7 +80,7 @@ def render(catalog, page):
     related = "".join(f"<li>{link(pair)}</li>" for pair in page["related"])
     limits = "".join(f"<li>{esc(item)}</li>" for item in page["limits"])
     letter = page["letter"]
-    schema = {"@context": "https://schema.org", "@type": "Article", "headline": page["title"], "description": page["description"], "url": canonical, "mainEntityOfPage": canonical, "datePublished": catalog["published_on"], "dateModified": catalog["reviewed_on"], "author": {"@type": "Organization", "name": brand, "url": origin + "/"}, "publisher": {"@type": "Organization", "name": "LIQUILENS PRIVATE LIMITED", "url": "https://liquilens.in/about/"}, "image": image_url}
+    schema = {"@context": "https://schema.org", "@type": "Article", "headline": page["title"], "description": page["description"], "url": canonical, "mainEntityOfPage": canonical, "datePublished": catalog["published_on"], "dateModified": catalog["reviewed_on"], "author": {"@type": "Organization", "name": brand, "url": origin + "/"}, "publisher": {"@type": "Organization", "@id": "https://liquilens.in/#org", "name": "LIQUILENS PRIVATE LIMITED", "url": "https://liquilens.in/about/"}, "image": image_url}
     live_script = '<script src="/questions/exit-research.js" defer></script>' if brand == "Undertow" else ""
     # Seiche's one page-count loader (frontend/public/seiche-web.js), on its own line.
     site_script = SEICHE_WEB + "\n" if brand == "Seiche" else ""

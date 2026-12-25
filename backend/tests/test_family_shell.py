@@ -11,7 +11,9 @@ does run, and hold the backend's copy of the header to the frontend's.
 
 from __future__ import annotations
 
+import html
 import importlib.util
+import json
 import re
 from pathlib import Path
 
@@ -247,3 +249,26 @@ def test_each_generated_page_sits_under_research(pages, name, label):
     assert current[:2] == ["Seiche", "Research"], name
     assert current[2:] == ([label] if label else []), name
     assert pages[name].count('<nav class="research-subtabs" aria-label="Research">') == 1, name
+
+
+@pytest.mark.parametrize("name", ["methodology", "skeptic", "ampleness"])
+def test_each_generated_page_names_itself_to_search_engines_and_shared_links(pages, name):
+    """One title and one summary, short enough to be shown whole, reach the result, the preview and the crawler."""
+    head = pages[f"{name}.html"].partition("</head>")[0]
+    url = f"https://seiche.info/{name}"
+
+    def field(pattern: str) -> str:
+        found = re.findall(pattern, head)
+        assert len(found) == 1, (name, pattern)
+        return html.unescape(found[0])
+
+    title = field(r"<title>([^<]*)</title>")
+    summary = field(r'<meta name="description" content="([^"]*)">')
+    assert "Seiche" in title and len(title) <= 65 and 100 <= len(summary) <= 160
+    assert field(r'<link rel="canonical" href="([^"]*)">') == url
+    for prefix, attribute in (("og", "property"), ("twitter", "name")):
+        assert field(rf'<meta {attribute}="{prefix}:title" content="([^"]*)">') == title
+        assert field(rf'<meta {attribute}="{prefix}:description" content="([^"]*)">') == summary
+        assert field(rf'<meta {attribute}="{prefix}:image" content="([^"]*)">') == "https://seiche.info/og2.png"
+    data = json.loads(field(r'<script type="application/ld\+json">(.*?)</script>'))
+    assert (data["@type"], data["url"], data["name"], data["description"]) == ("WebPage", url, title, summary)

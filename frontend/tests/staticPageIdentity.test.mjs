@@ -75,6 +75,37 @@ for (const [name, source] of pages) {
   });
 }
 
+test("every static page has its own title and description, short enough to be shown", () => {
+  const titles = new Map(), summaries = new Map();
+  for (const [name, source] of pages) {
+    const head = source.slice(0, source.indexOf("</head>"));
+    const title = /<title>([^<]+)<\/title>/.exec(head)?.[1] ?? "";
+    const summary = /<meta\s+name="description"\s+content="([^"]*)"/.exec(head)?.[1] ?? ""; // an apostrophe is text here
+    assert.ok(/Seiche/.test(title) && title.length <= 70, `${name}: title of ${title.length} characters`);
+    assert.ok(summary.length >= 80 && summary.length <= 180, `${name}: description of ${summary.length} characters`);
+    assert.ok(!titles.has(title), `${name} and ${titles.get(title)} share a title`);
+    assert.ok(!summaries.has(summary), `${name} and ${summaries.get(summary)} share a description`);
+    titles.set(title, name); summaries.set(summary, name);
+  }
+});
+
+test("the operator is one entity wherever a page names it", () => {
+  let named = 0;
+  const visit = (value, name) => {
+    if (Array.isArray(value)) return value.forEach((item) => visit(item, name));
+    if (!value || typeof value !== "object") return;
+    if (value.legalName === "LIQUILENS PRIVATE LIMITED" || value.name === "LIQUILENS PRIVATE LIMITED") {
+      named += 1;
+      assert.equal(value["@id"], "https://liquilens.in/#org", name);
+    }
+    Object.values(value).forEach((item) => visit(item, name));
+  };
+  for (const [name, source] of [...pages, ["index.html", readFileSync(join(FRONTEND, "index.html"), "utf8")]]) {
+    for (const block of source.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) visit(JSON.parse(block[1]), name);
+  }
+  assert.ok(named >= 12, `only ${named} pages name the operator`);
+});
+
 test("the home shell names a square logo for the Seiche organization", () => {
   const shell = readFileSync(join(FRONTEND, "index.html"), "utf8");
   const graph = [...shell.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]

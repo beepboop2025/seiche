@@ -432,6 +432,28 @@ def test_root_refresh_changes_only_root_and_one_content_addressed_card(
     assert not (set(before) - set(after))
 
 
+@pytest.mark.parametrize("reading", ["WITHHELD", "UNAVAILABLE", "PUBLISHED ARCHIVE", "-1,234.5", "41"])
+def test_the_primary_reading_is_never_cut_short(reading: str) -> None:
+    draw = ImageDraw.Draw(social_cards.Image.new("RGB", (10, 10)))
+    font = social_cards._value_font(draw, reading, 300)
+    assert " ".join(social_cards._wrap(draw, reading, font, 300, 2)) == reading
+
+
+def test_a_front_page_without_its_own_words_keeps_the_withheld_card() -> None:
+    spec = _spec(title="Dollar funding board withheld", status=social_cards._WITHHELD_STATUS,
+                 value="WITHHELD")
+    card = "https://seiche.info/share/cards/board/home.abc.png"
+    bare = social_cards._patch_front_page(_page("Seiche", "https://seiche.info/"), spec, card)
+    assert 'property="og:title" content="Dollar funding board withheld"' in bare
+    assert f'property="og:image" content="{card}"' in bare
+    # Applying it twice changes nothing.
+    page = _page("Seiche &amp; co", "https://seiche.info/").replace(
+        "<title>", '<meta name="description" content="What the site does."><title>', 1)
+    once = social_cards._patch_front_page(page, spec, card)
+    assert 'property="og:title" content="Seiche &amp; co"' in once and "withheld" not in once.lower()
+    assert social_cards._patch_front_page(once, spec, card) == once
+
+
 def test_root_refresh_fails_closed_without_prerendered_evidence(
     tmp_path: Path, fake_snap: dict
 ) -> None:

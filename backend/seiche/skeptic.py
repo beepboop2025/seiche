@@ -49,6 +49,11 @@ DEFAULT_SNAPSHOT = REPO_ROOT / "frontend" / "public" / "data" / "overview.json"
 DEFAULT_API = "https://api.seiche.info"
 
 SKEPTIC_URL = f"{SITE}/skeptic"
+PAGE_TITLE = "Testing the funding stress index: the skeptic pack | Seiche"
+PAGE_SUMMARY = (
+    "What look-ahead would have bought, event capture without the target's own variables, "
+    "a construction point-in-time replay, and what would falsify the board."
+)
 
 # The page version is the date of the newest changelog entry, so the version
 # string moves exactly when the record of changes does.
@@ -688,9 +693,7 @@ def render_skeptic_html(snap: dict) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Seiche skeptic pack</title>
-<meta name="description" content="The two questions a skeptical economist asks first, answered with the board's own numbers: the leak audit that prices what look-ahead would have bought, the orthogonal test that reruns event capture with the target's own variables removed, the final-vintage construction-PIT replay, the hash-chained notary, and what would falsify the whole board.">
-<link rel="canonical" href="{SKEPTIC_URL}">
+{family_shell.page_head(PAGE_TITLE, PAGE_SUMMARY, SKEPTIC_URL)}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 {family_shell.STYLE}{family_shell.WEB}<style>{_CSS}{_EXTRA_CSS}</style>
 </head>

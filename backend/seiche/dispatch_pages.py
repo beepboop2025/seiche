@@ -495,6 +495,21 @@ def _page(
 """
 
 
+def _letter_snippet(date: str, summary: str, limit: int = 160) -> str:
+    """The letter's summary as a search result shows it.
+
+    Two letters can carry the same reading, so the date leads. A long summary ends at one
+    of its own clauses, never inside a figure; one without a clause to end at stays whole.
+    """
+    day = _iso_date(date)
+    lead = f"{int(day[8:])} {dt.date.fromisoformat(day):%B %Y}: " if day else ""
+    text = lead + summary.strip()
+    if len(text) <= limit:
+        return text
+    cut = max(text.rfind("; ", len(lead), limit), text.rfind(". ", len(lead), limit))
+    return text[:cut] + "." if cut > 0 else text
+
+
 def render_letter_page(meta: dict, free_md: str, desk_md: str | None) -> str:
     slug = meta["slug"]
     date = meta["date"]
@@ -531,7 +546,7 @@ def render_letter_page(meta: dict, free_md: str, desk_md: str | None) -> str:
     )
     return _page(
         title=f"{meta['title']} · Seiche dispatch {date}",
-        description=meta["summary"],
+        description=_letter_snippet(date, meta["summary"]),
         canonical_path=path,
         jsonld=jsonld,
         body=inner,
