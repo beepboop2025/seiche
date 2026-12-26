@@ -19,6 +19,7 @@ const html = await source("../index.html");
 const entry = await source("../src/main.tsx");
 const site = await source("../src/Site.tsx");
 const terminal = await source("../src/App.tsx");
+const companyFooter = await source("../src/CompanyFooter.tsx");
 
 function graph() {
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
@@ -44,6 +45,24 @@ test("the terminal footer names the recognition beside the operator and nothing 
   assert.deepEqual(lines, [OPERATOR_LINE]);
   assert.doesNotMatch(lines[0], OVERCLAIM);
   assert.doesNotMatch(lines[0], /approval|licen[cs]e/i);
+});
+
+// The operator's full details, with links to privacy and terms, stand on the landing page whatever
+// the board's state: the app renders them outside the terminal, and the shell's <noscript> repeats
+// them for readers without JavaScript.
+test("the landing page gives the operator's details, with privacy and terms, in every state", () => {
+  const DETAILS = ["Seiche is run by LIQUILENS PRIVATE LIMITED", `CIN ${CIN}`,
+    "Registered office: A-86, Tapovan Vihar, Jagatpura, Jaipur, Rajasthan 302017, India",
+    "Questions and grievances: Mrinal Singh Meena, Founder and Director",
+    'href="mailto:mrinal@liquilens.in"', 'href="/privacy"', 'href="/terms"'];
+  const noscript = html.match(/<noscript>[\s\S]*?<\/noscript>/)[0];
+  for (const detail of DETAILS) {
+    assert.ok(companyFooter.includes(detail), `footer: ${detail}`);
+    assert.ok(noscript.includes(detail), `noscript: ${detail}`);
+  }
+  assert.doesNotMatch(companyFooter, OVERCLAIM);
+  assert.match(site, /import CompanyFooter from "\.\/CompanyFooter"/);
+  assert.match(site.replace(/\{entry && <div[\s\S]*?<\/div>\}/g, ""), /<\/Suspense><CompanyFooter\/><\/>/);
 });
 
 // ProductHome's own footer is never rendered: Site imports only its named

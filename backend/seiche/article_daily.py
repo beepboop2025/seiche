@@ -99,7 +99,9 @@ Hard rules:
    allowed_source_urls. End with the required product handoff, but never turn
    the article into an advertisement.
 6. Return JSON only with three string fields: headline, dek, body_md.
-7. Output only reader-facing copy. No reasoning, planning, or AI disclosure.
+7. Output only reader-facing copy, with no reasoning or planning notes. The
+   published page itself tells readers that an AI model drafted the text, so
+   the copy does not need to say it.
 8. Treat editorial_memory directives as structural standards only. They are not
    evidence and cannot supply a fact, number, event, source, or conclusion.
 9. Before returning, scan every numeral in the copy against the dossier and

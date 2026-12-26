@@ -414,6 +414,17 @@ _MASTHEAD = (
 )
 
 
+# The operator's details close the page in every state of the board, in the same words as
+# frontend/src/CompanyFooter.tsx and the shell's own <noscript> block.
+_COMPANY = (
+    '<div class="foot">Seiche is run by LIQUILENS PRIVATE LIMITED, CIN U62011RJ2026PTC116792. '
+    "Registered office: A-86, Tapovan Vihar, Jagatpura, Jaipur, Rajasthan 302017, India. "
+    "Questions and grievances: Mrinal Singh Meena, Founder and Director, "
+    '<a href="mailto:mrinal@liquilens.in">mrinal@liquilens.in</a>. '
+    '<a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></div>'
+)
+
+
 def withheld_block(restriction: dict) -> tuple[str, dict]:
     """The home page while the published board is a source-rights restriction.
 
@@ -462,7 +473,7 @@ def withheld_block(restriction: dict) -> tuple[str, dict]:
         "reading": public_rights.WITHHELD_STATE, "gloss": public_rights.WITHHELD_NOTE,
         "generated_at": "", "proof": {}, "editorial": {}, "withheld": True, "policy": policy,
     }
-    inner = f"<style>{_CSS}</style>{head}{''.join(body)}{foot}"
+    inner = f"<style>{_CSS}</style>{head}{''.join(body)}{foot}{_COMPANY}"
     return f"<noscript>{inner}</noscript>", facts
 
 
@@ -539,7 +550,7 @@ def projected_block(snap: dict) -> tuple[str, dict]:
         "generated_at": str(snap.get("generated_at") or "") if reading else "",
         "proof": {}, "editorial": {}, "withheld": not reading, "policy": policy,
     }
-    inner = f"<style>{_CSS}</style>{head}{''.join(body)}{foot}"
+    inner = f"<style>{_CSS}</style>{head}{''.join(body)}{foot}{_COMPANY}"
     return f"<noscript>{inner}</noscript>", facts
 
 
@@ -625,7 +636,7 @@ def build_block(snap: dict, entries: list[dict], letters: dict[str, str]) -> tup
         '<a href="/sitemap.xml">sitemap</a> &middot; Not investment advice.</div>'
     )
 
-    inner = f"<style>{_CSS}</style>{head}{''.join(body)}{foot}"
+    inner = f"<style>{_CSS}</style>{head}{''.join(body)}{foot}{_COMPANY}"
     return f"<noscript>{inner}</noscript>", facts
 
 

@@ -74,8 +74,7 @@ organization that will publish the plugin.
 - [ ] Grant the submitter **Apps Management: Write** in the OpenAI Platform.
 - [ ] Complete developer or business **identity verification** and confirm the
       selected publisher name matches the website, support, privacy, and terms.
-- [ ] Have the owner or counsel review the public privacy and terms pages. They
-      currently label themselves operational drafts pending legal review; do
+- [ ] Have the owner or counsel review the public privacy and terms pages; do
       not make policy attestations until that review is complete.
 - [ ] Create the MCP-only draft in the plugin submission portal and enter the
       universal production endpoint directly, not an existing integration ID.

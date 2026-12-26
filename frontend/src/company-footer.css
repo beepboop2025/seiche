@@ -1,0 +1,4 @@
+.company-footer { padding: 24px clamp(20px, 4vw, 48px) 40px; border-top: 1px solid var(--research-line, #23272e); color: var(--research-muted, #9da2ab); font-family: var(--research-font); font-size: 12.5px; line-height: 1.6; }
+.company-footer p { max-width: 1336px; margin: 0 auto; }
+.company-footer p + p { margin-top: 8px; }
+.company-footer a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
