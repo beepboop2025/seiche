@@ -37,28 +37,68 @@
 </head>
 <body><a class="research-skip" href="#main">Skip to content</a><header class="research-header"><div class="research-mast"><a class="research-identity" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><path d="M7 17c5-8 9 8 14 0s7-5 8-2M7 23c5-8 9 8 14 0s7-5 8-2"/></svg><span><strong>Seiche</strong></span></a><nav class="research-network" aria-label="Products"><a href="https://liquilens.in/">LiquiLens</a><a href="/" aria-current="page">Seiche</a><a href="https://liquilens-undertow.com/">Undertow</a></nav><a class="research-api" href="/developers">API &amp; MCP</a></div><nav class="research-tabs" aria-label="Seiche sections"><a href="/">Overview</a><a href="/money-markets/">Money markets</a><a href="/markets/">Markets</a><a href="/gift-city/">India</a><a href="/articles/">Research</a><a href="https://liquilens.in/about/">Company</a></nav></header>
 <h1 id="main">Privacy</h1>
-<p class="dim">seiche.info · last updated 30 November 2026 · operational draft pending legal review</p>
+<p class="dim">seiche.info · Last changed 26 December 2026</p>
+
+<h2>Who this page is from</h2>
+<p>Seiche is run by LIQUILENS PRIVATE LIMITED, CIN U62011RJ2026PTC116792. Registered office: A-86, Tapovan Vihar, Jagatpura, Jaipur, Rajasthan 302017, India. In this page, "we" means that company.</p>
+<p>This page covers the website seiche.info, the Seiche API and MCP server at api.seiche.info, and the Telegram bot @seiche_desk_bot. The agent platform at agents.seiche.info has <a href="https://agents.seiche.info/privacy">its own data notice</a>.</p>
 
 <h2>The short version</h2>
-<p>There are no ads and personal information is not sold. The public site uses cookieless Cloudflare Web Analytics and cookieless PostHog analytics to count page use, and the hosted MCP server counts tool use the same way. The API also keeps limited operational, rate-limit and activation records so it can defend the service and measure whether public tools work.</p>
+<p>You can read Seiche without an account. There are no ads and personal information is not sold. We count page and tool use without cookies. We keep server logs and daily call counts to run the service and enforce its limits. We keep account, alert or bot records only if you use those features.</p>
 
-<h2>Page and MCP usage counts</h2>
-<p><b>On seiche.info:</b> every page loads one small script, /seiche-web.js, which sends page views, page exits, clicks and script errors to PostHog through this site's own /e/ address. It sets no cookies, writes nothing to your browser's storage, never identifies you and builds no profile, and session recording is off. Before anything leaves the page, each web address loses its query string and fragment (campaign utm_ tags stay), a referring address is cut to its site name, and anything that looks like a key or access token is removed, error reports included. Copied text is never sent, and the account view, where a signed-in reader's access token appears, sends nothing at all. PostHog counts unique visitors with a hash of your IP address, browser and this site's name, salted with a value it replaces every day, and does not store the IP address or the browser string.</p>
-<p><b>On the MCP server:</b> api.seiche.info/mcp counts connections, tool lists and tool calls: the tool name, how long it took, whether it failed, the client's declared name and version, and the names of the arguments used. An argument's value is kept only when it is one of the tool's listed choices, a date, or a short code such as a series or market code; every other value is withheld. Results, questions, keys, email addresses and your IP address are never sent, and the counts carry no identity. The MCP server you run yourself sends nothing.</p>
-<p><b>Opting out:</b> turn on Do Not Track or Global Privacy Control in your browser and the site script sends nothing. Blocking /seiche-web.js has the same effect, and every page works without it.</p>
+<h2>Page counts on seiche.info</h2>
+<p><b>PostHog.</b> Every page loads one small script, /seiche-web.js, which sends page views, page exits, clicks and script errors to PostHog through this site's own /e/ address. It sets no cookies, writes nothing to your browser's storage, never identifies you and builds no profile, and session recording is off. Before anything leaves the page, each web address loses its query string and fragment (campaign utm_ tags stay), a referring address is cut to its site name, and anything that looks like a key or access token is removed, error reports included. Copied text is never sent, and the account view sends nothing at all. PostHog counts unique visitors with a hash of your IP address, browser and this site's name, salted with a value it replaces every day, and does not store the IP address or the browser string.</p>
+<p><b>Cloudflare Web Analytics.</b> Pages also load Cloudflare's script, which counts page views and loading times without cookies.</p>
+<p><b>Opting out.</b> Turn on Do Not Track or Global Privacy Control in your browser and /seiche-web.js sends nothing. Blocking either script in your browser also works. Every page works without them.</p>
 
-<h2>What is collected</h2>
-<p><b>Visitors and API callers:</b> standard server and network logs can include IP address, user agent, requested route and time. Anonymous API quotas are keyed by IP. MCP activation logs record the surface, tool, outcome and declared client origin; they are operational telemetry, not an advertising profile.</p>
-<p><b>Account holders:</b> a username, salted password hash, access tier and any email-alert address or preferences you provide. We never store the password itself. A signed session token may be kept in your browser's local storage for up to 30 days; signing out removes it. If you email us, we keep the correspondence needed to answer you.</p>
+<h2>Tool counts on the MCP server</h2>
+<p>api.seiche.info/mcp counts connections, tool lists and tool calls in PostHog: the tool name, how long it took, whether it failed, the client's declared name and version, and the names of the arguments used. An argument's value is kept only when it is one of the tool's listed choices, a date, or a short code such as a series or market code. Every other value is withheld. Results, questions, keys, email addresses and your IP address are never sent, and the counts carry no identity. The MCP server you run yourself sends nothing.</p>
 
-<h2>What is not collected</h2>
-<p>No real name is required for a normal account. We do not store full card or bank credentials. A payment processor or public blockchain handles payment rails; Seiche may retain a processor reference, transaction identifier, entitlement and replay-prevention record needed to provision or verify access.</p>
+<h2>Server logs and call limits</h2>
+<p><b>Access log.</b> When your browser or program calls api.seiche.info, the server writes a log line with your IP address, the time, the address requested, your browser or client name, the other technical headers it sent, and the result. Values named token, access_token or api_key in the address are blanked before the line is written. The log is held in files of up to 20 MB. We keep the newest file and at most five older ones, and an older file is deleted after 30 days at the latest.</p>
+<p><b>Daily call counts.</b> Each MCP tool call adds one to a count for that day. The count is stored against your IP address, or against your username if you are signed in, and it enforces the daily limit. These counts have no automatic deletion date. They stay until we delete them, and you can ask us to delete yours.</p>
+<p><b>Speed limits.</b> The API also holds IP addresses in memory for a short time, to slow down callers who send too many requests or failed sign-ins.</p>
 
-<h2>Where it lives</h2>
-<p>API and account data lives on a server in Germany (Hetzner). Public static pages may be served through GitHub Pages and Cloudflare. Cloudflare provides network and analytics services. PostHog receives the usage counts described above and keeps them in the United States. Email is handled by Titan via GoDaddy. Payment providers or public blockchains process their own records under their own policies.</p>
+<h2>Accounts, alerts and the email letter</h2>
+<p><b>Accounts.</b> An account is optional, and we create it for you when you ask. We store your username, a salted hash of your password, your access level, the date the account was made and, if you add them, an email address and your alert choice. We never store the password itself. When you sign in, a signed token that is valid for 30 days is kept in your browser's local storage. Signing out removes it. We keep account records until you ask us to delete them.</p>
+<p><b>Alerts.</b> If you turn on alerts, we use that address to email you about changes on the board. Turning alerts off stops the emails.</p>
+<p><b>Email letter.</b> The sign-up form appears only when the list is open. The address you enter goes to mailing-list software on our own server. It sends you one confirmation link, and nothing more unless you click it.</p>
+<p><b>Agent Room.</b> This is a private preview for invited participants. It stores your participant name, your public signing key and the signed messages you post. Messages are linked in a chain, so one message cannot be changed or taken out on its own.</p>
 
-<h2>Your choices</h2>
-<p>Ask <a href="mailto:desk@seiche.info">desk@seiche.info</a> to see or delete account information we control and the request will be handled within a reasonable time. Security, transaction or accounting records may be retained where needed to prevent abuse or meet legal obligations.</p>
+<h2>The Telegram bot</h2>
+<p>When you use @seiche_desk_bot, it stores your Telegram chat ID with the time you followed it, the link that brought you to it and the times you opened its share card. It also keeps the times of your questions in the last minute, and a record of first and repeat use under a pseudonym made from your chat ID. The text of your messages is not written to the bot's files. These records stay until you send /delete_me in your private chat with the bot, which deletes all of them. /stop only ends the letter and the alerts.</p>
+<p>When you type a question, the bot passes up to 600 characters of it to api.seiche.info in the web address, so the text can appear in the access log described above. Telegram handles every message under its own privacy policy. Our page for use inside Telegram, seiche.info/tg/, loads Telegram's own script from telegram.org.</p>
+
+<h2>AI models</h2>
+<p>Seiche does not send your questions, account details or bot records to an AI model provider. The question features that would use a model are switched off: the API refuses those requests before any model is called. Some Seiche articles were drafted with an AI model from market data that holds no personal data, and each article page says how its text was made.</p>
+
+<h2>Payments and mail</h2>
+<p>seiche.info takes no payments itself. The support page shows our UPI and bank details, and you pay from your own app. If you send us a payment reference, you do that at payments.liquilens.in, under the payment terms and privacy text shown there. GitHub handles payments made through GitHub Sponsors. We do not store card numbers, UPI PINs or banking passwords.</p>
+<p>If you write to us, we keep the messages needed to answer you.</p>
+
+<h2>What stays in your browser</h2>
+<p>The desk remembers a few choices in your browser's local storage: how deep you like to read, the motion setting and, only if you ask it to, your list of watched markets. These choices are not sent to us. Clearing the site's data in your browser removes them.</p>
+
+<h2>Who handles data for us, and where</h2>
+<ul>
+<li><b>Hetzner, Germany:</b> the server for the API, its logs, accounts and call counts.</li>
+<li><b>Cloudflare:</b> delivers the website, runs its network and provides Web Analytics.</li>
+<li><b>GitHub Pages:</b> serves a copy of the website.</li>
+<li><b>PostHog, United States:</b> the page and tool counts described above.</li>
+<li><b>Titan, through GoDaddy:</b> mail to and from desk@seiche.info.</li>
+<li><b>Telegram:</b> messages to and from the bot.</li>
+</ul>
+<p>The API server is in Germany and PostHog is in the United States, so data described here is handled outside India. The India geography view loads satellite pictures straight from NASA, which sees your IP address when it does. Some pages also ask api.liquilens.in, our own sister product, for names and map data.</p>
+<p><b>Backups.</b> We copy the server's data to backups. Something you ask us to delete can stay in a backup copy until that copy is removed. Copies that we send to outside storage are encrypted first.</p>
+
+<h2 id="rights">Your rights and how to reach us</h2>
+<p>LIQUILENS PRIVATE LIMITED decides how the personal data described on this page is used, which makes it the data fiduciary under India's Digital Personal Data Protection Act, 2023.</p>
+<p><b>Grievance officer.</b> Mrinal Singh Meena, Founder and Director. Write to <a href="mailto:mrinal@liquilens.in">mrinal@liquilens.in</a> with the subject Privacy.</p>
+<p><b>Your rights.</b> You can ask what personal data we hold about you and how we use it. You can ask us to correct, complete, update or erase it, unless a law requires us to keep it. Where we rely on your consent, you can withdraw it as easily as you gave it. You can name someone to use these rights for you if you die or cannot act.</p>
+<p><b>How long we take.</b> We acknowledge within 7 days and resolve within 30 days. If you are not satisfied, you can complain to the Data Protection Board of India.</p>
+
+<h2>Changes</h2>
+<p>When we change this page, we change the date at the top.</p>
 
 <p class="dim"><a href="/">← back to the terminal</a> · <a href="/terms">terms</a></p>
 <script type="module" src="/research-ui/context.js"></script><footer class="company-footer"><!-- COMPANY-LINE:START --><p class="company-line">Seiche · LIQUILENS PRIVATE LIMITED · CIN U62011RJ2026PTC116792 · Jaipur, Rajasthan, India · <a href="mailto:mrinal@liquilens.in">mrinal@liquilens.in</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p><!-- COMPANY-LINE:END --></footer>

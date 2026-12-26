@@ -9,11 +9,14 @@ import json
 import re
 from copy import deepcopy
 from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
 
 from seiche import article_daily
 from seiche.article_daily import build_article, write_article
 from seiche.dispatch_daily import build_dispatch, write_dispatch
-from seiche.dispatch_pages import build_all
+from seiche.dispatch_pages import HOW_MADE, build_all
 
 
 def _story(snap: dict) -> dict:
@@ -202,6 +205,7 @@ def test_article_archive_feed_sitemap_and_llms_are_built(fake_snap, tmp_path):
     page = (article_dir / article["slug"] / "index.html").read_text()
     archive = (article_dir / "index.html").read_text()
     assert article["headline"] in page and article["headline"] in archive
+    assert page.count(f'<p class="made">{HOW_MADE["deterministic_fallback"]}</p>') == 1
     assert f'https://seiche.info/articles/{article["slug"]}/' in page
     assert (article_dir / "feed.xml").exists()
     json_feed = json.loads((article_dir / "feed.json").read_text())
@@ -296,3 +300,34 @@ def test_tag_only_editorial_memory_is_bound_and_applied(fake_snap):
     assert memory["directives"] == ["strengthen_thesis", "show_mechanism"]
     assert article["generation"]["editorial_memory"] == memory
     assert article["quality_gate"]["status"] == "PASS"
+
+
+def test_article_page_says_how_its_text_was_made(fake_snap, tmp_path):
+    """The page states it from the sidecar, above the article; the model's copy does not have to."""
+    dispatch = build_dispatch(fake_snap, prev_value=38.0)
+    write_dispatch(dispatch, repo_root=tmp_path)
+    article = build_article(
+        fake_snap, dispatch["story"], date="2026-07-10", model_config=None,
+    )
+    article["generation"]["mode"] = "model_assisted"
+    write_article(article, repo_root=tmp_path)
+    build_all(repo_root=tmp_path)
+    article_dir = tmp_path / "frontend" / "public" / "articles"
+    page = (article_dir / article["slug"] / "index.html").read_text()
+    line = "Drafted with an AI model from dated public data and checked by fixed rules."
+    assert page.index("<h1") < page.index(line) < page.index('<div class="body">')
+    prompt = " ".join(article_daily._EDITORIAL_SYSTEM.split())
+    assert "The published page itself tells readers that an AI model drafted the text" in prompt
+
+    article["generation"]["mode"] = "unrecorded"
+    write_article(article, repo_root=tmp_path)
+    with pytest.raises(SystemExit, match="how its text was made"):
+        build_all(repo_root=tmp_path)
+
+
+def test_every_committed_article_records_how_it_was_made():
+    root = Path(article_daily.ARTICLE_DIR)
+    slugs = [row["slug"] for row in json.loads((root / "index.json").read_text())]
+    assert slugs
+    for slug in slugs:
+        assert json.loads((root / f"{slug}.json").read_text())["generation"]["mode"] in HOW_MADE

@@ -5,6 +5,7 @@ import "./product-home.css";
 import "./audience-experience.css";
 import { FundingNow } from "./desk/RatesDesk";
 import PublishedRecord from "./PublishedRecord";
+import CompanyFooter from "./CompanyFooter";
 const Terminal=lazy(()=>import("./App"));
 const COLAB_OFR="https://colab.research.google.com/github/beepboop2025/seiche/blob/26e0e053570934d2b0fc779428872b953c2f75a7/notebooks/seiche_direct_ofr_research.ipynb";
 type Shipped={label:string;title:string;text:string;links:readonly {href:string;action:string}[]};
@@ -58,5 +59,5 @@ export default function Site(){
       <p>If there is a fit, we can explore a small product evaluation and future collaboration.</p>
       <div className="audience-actions"><a href="mailto:mrinal@liquilens.in?subject=Seiche%20practitioner%20discussion">Discuss a research workflow with Mrinal</a><a href="/use-cases/money-market-research/">Read the money-market research guide</a></div>
     </section></div>
-    </>}<Suspense fallback={<main id="main" className="research-page"><p className="rw-loading">Opening the funding research workspace…</p></main>}><Terminal/></Suspense>{entry && <div className="research-page"><ConnectedUpgrades /></div>}</>;
+    </>}<Suspense fallback={<main id="main" className="research-page"><p className="rw-loading">Opening the funding research workspace…</p></main>}><Terminal/></Suspense>{entry && <div className="research-page"><ConnectedUpgrades /></div>}<CompanyFooter/></>;
 }

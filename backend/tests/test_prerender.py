@@ -128,6 +128,22 @@ def test_prerender_carries_the_board_and_the_letter(site):
     assert "Last week's calls, graded" not in text   # section 5 only, not the whole issue
 
 
+def test_every_state_of_the_home_page_closes_with_the_operator_details(site):
+    """The same words as the app's footer, whether the board is served, projected or withheld."""
+    out, _d, _w = site
+    prerender.build(out)
+    footer = (prerender.REPO_ROOT / "frontend" / "src" / "CompanyFooter.tsx").read_text()
+    details = re.search(r"Seiche is run by .*?Founder and Director, ", footer).group(0)
+    served = (out / "index.html").read_text()
+    withheld, _ = prerender.withheld_block({})
+    projected, _ = prerender.projected_block({})
+    for page in (served, withheld, projected):
+        assert page.count(details) == 1
+        tail = page[page.index(details):]
+        for link in ("mailto:mrinal@liquilens.in", "/privacy", "/terms"):
+            assert f'href="{link}"' in tail
+
+
 def test_prerender_carries_the_same_argument_evidence_and_countercase(site):
     out, _, _ = site
     snap_path = out / "data" / "overview.json"

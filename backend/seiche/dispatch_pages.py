@@ -398,6 +398,7 @@ a:hover { text-decoration:underline; }
 h1 { font-size:clamp(26px,4.5vw,38px); font-weight:500; letter-spacing:-.02em; line-height:1.12;
      color:var(--text); margin:8px 0 10px; }
 .lede { color:var(--dim); font-size:14.5px; max-width:64ch; margin-bottom:26px; }
+.made { color:var(--faint); font-size:12px; margin:-14px 0 26px; }
 .body h2 { font-size:19px; font-weight:500; color:var(--accent-soft); margin:30px 0 12px; }
 .body h3 { font-size:15px; font-weight:500; color:var(--text); margin:22px 0 10px; }
 .body p { margin:0 0 18px; }
@@ -593,7 +594,15 @@ def render_archive(entries: list[dict]) -> str:
     )
 
 
-def render_article_page(meta: dict, article_md: str) -> str:
+# How each article's text was made, by the generation mode its sidecar records
+# (backend/seiche/article_daily.py). The page states it, not the article's own copy.
+HOW_MADE = {
+    "model_assisted": "Drafted with an AI model from dated public data and checked by fixed rules.",
+    "deterministic_fallback": "Built from dated public data with a fixed template and checked by fixed rules.",
+}
+
+
+def render_article_page(meta: dict, article_md: str, generation_mode: str) -> str:
     """Render one daily argument or historical replay as a first-class page."""
     slug = meta["slug"]
     date = meta["date"]
@@ -626,6 +635,7 @@ def render_article_page(meta: dict, article_md: str) -> str:
         f"{_esc(str(meta.get('word_count') or '?'))} words</div>"
         f"<h1>{_esc(meta['headline'])}</h1>"
         f'<p class="lede">{_esc(meta["dek"])}</p>'
+        f'<p class="made">{_esc(HOW_MADE[generation_mode])}</p>'
         f'<div class="body">{body_html}</div>'
     )
     return _page(
@@ -1245,11 +1255,16 @@ def build_all(repo_root: Path | None = None) -> list[str]:
                 raise SystemExit(
                     f"article sidecar failed identity/quality verification at {sidecar}"
                 )
+            generation_mode = (meta.get("generation") or {}).get("mode")
+            if generation_mode not in HOW_MADE:
+                raise SystemExit(
+                    f"article sidecar does not say how its text was made at {sidecar}"
+                )
             article_md = md_path.read_text()
             out_dir = article_dir / slug
             out_dir.mkdir(parents=True, exist_ok=True)
             out = out_dir / "index.html"
-            out.write_text(render_article_page(row, article_md))
+            out.write_text(render_article_page(row, article_md, generation_mode))
             written.append(str(out))
             article_texts[slug] = article_md.strip()
             article_bodies[slug] = md_to_html(article_md.strip())
