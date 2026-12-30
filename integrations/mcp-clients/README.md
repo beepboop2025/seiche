@@ -105,11 +105,18 @@ use the [agent evaluation guide](../agent-evaluation/README.md).
 
 ## Discovery and publication boundary
 
+Rechecked on 28 December 2026:
+
+- The official MCP Registry record is active at version `0.16.21`.
+- Glama lists the eight tools that the hosted server answers.
+- The Smithery entry answers "Not found". Smithery closed its proxy service on
+  31 October 2026.
+
 Rechecked on 11 October 2026:
 
 - The [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.beepboop2025%2Fseiche/versions/latest)
   is active at version `0.16.2`, with the canonical hosted endpoint.
-- [Smithery](https://smithery.ai/servers/mrinallovesbhature/seiche) is an
+- Smithery had an
   owner-published entry with sixteen tools matching the hosted server.
 - [Glama](https://glama.ai/mcp/connectors/io.github.beepboop2025/seiche) is an
   owner-verified, healthy remote connector with sixteen live tool links.
