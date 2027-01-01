@@ -11,8 +11,7 @@ has no stored outputs, execution counts, credentials, or environment-specific
 paths.
 
 The notebook downloads the two Data Commons candidate CSVs from the public
-Seiche repository at commit
-`93e83bbc592098fc2f6465ffb49c5e872d61c018`, verifies their SHA-256 digests,
+Seiche repository at tag `v0.14.0`, verifies their SHA-256 digests,
 then proves the 10-series/11,163-row allowlist before analysis. It never reads a
 Seiche runtime cache and includes no FRED-fetched observation. Daily repo and
 monthly MMF clocks remain separate.

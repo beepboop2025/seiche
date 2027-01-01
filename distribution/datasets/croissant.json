@@ -50,7 +50,7 @@
   "license": "https://www.financialresearch.gov/legal-notices/",
   "seiche:publicationStatus": "draft_not_submitted",
   "seiche:snapshotDate": "2026-08-21",
-  "seiche:sourceRevision": "https://github.com/beepboop2025/seiche/tree/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons",
+  "seiche:sourceRevision": "https://github.com/beepboop2025/seiche/tree/v0.14.0/integrations/datacommons",
   "creator": {
     "@type": "sc:Organization",
     "name": "Seiche",
@@ -76,7 +76,7 @@
       "@id": "repo_csv",
       "name": "ofr_repo_markets.csv",
       "description": "Six audited direct-OFR repo-market series with native daily observation dates.",
-      "contentUrl": "https://raw.githubusercontent.com/beepboop2025/seiche/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons/input/observations/ofr_repo_markets.csv",
+      "contentUrl": "https://raw.githubusercontent.com/beepboop2025/seiche/v0.14.0/integrations/datacommons/input/observations/ofr_repo_markets.csv",
       "encodingFormat": "text/csv",
       "sha256": "307ae6ad5bbe8653c3bd4abf63449d4229b0fbba1ee66014d91f813e866d3a4a"
     },
@@ -85,7 +85,7 @@
       "@id": "mmf_csv",
       "name": "ofr_money_market_funds.csv",
       "description": "Four audited direct-OFR money-market-fund series with native monthly observation dates and revised-series semantics.",
-      "contentUrl": "https://raw.githubusercontent.com/beepboop2025/seiche/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons/input/observations/ofr_money_market_funds.csv",
+      "contentUrl": "https://raw.githubusercontent.com/beepboop2025/seiche/v0.14.0/integrations/datacommons/input/observations/ofr_money_market_funds.csv",
       "encodingFormat": "text/csv",
       "sha256": "1d0975b69dcb6f3465e957679b21bacae02695145b1e77563dae3258d8b524cd"
     }

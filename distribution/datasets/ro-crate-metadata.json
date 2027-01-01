@@ -22,9 +22,9 @@
       "creditText": "Source observations produced by the U.S. Office of Financial Research; research metadata curated by Seiche.",
       "additionalType": "Draft research dataset; not submitted",
       "hasPart": [
-        {"@id": "https://raw.githubusercontent.com/beepboop2025/seiche/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons/input/observations/ofr_repo_markets.csv"},
-        {"@id": "https://raw.githubusercontent.com/beepboop2025/seiche/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons/input/observations/ofr_money_market_funds.csv"},
-        {"@id": "https://github.com/beepboop2025/seiche/blob/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons/RIGHTS_AND_SOURCES.md"}
+        {"@id": "https://raw.githubusercontent.com/beepboop2025/seiche/v0.14.0/integrations/datacommons/input/observations/ofr_repo_markets.csv"},
+        {"@id": "https://raw.githubusercontent.com/beepboop2025/seiche/v0.14.0/integrations/datacommons/input/observations/ofr_money_market_funds.csv"},
+        {"@id": "https://github.com/beepboop2025/seiche/blob/v0.14.0/integrations/datacommons/RIGHTS_AND_SOURCES.md"}
       ],
       "isBasedOn": [
         {"@id": "https://www.financialresearch.gov/short-term-funding-monitor/datasets/repo/"},
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "@id": "https://raw.githubusercontent.com/beepboop2025/seiche/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons/input/observations/ofr_repo_markets.csv",
+      "@id": "https://raw.githubusercontent.com/beepboop2025/seiche/v0.14.0/integrations/datacommons/input/observations/ofr_repo_markets.csv",
       "@type": "File",
       "name": "ofr_repo_markets.csv",
       "description": "Six audited direct-OFR repo-market series with native daily observation dates.",
@@ -41,7 +41,7 @@
       "sha256": "307ae6ad5bbe8653c3bd4abf63449d4229b0fbba1ee66014d91f813e866d3a4a"
     },
     {
-      "@id": "https://raw.githubusercontent.com/beepboop2025/seiche/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons/input/observations/ofr_money_market_funds.csv",
+      "@id": "https://raw.githubusercontent.com/beepboop2025/seiche/v0.14.0/integrations/datacommons/input/observations/ofr_money_market_funds.csv",
       "@type": "File",
       "name": "ofr_money_market_funds.csv",
       "description": "Four audited direct-OFR money-market-fund series with native monthly observation dates and revised-series semantics.",
@@ -50,7 +50,7 @@
       "sha256": "1d0975b69dcb6f3465e957679b21bacae02695145b1e77563dae3258d8b524cd"
     },
     {
-      "@id": "https://github.com/beepboop2025/seiche/blob/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons/RIGHTS_AND_SOURCES.md",
+      "@id": "https://github.com/beepboop2025/seiche/blob/v0.14.0/integrations/datacommons/RIGHTS_AND_SOURCES.md",
       "@type": "CreativeWork",
       "name": "Seiche rights and source audit",
       "dateCreated": "2026-08-21"

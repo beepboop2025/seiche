@@ -1,0 +1,137 @@
+name: publish-mcp
+
+# Publishes server.json to the official MCP Registry once PyPI serves the package of the
+# same version. The registry proves the namespace with the job's own OIDC token.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Signed release tag, for example v0.16.23"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-mcp-${{ github.event.release.tag_name || inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Bind the build to the signed release
+        env:
+          SIGNING_KEY: ${{ vars.RELEASE_SIGNING_KEY }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          ref="refs/tags/$RELEASE_TAG"
+          test "$(git cat-file -t "$ref")" = "tag"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "$ref^{commit}")"
+          test -z "$(git status --porcelain)"
+          # The one key that may sign stands outside this repository, in a variable that only
+          # the owner sets; no file of the repository has a say in it.
+          [[ "$SIGNING_KEY" =~ ^ssh-ed25519\ [A-Za-z0-9+/]{68}$ ]]
+          signers="$RUNNER_TEMP/allowed-signers"
+          printf 'beepboop2025@users.noreply.github.com namespaces="git" %s\n' "$SIGNING_KEY" > "$signers"
+          git -c gpg.ssh.allowedSignersFile="$signers" verify-tag "$ref"
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          mkdir -p "$RUNNER_TEMP/release"
+          git archive HEAD server.json clients/pypi | tar -x -C "$RUNNER_TEMP/release"
+      - name: Check that PyPI serves this very client
+        run: |
+          cd "$RUNNER_TEMP/release"
+          python3 -I -S - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          import time
+          import urllib.error
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+
+          version = os.environ["RELEASE_TAG"].removeprefix("v")
+          server = json.loads(Path("server.json").read_text(encoding="utf-8"))
+          if server["name"] != "io.github.beepboop2025/seiche" or server["version"] != version:
+              raise SystemExit("server.json names another server or version")
+          if [(p["identifier"], p["version"]) for p in server["packages"]] != [("seiche", version)]:
+              raise SystemExit("server.json names another package")
+
+          def get(url):
+              request = urllib.request.Request(url, headers={"User-Agent": "seiche-mcp-publisher/2", "Cache-Control": "no-cache"})
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return response.read(4 * 1024 * 1024)
+
+          for attempt in range(40):  # the upload to PyPI runs at the same time
+              try:
+                  files = json.loads(get(f"https://pypi.org/pypi/seiche/{version}/json"))["urls"]
+                  break
+              except urllib.error.HTTPError as error:
+                  if error.code != 404 or attempt == 39:
+                      raise
+                  time.sleep(15)
+          (wheel,) = [f for f in files if f["packagetype"] == "bdist_wheel"]
+          data = get(wheel["url"])
+          if hashlib.sha256(data).hexdigest() != wheel["digests"]["sha256"]:
+              raise SystemExit("the wheel differs from its checksum")
+          archive = zipfile.ZipFile(io.BytesIO(data))
+          for name in archive.namelist():
+              if ".dist-info/" not in name and archive.read(name) != Path("clients/pypi", name).read_bytes():
+                  raise SystemExit(f"{name} on PyPI differs from this release")
+          print(f"PyPI serves the client of {version}")
+          PY
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: server-json
+          path: ${{ runner.temp }}/release/server.json
+          if-no-files-found: error
+          retention-days: 1
+
+  registry:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: mcp-registry
+    permissions:
+      id-token: write # lets mcp-publisher prove the namespace
+    env:
+      MCP_PUBLISHER_VERSION: "1.8.1"
+      MCP_PUBLISHER_SHA256: "a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc"
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: server-json
+      - name: Publish, unless the registry holds this version already
+        run: |
+          version="$(python3 -I -S -c 'import json; print(json.load(open("server.json"))["version"])')"
+          address="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.beepboop2025%2Fseiche/versions/${version}"
+          status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$address")"
+          if [ "$status" = "200" ]; then echo "the registry holds ${version} already"; exit 0; fi
+          test "$status" = "404"
+          curl -sSfLo publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/v${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz"
+          echo "${MCP_PUBLISHER_SHA256}  publisher.tar.gz" | sha256sum -c -
+          tar xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher login github-oidc
+          # mcp-publisher treats --dry-run as a real publication; publish once and read it back.
+          ./mcp-publisher publish
+          for _ in $(seq 24); do
+            status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$address")"
+            if [ "$status" = "200" ]; then echo "published ${version}"; exit 0; fi
+            sleep 5
+          done
+          echo "the registry does not show ${version} yet"; exit 1

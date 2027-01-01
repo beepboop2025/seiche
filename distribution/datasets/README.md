@@ -22,7 +22,6 @@ Every observation URL and hash stays pinned to the audited
 
 ```sh
 python3 distribution/datasets/stage.py --validate-only
-python3 -m pytest -q distribution/datasets/test_distribution_kit.py
 ```
 
 Validation recomputes file hashes, sizes, row counts, the exact ten-variable
@@ -42,8 +41,7 @@ python3 distribution/datasets/stage.py --stage /tmp/seiche-research-stage
 
 This creates separate `huggingface/` and `kaggle/` layouts with symlinks to the
 two reviewed source files and publication-ready platform metadata. It does not
-run an upload client or authenticate to any service. External status remains in
-`distribution/submissions.csv`, never inferred from a local staging directory.
+run an upload client or authenticate to any service.
 
 ## Publish and receipt
 

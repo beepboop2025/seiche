@@ -42,14 +42,16 @@ DATASET_VERSION = "0.1.0-draft"
 # This retained metadata release is independent of later software versions.
 METADATA_PUBLICATION_VERSION = "0.14.0"
 HUGGING_FACE_LICENSE_NAME = "us-government-work-ofr-credit-requested"
-EXPECTED_COMMIT = "93e83bbc592098fc2f6465ffb49c5e872d61c018"
+# A tag, so the addresses hold in the public repository after the engine left it.
+# The bytes behind them are pinned by the SHA-256 digests of the manifest.
+EXPECTED_REVISION = "v0.14.0"
 RAW_PREFIX = (
     "https://raw.githubusercontent.com/beepboop2025/seiche/"
-    f"{EXPECTED_COMMIT}/integrations/datacommons/input/observations/"
+    f"{EXPECTED_REVISION}/integrations/datacommons/input/observations/"
 )
 PINNED_SOURCE_TREE = (
     "https://github.com/beepboop2025/seiche/tree/"
-    f"{EXPECTED_COMMIT}/integrations/datacommons"
+    f"{EXPECTED_REVISION}/integrations/datacommons"
 )
 METADATA_PUBLICATION_TREE = (
     "https://github.com/beepboop2025/seiche/tree/"
@@ -785,7 +787,7 @@ def _validate_notebook() -> None:
         "draft" in text.lower() and "not submitted" in text.lower(),
         "notebook draft boundary missing",
     )
-    _require(EXPECTED_COMMIT in text, "notebook commit pin is missing")
+    _require(EXPECTED_REVISION in text, "notebook source pin is missing")
     _require(
         "https://raw.githubusercontent.com/beepboop2025/seiche/" in text
         and "integrations/datacommons/input/observations" in text,

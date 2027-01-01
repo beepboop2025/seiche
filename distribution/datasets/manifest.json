@@ -8,7 +8,7 @@
   "source_manifest_generated_at": "2026-08-21T18:05:16+00:00",
   "provenance": {
     "metadata_publication": "https://github.com/beepboop2025/seiche/tree/v0.14.0/distribution/datasets",
-    "source_revision": "https://github.com/beepboop2025/seiche/tree/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons"
+    "source_revision": "https://github.com/beepboop2025/seiche/tree/v0.14.0/integrations/datacommons"
   },
   "record_count": 11163,
   "series_count": 10,
@@ -26,7 +26,7 @@
     {
       "name": "ofr_repo_markets.csv",
       "local_path": "../../integrations/datacommons/input/observations/ofr_repo_markets.csv",
-      "content_url": "https://raw.githubusercontent.com/beepboop2025/seiche/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons/input/observations/ofr_repo_markets.csv",
+      "content_url": "https://raw.githubusercontent.com/beepboop2025/seiche/v0.14.0/integrations/datacommons/input/observations/ofr_repo_markets.csv",
       "sha256": "307ae6ad5bbe8653c3bd4abf63449d4229b0fbba1ee66014d91f813e866d3a4a",
       "bytes": 1466225,
       "record_count": 10489,
@@ -37,7 +37,7 @@
     {
       "name": "ofr_money_market_funds.csv",
       "local_path": "../../integrations/datacommons/input/observations/ofr_money_market_funds.csv",
-      "content_url": "https://raw.githubusercontent.com/beepboop2025/seiche/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons/input/observations/ofr_money_market_funds.csv",
+      "content_url": "https://raw.githubusercontent.com/beepboop2025/seiche/v0.14.0/integrations/datacommons/input/observations/ofr_money_market_funds.csv",
       "sha256": "1d0975b69dcb6f3465e957679b21bacae02695145b1e77563dae3258d8b524cd",
       "bytes": 94606,
       "record_count": 674,

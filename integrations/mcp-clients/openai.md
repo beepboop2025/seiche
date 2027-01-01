@@ -25,11 +25,6 @@ This creates a developer/workspace draft. It is not evidence of OpenAI review,
 approval, or app-directory publication. Plan availability, admin roles, and
 workspace controls are determined by the live OpenAI interface.
 
-The public submission worksheet and reviewer cases live in
-[`integrations/openai`](../openai/). They remain prepared only; do not label
-Seiche as submitted or listed until a portal receipt and a public listing are
-recorded in [`distribution/submissions.csv`](../../distribution/submissions.csv).
-
 References: [Codex MCP documentation](https://developers.openai.com/codex/extend/mcp),
 [OpenAI developer mode and MCP apps](https://help.openai.com/en/articles/12584461-developer-mode-and-full-mcp-connectors-in-chatgpt),
 and [Apps in ChatGPT](https://help.openai.com/en/articles/11487775-connectors-in).

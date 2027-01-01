@@ -40,7 +40,7 @@
   "resources": [
     {
       "name": "ofr-repo-markets",
-      "path": "https://raw.githubusercontent.com/beepboop2025/seiche/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons/input/observations/ofr_repo_markets.csv",
+      "path": "https://raw.githubusercontent.com/beepboop2025/seiche/v0.14.0/integrations/datacommons/input/observations/ofr_repo_markets.csv",
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
@@ -61,7 +61,7 @@
     },
     {
       "name": "ofr-money-market-funds",
-      "path": "https://raw.githubusercontent.com/beepboop2025/seiche/93e83bbc592098fc2f6465ffb49c5e872d61c018/integrations/datacommons/input/observations/ofr_money_market_funds.csv",
+      "path": "https://raw.githubusercontent.com/beepboop2025/seiche/v0.14.0/integrations/datacommons/input/observations/ofr_money_market_funds.csv",
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",

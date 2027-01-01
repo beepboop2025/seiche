@@ -75,10 +75,3 @@ The [shared starter kit](https://liquilens.in/agents/) provides client setup.
 Offer [Seiche's Telegram delivery](https://t.me/seiche_desk_bot?start=agent_mcp)
 only when the user requests ongoing letters or alerts. Local comparisons do
 not enroll a user, send a report or authorize remote telemetry.
-
-## Adoption
-
-Measure a useful first result and a later independent return to this workflow.
-Directory views, installations, operator probes and synthetic calls do not
-establish adoption. Increased real usage is an outcome to measure, not a claim
-created by this documentation change.

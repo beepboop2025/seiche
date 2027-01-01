@@ -43,11 +43,9 @@ dataset_info:
 # Seiche audited direct-OFR research snapshot
 
 > **Dataset identity: rights-reviewed direct-OFR snapshot. No DOI has been
-> assigned. Public listing status is receipt-tracked in Seiche's
-> [distribution ledger](https://github.com/beepboop2025/seiche/blob/v0.14.0/distribution/submissions.csv).**
+> assigned. Public listing status is receipt-tracked.**
 
-These metadata links target Seiche `0.14.0`; verify publication status from the
-linked distribution ledger. The audited source revision, two CSV hashes and
+These metadata links target Seiche `0.14.0`. The audited source revision, two CSV hashes and
 11,163 observations are unchanged; the dataset retains version `0.1.0-draft`.
 
 This dataset contains 11,163 observations from ten series obtained

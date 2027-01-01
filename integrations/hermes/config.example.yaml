@@ -1,0 +1,26 @@
+# Settings for a desk agent that reads Seiche.
+# Merge these keys into ~/.hermes/config.yaml; do not replace the whole file.
+
+mcp_servers:
+  # The hosted service: nothing to install, no key.
+  seiche:
+    url: "https://api.seiche.info/mcp"
+
+  # The same eight tools through a program on your computer, from: pip install seiche
+  # seiche:
+  #   command: "seiche-mcp"
+
+# Any provider works; the quality of the answers follows the model.
+model:
+  provider: "openrouter"
+  # The key comes from OPENROUTER_API_KEY in .env
+
+platforms:
+  telegram:
+    enabled: true
+    # The bot's token and the people it may answer come from .env, see env.example
+
+# An MCP server registers as a toolset of its own. `hermes tools` shows the exact name once the
+# server is connected, usually mcp-seiche.
+platform_toolsets:
+  telegram: [hermes-telegram, mcp-seiche]

@@ -1,0 +1,88 @@
+name: publish-openbb
+
+# Uploads the OpenBB provider in integrations/openbb to PyPI from a signed release tag.
+# It has a version of its own, so it is started by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Signed release tag that holds the provider, for example v0.16.23"
+        required: true
+        type: string
+      openbb_version:
+        description: "Version of openbb-seiche in that release, for example 0.1.2"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-openbb-${{ inputs.openbb_version }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      OPENBB_VERSION: ${{ inputs.openbb_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12.12"
+      - name: Bind the build to the signed release
+        env:
+          SIGNING_KEY: ${{ vars.RELEASE_SIGNING_KEY }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          ref="refs/tags/$RELEASE_TAG"
+          test "$(git cat-file -t "$ref")" = "tag"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "$ref^{commit}")"
+          test -z "$(git status --porcelain)"
+          # The one key that may sign stands outside this repository, in a variable that only
+          # the owner sets; no file of the repository has a say in it.
+          [[ "$SIGNING_KEY" =~ ^ssh-ed25519\ [A-Za-z0-9+/]{68}$ ]]
+          signers="$RUNNER_TEMP/allowed-signers"
+          printf 'beepboop2025@users.noreply.github.com namespaces="git" %s\n' "$SIGNING_KEY" > "$signers"
+          git -c gpg.ssh.allowedSignersFile="$signers" verify-tag "$ref"
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          version="$(python -I -S -c 'import tomllib; print(tomllib.load(open("integrations/openbb/pyproject.toml", "rb"))["project"]["version"])')"
+          test "$OPENBB_VERSION" = "$version"
+      - name: Build the verified commit
+        run: |
+          source="$RUNNER_TEMP/source"
+          mkdir -p "$source"
+          git archive HEAD integrations/openbb | tar -x -C "$source"
+          python -m pip install --disable-pip-version-check --quiet "build==1.5.0" "poetry-core==2.4.1" "twine==7.0.0"
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          export SOURCE_DATE_EPOCH
+          python -m build --no-isolation --outdir dist "$source/integrations/openbb"
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: openbb-seiche
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: pypi-openbb
+    permissions:
+      id-token: write # the handshake with PyPI
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: openbb-seiche
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # release/v1
